@@ -144,8 +144,8 @@
     $('cacheNote').textContent =
       cache === 'ready'
         ? tr(
-            '已保存七个实验、三维模型和中英文课程。',
-            'All seven labs, 3D models and bilingual lessons are saved.'
+            `已保存 ${lessons.length} 个实验、三维模型、中英文课程和辨析案例。`,
+            `All ${lessons.length} labs, 3D models, bilingual lessons and cases are saved.`
           )
         : cache === 'staged'
           ? tr('启用新版后，即可离线使用当前课程。', 'Apply the update to use these lessons offline.')
@@ -255,7 +255,7 @@
     labelButton(manager.state)
     if (guide.open) installSection()
   }
-  $('lang').addEventListener('click', refreshInstall)
+  document.addEventListener('atlas-language-change', refreshInstall)
   mode.addEventListener('change', refreshInstall)
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault()

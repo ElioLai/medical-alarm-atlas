@@ -33,6 +33,8 @@ const alarmWords = () =>
 
 function localizeFrame() {
   document.documentElement.lang = tr('zh-CN', 'en')
+  $('lang').lang = tr('en', 'zh-CN')
+  document.dispatchEvent(new Event('atlas-language-change'))
   document.title = tr('Alarm Atlas · 医用报警系统', 'Alarm Atlas · Medical alarm systems')
   const text = {
     catalog: ['☰ 实验目录', '☰ Labs'],
@@ -96,6 +98,9 @@ function syncAddress() {
   const url = new URL(location.href)
   url.searchParams.set('lang', tr('zh', 'en'))
   url.searchParams.set('std', edition)
+  url.searchParams.delete('multi')
+  if ($('caseLab').open) url.searchParams.set('case', $('caseLab').dataset.topic)
+  else url.searchParams.delete('case')
   if (lesson === 6) {
     url.searchParams.set('spl', state.kind ? 'portable' : 'cart')
     url.searchParams.set('point', state.point)

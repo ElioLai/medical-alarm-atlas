@@ -132,6 +132,15 @@ function spectrum() {
 }
 function principle() {
   const s = state
+  if (lesson === 7) {
+    const current = alarmLab.limits[s.limit]
+    return '<div class="formula">' + tr('已存 A ', 'Stored A ') + alarmLab.limits[s.saved] +
+      tr(' · 当前 ', ' · Live ') + current + '<br>' +
+      tr('输入 ', 'Input ') + alarmLab.input + (alarmLab.input > current ? ' > ' : ' ≤ ') + current +
+      ' → ' + tr(alarmLab.input > current ? '触发 A' : '未触发', alarmLab.input > current ? 'Trigger A' : 'Clear') + '</div>'
+  }
+  if (lesson === 0 && alarmLab.lightOff())
+    return step(tr('全部撤去', 'All clear'), tr('本例没有亮脉冲，不能从这段波形读取闪烁频率。','There are no light pulses here. No flash rate can be read.'))
   const examples = [
     s.level === 2
       ? tr('常亮，亮占比 100%。', 'Steady, 100% on.')
@@ -149,7 +158,7 @@ function principle() {
         : tr('tr 范围 ', 'tr range ') + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms'),
     timeWords()[s.time] + ' · ' + $('summary').textContent,
     s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s. ' + $('summary').textContent,
-    (s.event ? tr('新发 B', 'New B') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
+    (s.event ? tr('A 仍在，新发 B', 'A remains, B arrives') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
     $('summary').textContent,
     'ΔL = ' +
       s.a +
@@ -240,7 +249,9 @@ function updateFocusLabel() {
       ? name +
         (lesson === 6 && activePart === 1 ? ' · ' + pointName(state.point) : '') +
         tr('　/　局部特写', ' · Detail')
-      : $('room').dataset.overview
+      : !spatial && lesson === 0
+        ? tr('面板特写　/　不按距离缩放', 'Panel detail · Not to scale')
+        : $('room').dataset.overview
   $('focusModel').setAttribute('aria-pressed', String(!!focused))
   $('focusModel').setAttribute('aria-label', focused ? action : action + name)
   if ($('focus')) $('focus').textContent = action
@@ -281,6 +292,16 @@ function renderReader() {
       principle() +
       step(tr('机制与推导', 'How it works'), c.why[1]) +
       step(tr('标准依据', 'Test basis'), c.why[2])
+    if (lesson === 0)
+      html += step(tr('灯还是文字？','Light or text?'), tr(
+        '先看用途。模拟指示灯才按灯检查。文字、颜色、符号可配合识别，叹号是编码示例。多个状态可自动或经操作逐条呈现。智能抑制另查 §6.2。',
+        'Check the intended use. Apply lamp criteria to simulated lights. Text, colour and symbols can work together. Exclamation marks are an example. Allow automatic or operator access to each alarm. See 6.2 for intelligent suppression.'
+      ))
+    if (lesson === 5)
+      html += step(tr('复位的前提','When to reset'), tr(
+        '§3.7 关注相关报警状态已不存在时停止遗留信号。附录 A 讨论了多种实现方式。另查控制器是否兼有声音暂停或重新激活功能。',
+        'Under 3.7 reset stops residual signals after the relevant condition clears. Annex A discusses different implementations. Check any combined pause or reactivation action separately.'
+      ))
     if (g)
       html +=
         step(tr('测距与高度', 'Range and height'), sizeNote(g)) +
@@ -324,7 +345,10 @@ function renderReader() {
         step(verdict === correct ? tr('判断正确', 'Correct') : tr('再想一想', 'Try again'), reason) +
         (verdict === correct ? step(tr('整改与复测', 'Action and retest'), retest) : '')
   }
+  if (depth === 2) html += conceptCases.followUp()
+  if (depth === 3 && verdict !== null) html += conceptCases.retest()
   $('reader').innerHTML = html
+  conceptCases.updateEntry()
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
   progress.remember()
@@ -438,6 +462,7 @@ function revealStage() {
 }
 $('reader').onclick = (e) => {
   const el = e.target
+  if (el.dataset.case) return conceptCases.openLink(el)
   if (el.id === 'focus') {
     labScene.focus()
     revealStage()

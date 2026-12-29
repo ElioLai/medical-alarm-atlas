@@ -1,4 +1,4 @@
-/* English teaching copy. Keys and component order match the seven labs.
+/* English teaching copy. Keys and component order match the eight labs.
    Edition-specific instructions are composed in editions.js. */
 const englishTitles = [
   'Visual alarms',
@@ -7,7 +7,8 @@ const englishTitles = [
   'Alarm delays',
   'Inactivation',
   'Latch & reset',
-  'Sound levels'
+  'Sound levels',
+  'Presets & settings'
 ]
 const enCourses = [
   {
@@ -28,14 +29,14 @@ const enCourses = [
       ]
     ],
     setup: [
-      'Establish whether visual location is needed. At 4 m check the highest priority and visibility. Review the low-only exception and any special conditions for body-worn devices.',
+      'Establish whether visual location is needed. At 4 m check the highest priority and visibility. Clear the highest condition and recheck. For the low-only exception the system must have no high or medium conditions and its indicators must be unambiguous. Read Note 2 separately for worn systems.',
       'At 1 m check each condition and its priority. Distinguish information signals from high and medium alarms. Verify acuity of logMAR 0 or 6/6, corrected if needed, the specified 30° viewing range and 100–1,500 lx illumination.',
       'Aim a detector at the indicator and feed its output to the scope. Check ambient light and saturation before capturing several periods. Document timing if using video. Observation distance does not set detector spacing.'
     ],
     why: [
       'Flash rate and time on are independent. Hold the rate steady and vary the duty cycle.',
       'Frequency is 1/T. Duty cycle is the time on divided by T. Compare several cycles to distinguish the alarm envelope from display refresh or PWM.',
-      'Table 2 covers indicator lights and simulations. High uses red at 1.4–2.8 Hz. Medium uses yellow at 0.4–0.8 Hz. Both use a 20–60% duty cycle. Low is steady cyan or yellow.'
+      'Table 2 covers relevant indicator lights and simulations. Check text legibility separately. Note 2 discourages flashing text. High uses red at 1.4–2.8 Hz. Medium uses yellow at 0.4–0.8 Hz. Both use a 20–60% duty cycle. Low is steady cyan or yellow.'
     ],
     fault: [
       'The indicator looks steady on video, but the detector sees a pattern.',
@@ -56,7 +57,9 @@ const enCourses = [
       'Time on / ms',
       'Flash rate / Hz',
       'Duty cycle / %',
-      'Location, identification and information signals',
+      '4 m location and highest priority',
+      '1 m individual access and information signals',
+      'Remaining conditions after the highest clears',
       'Trace ID'
     ]
   },
@@ -237,7 +240,7 @@ const enCourses = [
     ],
     why: [
       'A signal can remain after the event clears.',
-      'Non-latching signals stop automatically. Latching signals continue. Real systems can mix policies across channels. The example uses the same policy for both.',
+      'Non-latching signals stop automatically. Latching signals continue. Channels can behave differently. Try text-only latching and compare the light, text and sound.',
       'Check the short-event provisions in 6.10. Unless inactivated, medium priority completes at least one burst and high priority at least half a burst. Check the applicable signal set too.'
     ],
     fault: [
@@ -254,8 +257,41 @@ const enCourses = [
       'Pulses completed',
       'Reset time',
       'Output end times',
-      'Reset marking',
+      'Reset method and optional marking',
+      'New event B and inactivation state',
       'Retrigger result'
+    ]
+  },
+  {}, // Sound levels are assembled for the selected test edition.
+  {
+    room: 'Alarm configuration',
+    parts: [
+      ['Live settings', 'The monitor shows the upper limit in use. Alarm settings also include inactivation characteristics and algorithm parameters. Compare the live value with the saved preset.'],
+      ['Simulator', 'Hold the input at 82 and adjust the limit. Check that monitoring continues during adjustment. These unitless values illustrate an immediate comparison.'],
+      ['Preset controls', 'One preset can store several limits, algorithms and initial values. A belongs to the responsible organization and F is the factory profile. Recall, save and change default have different effects.']
+    ],
+    setup: [
+      'Check 6.5.1 first. Consider mechanical adjustments separately. Where applicable, check manufacturer presets and instructions. Distinguish systems with one preset from systems with several.',
+      'Recall A at 80 and set the live limit to 85. Record mode, limits and supply type. Interrupt power for 27–30 s with the mains switch on if fitted. Compare the settings after recovery.',
+      'Recall A again. For a new patient, start-up or an outage beyond the stated recovery time, check automatic default selection, preset choice or the option to retain previous settings as applicable.',
+      'Check access to protected presets, the default and another operator’s saved profile. Verify restoration of factory values and visibility of the limit.'
+    ],
+    why: [
+      'The values in use can change without rewriting a stored profile.',
+      'A limit is a threshold. It may be fixed, adjustable or calculated. Calling up an adjustable limit can satisfy 6.6.2.1. Clause 6.5.1 c) calls for continuous display of every adjustable setting. Check exceptions for automatic limits separately.',
+      'Clauses 3.3, 3.6, 3.8 and 3.16. The default can take effect without operator action and may come from the manufacturer or responsible organization. Under 6.5.5 an interruption of up to 30 s restores the previous settings. Check the instructions for longer outages.'
+    ],
+    fault: [
+      'A is stored at 80. The operator sets 85. After a 30 s outage the system automatically returns to 80.',
+      'What should you check first?',
+      ['Is the profile name visible?', 'Were the previous settings lost?'], 1,
+      'The live settings should survive this short interruption. Recalling unchanged A separately would give 80.',
+      'Use a live limit different from the preset. Record mode, limits and outage time. Read the restored values before manually recalling the preset.'
+    ],
+    fields: [
+      '6.5.1 applicability and basis', 'Preset ID and owner', 'Mode and algorithm', 'Default and restore path',
+      'Live limits and indication', 'Response during adjustment', 'Supply and outage / s', 'Mode and limits after recovery',
+      'Recalled values', 'New patient and retention', 'Write permissions and controls', 'Declared recovery time and evidence'
     ]
   }
 ]
@@ -304,7 +340,7 @@ const enRules = [
   ],
   [
     'Alarm presets',
-    'Check start-up, selection, recovery and restoration of settings after brief supply interruptions.'
+    'Compare a stored preset with the settings in use. Check default selection, patient change and automatic restoration of the previous settings after a power interruption of up to 30 s.'
   ],
   [
     'Alarm limits',
@@ -318,7 +354,7 @@ const enRules = [
     'Inactivation',
     'Distinguish audio paused, audio off and acknowledged. Preserve required close visual indications and check scope.'
   ],
-  ['Reset', 'Verify method and marking. Reset alone cannot establish that the cause has cleared.'],
+  ['Reset', 'Reset stops remaining signals when the relevant condition is no longer present. Check the actual controls and any additional functions. The marking is optional.'],
   ['Latching', 'Remove the trigger and check which outputs persist, stop automatically or require action.'],
   [
     'Distributed alarms',

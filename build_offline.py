@@ -31,7 +31,7 @@ def validate_public(text):
 
 
 html = (root / 'index.html').read_text('utf8')
-for css in ('atlas.css', 'study.css', 'measurement.css', 'sounds.css'):
+for css in ('atlas.css', 'study.css', 'measurement.css', 'sounds.css', 'concepts.css'):
     html = html.replace(f'<link rel="stylesheet" href="{css}">',
                         '<style>\n' + (root / css).read_text('utf8') + '\n</style>')
 for script in ('progress.js','locale.js','geometry.js','rules.js','vendor/three.min.js', 'vendor/emc-atlas.js',
@@ -39,7 +39,7 @@ for script in ('progress.js','locale.js','geometry.js','rules.js','vendor/three.
                'models/kit.js','models/instruments.js','models/bench.js',
                'models/chamber.js','models/ultrasound.js','models/acoustics.js',
                'models/markers.js','scene.js',
-               'atlas.js', 'study.js', 'records.js', 'signal-files.js', 'signal-synth.js', 'sound-player.js', 'reference.js'):
+               'lab-actions.js', 'atlas.js', 'study.js', 'records.js', 'signal-files.js', 'signal-synth.js', 'sound-player.js', 'cases.js', 'reference.js'):
     code = (root / script).read_text('utf8').replace('</script', r'<\/script')
     html = html.replace(f'<script src="{script}"></script>', '<script>\n' + code + '\n</script>')
 licenses = ('LICENSE', 'vendor/three.LICENSE.txt', 'vendor/emc-atlas.LICENSE.txt')

@@ -61,15 +61,37 @@ function createInstruments(kit, live) {
     const ctx = map.image.getContext('2d')
     panel(unit, [-0.01, 0.018, 0.0915], [0.338, 0.234], map, true)
     // The EUT's own ECG is a teaching example. The alarm text is live.
+    // Scale row labels independently of the lamp. A retained text can outlive the light.
+    function displayRows(rows) {
+      ctx.fillStyle = '#091d2c'
+      ctx.fillRect(0, 57, 960, 557)
+      rows.forEach((row, i) => {
+        const y = 107 + i * 160
+        const tone = row.style.getPropertyValue('--tone')
+        ctx.fillStyle = '#153249'
+        ctx.fillRect(29, y, 902, 134)
+        ctx.fillStyle = tone
+        ctx.fillRect(29, y, 12, 134)
+        ctx.font = 'bold 52px "Microsoft YaHei UI",sans-serif'
+        ctx.fillStyle = '#f7fcff'
+        ctx.fillText(row.firstElementChild.textContent, 76, y + 86, 558)
+        ctx.textAlign = 'right'
+        ctx.fillStyle = tone
+        ctx.fillText(row.lastElementChild.textContent, 894, y + 86, 228)
+        ctx.textAlign = 'left'
+      })
+    }
     let screenKey = ''
     const update = () => {
       const banner = $('banner').textContent
       const status = $('output').textContent
       const color = $('lamp').hidden ? '#bccbda' : $('unit').style.getPropertyValue('--alarm')
-      const key = [banner, status, color].join('/')
+      const rows = $('signalScreen').children
+      const key = [banner, status, color, $('signalScreen').textContent].join('/')
       if (screenKey === key) return false
       screenKey = key
-      ctx.drawImage(trace.image, 0, 57, 960, 557)
+      if (rows.length && !remote) displayRows(Array.from(rows))
+      else ctx.drawImage(trace.image, 0, 57, 960, 557)
       ctx.fillStyle = color
       ctx.fillRect(0, 0, 960, 61)
       ctx.font = 'bold 35px "Microsoft YaHei UI",sans-serif'
@@ -86,13 +108,15 @@ function createInstruments(kit, live) {
         19,
         646
       )
-      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 670, 646)
+      ctx.textAlign = 'right'
+      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 935, 646, 540)
+      ctx.textAlign = 'left'
       map.needsUpdate = true
       return true
     }
     live.change.push(update)
     if (lesson === 1 || lesson === 3) live.frame.push(update)
-    const controlLesson = !remote && (lesson === 4 || lesson === 5)
+    const controlLesson = !remote && alarmLab.operatorLab()
     const keys = []
     block(unit, [0.183, 0.043, 0.085], [0.03, 0.143, 0.005], 0x14293c, 0.002)
     for (let i = 0; i < 4; i++) {
@@ -108,7 +132,9 @@ function createInstruments(kit, live) {
       const words =
         lesson === 4
           ? tr(['正常', '暂停', '关闭', '确认'], ['ON', 'PAUSE', 'OFF', 'ACK'])
-          : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
+          : lesson === 7
+            ? tr(['调整', '调用', '保存', '默认'], ['SET', 'LOAD', 'SAVE', 'DEF'])
+            : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
       for (let i = 0; i < 4; i++) {
         const label = texture(96, 92, (ctx, p) => p.label(words[i], 6, 61, 41, 'white'))
         const face = panel(unit, [0.183, 0.094 - i * 0.033, 0.092], [0.019, 0.018], label)
@@ -116,19 +142,26 @@ function createInstruments(kit, live) {
         face.userData.part = 2
       }
       live.change.push(() => {
-        const index = lesson === 4 ? state.mode : state.event === 2 ? 2 : -1
+        let index, text
+        if (lesson === 7) {
+          index = [1, 0, -1, 1, 1, -1, 2, 3, 3, 1, -1][state.action]
+          text = tr('当前上限 ', 'LIMIT ') + alarmLab.limits[state.limit]
+        } else if (lesson === 4) {
+          index = [0, 1, 2, 3, -1, -1, 3][state.mode]
+          text = tr(
+            ['正常输出', '声音暂停', '声音关闭', '确认 A', '报警暂停', '报警关闭', '定时确认'],
+            ['ACTIVE', 'SILENT', 'MUTED', 'ACK A', 'PAUSED', 'OFF', 'ACK T']
+          )[state.mode]
+        } else {
+          index = state.event === 2 ? 2 : -1
+          text = tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
+        }
         keys.forEach((mesh, i) => (mesh.material = paint(index === i ? (i ? 0xc66c13 : 0x00817e) : 0x49627c)))
-        const text =
-          lesson === 4
-            ? tr(['正常报警', '声音暂停', '声音关闭', '已确认 A'], ['ACTIVE', 'PAUSE', 'OFF', 'ACK A'])[
-                state.mode
-              ]
-            : tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
         const ctx = legend.image.getContext('2d')
         const p = EMCLab.panelTools(ctx)
         p.round(0, 0, 320, 88, 12, '#253c52')
         p.disc(36, 44, 11, index > 0 ? '#f7b234' : '#68ecce')
-        p.label(text, 68, 58, 42)
+        p.label(text, 61, 57, lesson === 7 ? 33 : 39)
         legend.needsUpdate = true
       })
     }
@@ -302,6 +335,7 @@ function createInstruments(kit, live) {
     cursor.userData.overlay = true
     live.change.push(() => {
       const optical = lesson === 0
+      const dark = alarmLab.lightOff()
       ctx.fillStyle = '#071424'
       ctx.fillRect(0, 0, 960, 600)
       ctx.lineWidth = 2
@@ -313,7 +347,7 @@ function createInstruments(kit, live) {
       ctx.fillStyle = '#f8d05b'
       ctx.fillText(
         optical
-          ? state.level === 2
+          ? dark ? 'OFF' : state.level === 2
             ? 'DC'
             : state.hz.toFixed(1) + ' Hz'
           : (duration * 1000).toFixed(0) + ' ms',
@@ -326,7 +360,7 @@ function createInstruments(kit, live) {
       for (let i = 0; i <= 900; i++) {
         const t = (i * duration) / 900
         const on = optical
-          ? state.level === 2 || (t * state.hz) % 1 < state.duty / 100
+          ? !dark && (state.level === 2 || (t * state.hz) % 1 < state.duty / 100)
           : pulses.some(([a, b]) => t * 1000 >= a && t * 1000 < b)
         const y = optical ? (on ? 160 : 433) : on ? 299 + 151 * Math.sin(i * 1.7) : 299
         ctx.lineTo(30 + i, y)
@@ -334,7 +368,7 @@ function createInstruments(kit, live) {
       ctx.stroke()
       ctx.fillText(
         optical
-          ? state.level === 2
+          ? dark ? '0%' : state.level === 2
             ? '100%'
             : state.duty + '%   DUTY'
           : 'td  ' + state.ms + ' ms     ' + pulses.length + ' PULSES',

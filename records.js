@@ -194,6 +194,8 @@ function computeMeans() {
   }
 }
 function practiceName() {
+  if (lesson === 7) return tr('报警预置、限值与访问权限', 'Presets, limits and access control')
+  if (lesson === 0 && state.multi) return tr('多条报警 · 远近观察', 'Concurrent conditions · Two viewing distances')
   if (lesson === 6) {
     const surface = layoutNow().hemisphere ? tr('半球', 'hemisphere') : tr('圆周', 'circle')
     return tr(['非移动 / 移动', '可携带'], ['Stationary / mobile', 'Portable'])[state.kind] + ' · ' + surface

@@ -180,7 +180,7 @@ def verify_english(p):
     if not p.evaluate('isEn'):
         p.click('#lang')
     p.select_option('#std','iec22')
-    for i in range(7):
+    for i in range(8):
         select_lab(p,i)
         for layer in range(4):
             p.locator('#depth button').nth(layer).click()
@@ -206,7 +206,7 @@ def verify_english(p):
     p.fill('#query','LAFmax')
     p.click('button[data-lab="6"]')
     assert 'Sound levels' in p.inner_text('#heading')
-    print('PASS all seven labs, four levels, records, annex G and reference views in English',flush=True)
+    print('PASS all eight labs, four levels, records, annex G and reference views in English',flush=True)
 
 
 def verify(target):

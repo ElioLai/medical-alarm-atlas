@@ -15,7 +15,7 @@ def verify(page, width, filename):
     assert page.locator('#world canvas').is_visible()
     assert page.evaluate('world.clientWidth===world.firstChild.clientWidth')
     snap('bench')
-    for lesson in range(7):
+    for lesson in range(8):
         if not page.is_visible('#menu'):
             click('#catalog')
         click(f'[data-lesson="{lesson}"]')
@@ -67,6 +67,9 @@ def verify(page, width, filename):
             assert '教学练习' in download.value.path().read_text('utf8')
         page.keyboard.press('Escape')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if not page.is_visible('#menu'):
+        click('#catalog')
+    click('[data-lesson="6"]')
     click('#view')
     assert page.is_visible('#measurement')
     click('#view')

@@ -291,6 +291,7 @@ def verify(base, files=None):
         page.wait_for_function('navigator.serviceWorker?.controller?.state === "activated"', timeout=35000)
         assert page.evaluate('navigator.serviceWorker.controller.scriptURL') == urljoin(base,'sw.js')
         page.wait_for_selector('#offlineStatus[data-state="ready"]')
+        assert str(page.locator('#menu [data-lesson]').count()) in page.inner_text('#cacheNote')
         manifest = manifest_check(page, base)
         verify_assets(page, manifest)
         for preview in manifest['screenshots']:

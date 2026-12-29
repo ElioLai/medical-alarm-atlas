@@ -2,7 +2,8 @@ const ref = $('reference')
 const norm = (s) => s.toLowerCase().replace(/\s/g, '')
 const escapeText = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 function ruleCard(r) {
-  const idx = lessons.findIndex((l) => rules[l[1]] === r)
+  const idx = ['6.6','6.7'].includes(r[0]) ? 7 : r[0] === '6.9' ? 5 :
+    lessons.findIndex((l) => rules[l[1]] === r)
   return (
     '<div class="hit"><div class="row"><h3>' +
     r[0] +
@@ -13,7 +14,7 @@ function ruleCard(r) {
     '</div><p>' +
     r[5] +
     '</p>' +
-    links(r) +
+    links(r) + conceptCases.related(r[0]) +
     '</div>'
   )
 }
@@ -31,7 +32,7 @@ function matrix(q) {
         : norm(r[0] + r[1] + r[5]).includes(key)
     )
     $('results').innerHTML =
-      matches.map(ruleCard).join('') ||
+      matches.map(ruleCard).join('') + conceptCases.search(key, matches.map(r => r[0])) ||
       '<p>' + tr('试试其他关键词或条款号。', 'Try another keyword or clause number.') + '</p>'
   }
   $('query').oninput()
@@ -79,6 +80,7 @@ function network() {
          .join('')}</section>`
    )
    .join('')}</div></section>
+ ${conceptCases.map()}
  <section class="card"><h3>${editionName()}</h3>
  <div class="flow">${chain(['6.1', '6.2', '6.3.1', '6.4'])}</div>
  <div class="flow">${chain(['6.5', '6.6', '6.7', '6.8', '6.9', '6.10'])}</div>
@@ -179,7 +181,7 @@ function library() {
             )
             .join('')
         : ''
-      $('results').innerHTML = hits + clauseHits || '<p>' + tr('没有匹配的内容', 'No matches') + '</p>'
+      $('results').innerHTML = hits + clauseHits + conceptCases.search(key) || '<p>' + tr('没有匹配的内容', 'No matches') + '</p>'
     }
     $('query').oninput()
     return
@@ -278,7 +280,9 @@ function applyOptions(nextEdition, nextEnglish) {
 }
 ref.onclick = (e) => {
   const data = e.target.dataset
-  if (data.edition) {
+  if (data.case) {
+    conceptCases.openLink(e.target)
+  } else if (data.edition) {
     applyOptions(data.edition, isEn)
     show(0)
     start(6, { device: data.device === '1' ? 'portable' : 'cart' })
@@ -297,3 +301,5 @@ progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
 alarmSounds.init()
+if (query.has('case') && query.get('listen') !== '1' && query.get('install') !== '1')
+  conceptCases.open(query.get('case'))

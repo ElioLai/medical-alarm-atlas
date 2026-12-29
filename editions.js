@@ -33,6 +33,15 @@ function refreshEdition() {
         ? tr(' 台车圆周从中心轴量 1 m。', ' The cart circle is 1 m from its axis.')
         : tr(' 台车圆周距表面平均 1 m。', ' For the cart use a mean distance of 1 m from the surfaces.'))
   if (!isH()) return
+  courses[7].setup = [...courses[7].setup, tr(
+    '选择保留原设置时，检查操作者能否辨认恢复的是哪些值（§6.5.4.2 注）。',
+    'When retaining previous settings, check that the operator can tell which values are restored (note to 6.5.4.2).'
+  )]
+  courses[4].why = [...courses[4].why]
+  courses[4].why[2] += tr(
+    ' 报警关闭或报警暂停时可停止相关信号的处理，届时该状态无法记入日志。不要套用于仅声音暂停。',
+    ' During alarm off or alarm paused, processing of the affected signals may stop, preventing those conditions from being logged. Audio pause alone does not imply this.'
+  )
   const extra = (id, zh, en, bodyZh, bodyEn) => [id, tr(zh, en), null, null, '', tr(bodyZh, bodyEn)]
   rules[7] = extra(
     '6.3.3.1',
@@ -91,7 +100,34 @@ function refreshEdition() {
     ' 结合条款核对操作者位置的替代条件。',
     ' Verify any applicable operator-position alternative.'
   )
-  courses[3].setup = [...courses[3].setup, rules[11][5]]
+  const priority = courses[2]
+  priority.parts = priority.parts.map((part, i) => i ? part : [part[0], part[1] + tr(
+    ' 计数、负荷和疲劳要分别观察。',
+    ' Observe counts, workload and signs of fatigue separately.'
+  )])
+  priority.setup = [...priority.setup, tr(
+    '补充情景练习。固定观察时段，记录有效触发、系统判定和操作者反应。保持信号数不变，改变假设处理能力，再比较疲劳证据。',
+    'Case exercise. Fix the interval and record the trigger, detection and response. Keep the count fixed, vary assumed capacity, then compare evidence of fatigue.'
+  )]
+  priority.why = [...priority.why]
+  priority.why[1] += tr(
+    ' §3.40 关注收到的报警是否超过处理能力，§3.39 关注频繁信号导致的脱敏。两者都不能直接决定单条报警的优先级。',
+    ' Clause 3.40 compares incoming signals with capacity. Clause 3.39 concerns desensitization from frequent signals. Neither determines the priority of a particular alarm.'
+  )
+  priority.fields = [...priority.fields, ...tr(
+    ['情景练习 · 有效触发与系统判定', '情景练习 · 负荷、响应及证据'],
+    ['Case study · Trigger validity and detection', 'Case study · Workload, response and evidence']
+  )]
+  const delay = courses[3]
+  delay.parts = delay.parts.map((part, i) => i !== 3 ? part : [part[0], part[1] + tr(
+    ' 留意技术送达和操作者响应的时刻。',
+    ' Mark technical delivery and the operator response separately.'
+  )])
+  delay.setup = [...delay.setup, rules[11][5]]
+  delay.fields = [...delay.fields, ...tr(
+    ['情景练习 · 系统类型及源、集成器、传达部件', '情景练习 · 技术送达、接责响应或断链'],
+    ['Case study · System type, source, integrator and communicator', 'Case study · Delivery, responsibility response or link loss']
+  )]
 }
 
 function pressureCourse() {
@@ -330,6 +366,11 @@ function currentCourse() {
   return lesson === 1 ? burstCourse() : courses[lesson]
 }
 function recordHint(i) {
+  if (i === 7)
+    return tr(
+      '§6.5–6.7 分开记录断电前设置、复电后的自动恢复、手动调用以及保存权限。30 s 试验容差为 +0/−3 s。',
+      'Separate pre-loss settings, automatic restoration, manual recall and write access under 6.5–6.7. The 30 s interruption test allows +0/−3 s.'
+    )
   if (i === 6)
     return (
       (isH()

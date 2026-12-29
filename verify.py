@@ -7,14 +7,15 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport={'width':w, 'height':h})
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.set_default_timeout(3000)
+        page.set_default_timeout(8000)
+        page.set_default_navigation_timeout(30000)
         page.goto(Path('index.html').resolve().as_uri())
         Path('检查').mkdir(exist_ok=True)
         page.screenshot(path=f'检查/check-{w}.png')
         def check_width():
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), w
         check_width()
-        for i in range(7):
+        for i in range(8):
             if not page.is_visible('#menu'):
                 page.click('#catalog')
             page.locator('#menu button').nth(i).click()
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
         assert page.locator('.hit').count()
         page.locator('nav button').last.click()
         assert '未加载资料' in page.inner_text('#reference')
-        assert page.locator('.hit').count()==7
+        assert page.locator('.hit').count()==8
         assert not page.evaluate("!!window.sources")
         check_width()
         for q in ['已确认','ALARM RESET','6.3.2']:

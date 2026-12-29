@@ -228,8 +228,14 @@ function buildAlarmBench(kit, live, instruments, marks) {
       p.label('PATIENT SIMULATOR', 52, 61, 30)
       p.badge('SIM', 654, 32, 86, 36, '#008982')
       p.round(42, 91, 438, 154, 10, '#0a2032')
-      p.label(isDelay ? 'SYNC    T0' : 'ECG    /    EVENT', 58, 133, 24, '#58dfbd')
-      ctx.drawImage(EMCLab.createEcgScreenTexture().image, 6, 24, 227, 81, 54, 140, 411, 94)
+      if (lesson === 7) {
+        p.label('TEST INPUT    /    A', 58, 133, 24, '#58dfbd')
+        p.label(String(alarmLab.input), 63, 219, 76, '#b7ffdd')
+        p.label('HOLD', 340, 213, 32, '#58dfbd')
+      } else {
+        p.label(isDelay ? 'SYNC    T0' : 'ECG    /    EVENT', 58, 133, 24, '#58dfbd')
+        ctx.drawImage(EMCLab.createEcgScreenTexture().image, 6, 24, 227, 81, 54, 140, 411, 94)
+      }
       for (let i = 0; i < 5; i++) p.socket(93 + i * 80, 300, 27)
       for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {

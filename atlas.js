@@ -8,7 +8,8 @@ const zhLessons = [
   ['报警延迟', 11, 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L16 14'],
   ['信号非激活', 15, 'M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15'],
   ['栓锁与复位', 17, 'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
-  ['声压级测点', 8, 'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12']
+  ['声压级测点', 8, 'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12'],
+  ['预置与设置', 12, 'M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22M6 4H10V8H6ZM14 10H18V14H14ZM8 16H12V20H8Z']
 ]
 const colors = ['#ff5559', '#ffd034', '#46dccc', '#b9cad9']
 let lessons = zhLessons
@@ -27,7 +28,7 @@ function menuContent() {
   $('menu').innerHTML =
     '<div class="meta">' +
     title +
-    '　/　07</div>' +
+    '　/　' + String(lessons.length).padStart(2, '0') + '</div>' +
     lessons
       .map(
         ([name, , icon], j) =>
@@ -120,7 +121,7 @@ function choice(key, title, values) {
           key +
           '" data-value="' +
           i +
-          '" class="' +
+          '" aria-pressed="' + (state[key] === i) + '" class="' +
           (state[key] === i ? 'on' : '') +
           '">' +
           v +
@@ -131,7 +132,7 @@ function choice(key, title, values) {
   )
 }
 function labRanges() {
-  if (lesson === 0 && state.level !== 2)
+  if (lesson === 0 && !alarmLab.lightOff() && state.level !== 2)
     return { hz: state.level ? [0.4, 0.8, 0.1] : [1.4, 2.8, 0.1], duty: [20, 60, 5] }
   if (lesson === 1) {
     const spec = pulseSpec(state.level)
@@ -226,21 +227,39 @@ function start(i, options = {}) {
     hc: 1.5
   })
   if (i === 6) Object.assign(state, { a: 65, b: 59, array: false })
+  Object.assign(state, alarmLab.initial(i))
   progress.restore(options)
+  if (i === 5 && options.fromA)
+    Object.assign(state, { event: 0, latch: 2, silenced: 0 }, options.fromA)
   clock = 0
   running = false
   menuContent()
   controls()
 }
+function preserveControl() {
+  const active = document.activeElement
+  const group = active?.closest('#settings, #plot, #method')
+  if (!group) return
+  const {key, op} = active.dataset
+  if (!key && !op) return
+  const selector = key ? `[data-key="${key}"]` : `[data-op="${op}"]`
+  const index = Array.from(group.querySelectorAll(selector)).indexOf(active)
+  return () => {
+    const successor = group.querySelectorAll(selector)[index]
+    if (successor && !successor.disabled) successor.focus({preventScroll: true})
+  }
+}
 function controls() {
+  const restoreFocus = preserveControl()
   const s = state,
     high = s.level === 0
   let html = '<h3>' + tr('实验参数', 'Lab settings') + '</h3>'
-  if (lesson < 2) html += choice('level', tr('报警优先级', 'Alarm priority'), levels)
+  if (lesson === 1) html += choice('level', tr('报警优先级', 'Alarm priority'), levels)
   switch (lesson) {
     case 0:
+      html += alarmLab.visualSettings()
       html += choice('dist', tr('观察位置', 'Viewing distance'), ['1 m', '4 m'])
-      if (s.level !== 2)
+      if (s.level !== 2 && !alarmLab.lightOff())
         html +=
           slider('hz', tr('闪烁频率', 'Flash rate'), ' Hz') +
           slider('duty', tr('点亮占比', 'Duty cycle'), '%')
@@ -284,28 +303,11 @@ function controls() {
         slider('b', tr('报警信号产生延迟', 'Signal generation delay'), ' s')
       break
     case 4:
-      html +=
-        select(
-          'mode',
-          tr('当前操作', 'Operation'),
-          tr(
-            ['正常报警', '声音暂停', '声音关闭', '已确认'],
-            ['Active', 'Audio paused', 'Audio off', 'Acknowledged']
-          )
-        ) +
-        choice('event', tr('观察对象', 'Observe'), tr(['当前状态', '随后新发状态'], ['Current A', 'New B']))
-      break
     case 5:
-      html +=
-        choice('latch', tr('信号类型', 'Signal type'), tr(['非栓锁', '栓锁'], ['Non-latching', 'Latching'])) +
-        select(
-          'event',
-          tr('操作步骤', 'Sequence'),
-          tr(
-            ['① 触发事件发生', '② 触发事件消失', '③ 消失后执行复位'],
-            ['1 · Trigger event', '2 · Remove cause', '3 · Reset after clearance']
-          )
-        )
+      html += alarmLab.eventSettings()
+      break
+    case 7:
+      html += alarmLab.presetSettings()
       break
     case 6:
       html += choice(
@@ -338,6 +340,7 @@ function controls() {
       break
   }
   const r = rules[lessons[lesson][1]]
+  if (alarmLab.operatorLab()) html += '<div id="opFeedback" aria-hidden="true"></div>'
   $('settings').innerHTML = html + '<p id="explain"></p>'
   $('citations').innerHTML =
     '<b>' +
@@ -349,8 +352,16 @@ function controls() {
     (isH() ? 'IECEE TRF 60601-1-8H:2020' : tr('培训课件 ', 'Training slides ') + courses[lesson].pages) +
     links(r)
   update()
+  restoreFocus?.()
 }
 function update() {
+  if (alarmLab.operatorLab()) {
+    $('play').disabled = false
+    alarmLab.render()
+    refreshStudy()
+    return
+  }
+  alarmLab.screen()
   const s = state
   let level = s.level,
     signal = true,
@@ -393,6 +404,13 @@ function update() {
     if (s.dist) name = tr('设备 08', 'Unit 08')
     for (let x = 0; x < 600; x += period) graphic += block(x, Math.min(600 - x, (period * s.duty) / 100), c)
     if (steady) graphic = block(0, 600, c)
+    if (s.multi) {
+      description = alarmLab.describeVisual()
+      if (alarmLab.lightOff()) {
+        graphic = path('M0 51H600', '#95a6ba')
+        summary = tr('没有当前报警，顶灯熄灭', 'No active condition · Lamp off')
+      }
+    }
   } else if (lesson === 1) {
     const spec = pulseSpec(level)
     pulses = burstWindows(s, spec)
@@ -503,51 +521,12 @@ function update() {
           (diff >= 6 ? '达到' : '未达到') + '背景噪声至少低 6 dB 的条件，仅核对此项',
           'Background margin ' + diff + ' dB · ' + (diff >= 6 ? 'At least 6 dB' : 'Below 6 dB')
         )
-  } else {
-    if (lesson === 4) {
-      signal = !s.mode || (s.mode === 3 && s.event)
-      name = s.event ? tr('新发事件 B', 'New event B') : tr('当前事件 A', 'Current A')
-      description = tr(
-        '示例中声音暂停和声音关闭作用于整个系统，均保留 1 m 视觉报警。已确认只影响当前激活的状态，切换到随后新发状态观察差异。',
-        'Pause and off apply system-wide in this example. Both retain close visual indications. Acknowledgement affects existing conditions. Switch to new B to compare.'
-      )
-      summary = alarmWords()[s.mode]
-    } else {
-      visual = signal = !s.event || (s.latch && s.event === 1)
-      name = s.event ? tr('触发事件已消失', 'Cause cleared') : tr('事件存在', 'Event active')
-      description = tr(
-        '依次选择三个步骤，对比触发事件消失后信号是否保留。本例在事件消失后执行复位。',
-        'Follow the three steps. Compare outputs after the trigger disappears and then operate reset.'
-      )
-      summary = signal
-        ? s.event
-          ? tr('事件已消失，栓锁信号保留', 'Cause gone · signal latched')
-          : tr('当前触发事件存在', 'Cause present')
-        : tr('信号已停止', 'Output stopped')
-    }
-    title = tr('输出状态', 'Outputs')
-    detail = tr('1 m 观察位置', '1 m view')
-    graphic = [visual, signal]
-      .map(
-        (v, i) =>
-          block(i * 302, 296, v ? '#cbe6ff' : '#edf0f4') +
-          '<text x="' +
-          (148 + i * 302) +
-          '" y="38" text-anchor="middle">' +
-          tr(['视觉', '听觉'], ['Visual', 'Audio'])[i] +
-          ' · ' +
-          (v ? tr('激活', 'active') : tr('非激活', 'inactive')) +
-          '</text>'
-      )
-      .join('')
   }
+  const plotHeading = lesson === 0
+    ? alarmLab.visualHeader(detail)
+    : '<div class="row"><b>' + title + '</b><small>' + detail + '</small></div>'
   $(lesson === 6 ? 'bgPlot' : 'plot').innerHTML =
-    '<div class="row"><b>' +
-    title +
-    '</b><small>' +
-    detail +
-    '</small></div>' +
-    svg(graphic + '<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>') +
+    plotHeading + svg(graphic + '<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>') +
     '<small id="timer"></small>'
   $('explain').textContent = description
   $('summary').textContent = summary
@@ -568,10 +547,12 @@ function update() {
         : tr('听觉信号停止', 'Audio off')
   $('unit').style.setProperty('--alarm', visual ? c : colors[3])
   $('lamp').hidden = !visual
+  if (lesson === 0 && s.multi) alarmLab.visualPanel()
   renderTime()
   refreshStudy()
 }
 function renderTime() {
+  if (alarmLab.operatorLab()) return
   const ratio = Math.min(clock / duration, 1)
   $('sweep').setAttribute('transform', 'translate(' + ratio * 268 + ' 0)')
   $('sweep').style.display = clock > 0 && clock < duration ? '' : 'none'
@@ -631,6 +612,11 @@ function renderTime() {
         : lesson === 1
           ? tr('单群时序', 'Burst')
           : tr('指示灯示意', 'Light'))
+  if (lesson === 0 && state.multi) {
+    const t = clock.toFixed(2) + ' s · '
+    $('timer').textContent = t + alarmLab.visualTimer()
+  }
+  $('play').disabled = Boolean(alarmLab.lightOff())
   $('play').textContent =
     lesson === 6
       ? tr('切换类别', 'Switch unit')
@@ -653,12 +639,8 @@ function tick(now) {
 }
 $('play').onclick = () => {
   if (lesson === 6) return change('kind', 1 - state.kind)
-  if (lesson === 2 || lesson > 3) {
-    const k = lesson === 2 ? 'time' : 'event'
-    state[k] = (state[k] + 1) % (lesson === 4 ? 2 : 3)
-    controls()
-    return
-  }
+  if (alarmLab.operatorLab()) return alarmLab.next()
+  if (lesson === 2) return change('time', (state.time + 1) % 3)
   if (clock >= duration) clock = 0
   running = !running
   last = performance.now()
@@ -684,15 +666,23 @@ function change(key, value) {
   state[key] = value
   if (lesson === 6 && key === 'kind') progress.restorePoint()
   if (key === 'route') activePart = 1
-  if (key === 'level') state.hz = value ? 0.6 : 2
+  alarmLab.changed(key)
   if (lesson === 1 && ['level', 'program'].includes(key)) resetPulse()
   clock = 0
   running = false
   controls()
 }
+$('plot').addEventListener('click', alarmLab.onOperation)
+$('settings').addEventListener('click', alarmLab.onOperation)
+$('settings').addEventListener('toggle', e => {
+  if (lesson !== 7) return
+  if (e.target.id === 'presetAccess') state.access = e.target.open
+  if (e.target.id === 'patientPaths') state.patient = e.target.open
+}, true)
 $('settings').onclick = (e) => {
   if (e.target.closest('#listenBurst')) return alarmSounds.playBurst()
-  if (e.target.matches('button[data-key]')) change(e.target.dataset.key, +e.target.dataset.value)
+  const button = e.target.closest('button[data-key]')
+  if (button) change(button.dataset.key, +button.dataset.value)
 }
 $('settings').oninput = (e) => {
   const el = e.target

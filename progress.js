@@ -41,13 +41,14 @@ const progress = (() => {
   const lessonKey = () => edition + ':' + lesson
   const pointKey = () => edition + ':position:' + state.kind
   const settings = [
-    { level: 3, dist: 2 },
+    { level: 3, dist: 2, multi: 2, mask: 8, page: 4 },
     { level: 3, route: 2, program: 2, lowIndex: 2 },
     { harm: 3, time: 3 },
     { kind: 2 },
-    { mode: 4, event: 2 },
-    { latch: 2, event: 3 },
-    { kind: 2 }
+    { mode: 7, event: 2, scope: 2 },
+    { latch: 3, event: 3, second: 2, mode: 7, scope: 2, silenced: 3 },
+    { kind: 2 },
+    { limit: 4, saved: 4, profile: 2, factoryDefault: 2, action: 11 }
   ]
 
   function remember() {
@@ -83,7 +84,11 @@ const progress = (() => {
     for (const [key, count] of Object.entries(settings[lesson])) {
       if (validIndex(data[key], count)) state[key] = data[key]
     }
-    if (lesson === 0) state.hz = state.level ? 0.6 : 2
+    if (lesson === 0) {
+      if (link?.get('multi') === '1') Object.assign(state, { multi: 1, mask: 7, page: 0 })
+      alarmLab.setPriority()
+    }
+    if (lesson === 5) alarmLab.clearAcknowledgement()
     if (lesson === 1) {
       if (!isH()) state.program = 0
       resetPulse()
@@ -114,13 +119,42 @@ const progress = (() => {
     const index =
       device === 'portable' || device === 'cart'
         ? 6
-        : /^[0-6]$/.test(query.get('lab'))
+        : /^[0-7]$/.test(query.get('lab'))
           ? Number(query.get('lab'))
           : validIndex(last.lab, lessons.length)
             ? last.lab
             : 0
     if (Array.from($('speed').options).some((opt) => opt.value === last.speed)) $('speed').value = last.speed
     start(index, { device, link: query })
+  }
+
+  // Prevent stale, cross-edition or free-text data from entering a case.
+  const caseBounds = {
+    distance: { locate: Boolean, onlyLow: Boolean, distinct: Boolean },
+    signals: { signalType: 4 },
+    preset: { retains: Boolean, one: Boolean, visible: Boolean, storage: 3 },
+    reset: { operation: 4 },
+    fatigue: { volume: 25, capacity: 25, evidence: 3 },
+    validity: { truth: 4, clinical: 3, harm: 3 },
+    delivery: { confirmation: 2, system: 3, offline: Boolean, delivered: Boolean, ack: Boolean, response: 4 }
+  }
+
+  function caseChoices(id, next) {
+    const name = edition + ':case:' + id
+    const data = next ?? read(name)
+    const selected = {}
+    for (const [key, bound] of Object.entries(caseBounds[id])) {
+      const v = data[key]
+      if (bound === Boolean) {
+        if (typeof v === 'boolean') selected[key] = v
+      } else if (validIndex(v, bound)) {
+        if ((key === 'volume' || key === 'capacity') && v === 0) continue
+        if (key === 'signalType' && v === 3 && !isH()) continue
+        selected[key] = v
+      }
+    }
+    if (next) write(name, selected)
+    return selected
   }
 
   function clause(value) {
@@ -137,6 +171,7 @@ const progress = (() => {
     restore,
     restorePoint,
     clause,
+    caseChoices,
     get persistent() {
       return persistent
     }

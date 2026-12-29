@@ -13,11 +13,31 @@
 
 Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
 
-- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁。演示动画默认静音，点「报警试听」可播放浏览器生成的教学示例，无需下载声音包。
+- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点、预置与设置八个实验。灯光播放时会闪烁。演示动画默认静音，点「报警试听」可播放浏览器生成的教学示例，无需下载声音包。
 - 规则对照支持按关键词和条款号查找学习摘要。标准全景提供版本关系和主题导航。
 - 资料检索可查中英文课程、仪器、记录字段和条款。源码和单文件均不含标准原件、课件、客户记录或其全文索引。
 
 示例仅供培训。实际检验须核对标准原文、适用专用标准和产品风险管理文件。
+
+## 从实验进入概念辨析 · Case studies
+
+保留 L1 入门、L2 布置、L3 原理、L4 整改。点讲解栏的「概念辨析」打开当前主题，顶部可换案例、切换语言。关闭后继续原实验。也可从规则对照、标准全景和资料检索进入。原有实验编号不变。
+
+Open **Case study** in the lab guide. Change the topic or language inside the dialog and close it to continue at the same level. The four levels cover basics, setup, theory and corrective action.
+
+| 实验与案例 · Direct links | 试一试 · Try this |
+| --- | --- |
+| [视觉报警](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=0&multi=1) · [Concurrent alarms](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=yy&lab=0&multi=1) | 在 1 m 逐条读三项状态，切到 4 m 撤去最高级，观察顶灯变化。<br>Read each condition at 1 m. At 4 m clear the highest priority and watch the light. |
+| [报警、信息与提示](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=0&case=signals) · [Signal types](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=0&case=signals) | 切换电池显示的用途，比较报警、信息、提示和 Advisory。<br>Compare battery status, an alarm, a reminder and an advisory. |
+| [预置与设置](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=7) · [Presets and settings](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=yy&lab=7) | 重置实验，将上限从 80 调至 85，模拟断电 30 s，再调用 A。<br>Reset the lab, change 80 to 85, simulate a 30 s interruption and recall A. |
+| [信号非激活与复位](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=4) · [Acknowledgement and reset](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=yy&lab=4) | 确认 A 后触发 B，继续到复位实验。撤去 A 并复位，检查 B。<br>Acknowledge A and trigger B. Continue to reset, clear A, reset A and recheck B. |
+| [洪泛与疲劳](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=2&case=fatigue) · [Flood and fatigue](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=2&case=fatigue) | 分别改变处理能力和操作者反应证据。<br>Vary handling capacity and evidence of desensitization independently. |
+| [真假报警与行动时限](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=2&case=validity) · [Validity and action](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=2&case=validity) | 先判断有效触发，再判断行动时限和信号利弊。<br>Check the trigger, timing of clinical action and harm versus benefit. |
+| [技术送达与接责](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=3&case=delivery) · [Delivery and responsibility](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=3&case=delivery) | 先模拟送达，再比较接责、拒绝、超时和断链。<br>Deliver a message and compare acceptance, rejection, timeout and link failure. |
+
+[4 m 适用条件与 1 m 识别](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=0&case=distance) · [预置豁免与单套权限](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=7&case=preset) · [复位前提](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=5&case=reset)。规则依据随版本切换。IEC 2.2 增加的定义和案例在该版本下展开，旧版检索中的切换按钮会标明目标版本。
+
+The control labs display output **states**. Use Visual alarms for light timing and Sounds for audible examples. Numeric examples use simulated inputs. They are not clinical settings or acceptance thresholds. Definitions from the 2020 amendment are identified under IEC Ed. 2.2.
 
 ## 报警声试听
 
@@ -55,13 +75,13 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 
 ### 断网与更新
 
-- 「在线」和「离线」表示当前连接状态。「离线可用」表示七个实验、三维模型及中英文课程已经通过本机校验。缓存不完整时，联网后会自动修复，也可以点「检查并修复」。外部标准网站仍需网络。
+- 「在线」和「离线」表示当前连接状态。「离线可用」表示八个实验、三维模型及中英文课程已经通过本机校验。缓存不完整时，联网后会自动修复，也可以点「检查并修复」。外部标准网站仍需网络。
 - 启动、恢复联网或距上次检查超过一小时后回到前台，应用会检查更新。面板显示版本标识和本次打开期间的检查时间，也可以手动点「检查更新」。
 - 新版完整下载后，演示可继续。点「启用新版」刷新当前窗口，其他窗口会提示自行刷新。也可以先导出练习，再关闭所有 Alarm Atlas 窗口，重新打开即可使用已下载的新版。若首次从旧版过渡时仍是旧界面，请联网重新打开。
 
 ### 继续上次的学习
 
-- 从普通首页或应用图标进入可继续上次实验。按标准和实验分别记住 L1–L4、当前组件、演示参数及答题选择。声压级实验还会区分台车与便携设备的测点，保留适用的中心高度。重新进入时演示暂停。
+- 从普通首页或应用图标进入可继续上次实验。按标准和实验分别记住 L1–L4、当前组件、演示参数及答题选择。辨析题只保留预设选项和演示数值。点「重做本题」可单独清除该题的选择。模拟授权身份不会随进度恢复。声压级实验还会区分台车与便携设备的测点，保留适用的中心高度。重新进入时演示暂停。
 - 有效的链接参数优先，方便分享指定的语言、标准、实验、设备、测点和高度。点「重置实验」可恢复本次实验的默认设置。切换浏览器、设备或独立存储空间时进度不会自动同步。清除网站数据会移除进度和离线文件。存储受限时仅在本页保留选择。
 - 手填读数、备注和检索词不写入学习进度。关闭或刷新页面前请导出练习 CSV。主动启用新版时若有未导出的练习，可点「先查看练习」返回原表单。
 
@@ -118,7 +138,7 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 
 安装 Python Playwright 并确保本机有 Edge，执行 `python -B verify.py` 检查三个窗口宽度的页面和交互。同时检查常规页面无需本机原件即可使用。
 
-先生成单文件，再用 `python -B verify_study.py` 验证 WebGL、七课四层教学、测点切换、导出和单文件运行。
+先生成单文件，再用 `python -B verify_study.py` 验证 WebGL、八课四层教学、测点切换、导出和单文件运行。
 
 用 `python -B verify_models.py` 检查两种入口的镜头距离和投影比例、话筒位置、标尺、俯视、标注避让、场景资源释放与无 WebGL 兼容模式。
 
@@ -128,4 +148,6 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 
 用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装条件、离线重启、损坏修复、下载失败与重试，以及两个窗口切换版本时的练习保护。测试不会在系统安装应用。
 
-用 `python -B verify_progress.py` 验证七个实验、标准切换、链接优先级、练习隐私及存储受限时的恢复。两个脚本均支持 `--online`，仅对本地测试站模拟发布故障和版本切换。
+用 `python -B verify_progress.py` 验证原有实验的参数、标准切换、链接优先级、练习隐私及存储受限时的恢复。两个脚本均支持 `--online`，仅对本地测试站模拟发布故障和版本切换。
+
+用 `python -B verify_concepts.py` 检查并发报警、非激活作用范围、混合栓锁、断电与调用、权限、七个辨析案例和窄屏显示。加 `--online` 检查已发布的同版页面和离线深链接。

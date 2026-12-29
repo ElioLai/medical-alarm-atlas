@@ -1,0 +1,595 @@
+/* Keep the existing workspace. Only the readout and contextual controls vary by lab. */
+#caseEntry,
+.caseLink,
+#plot [data-op],
+.opButtons button,
+#caseLab button {
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#caseEntry {
+  color: var(--blue);
+  background: #eff6ff;
+  border-color: transparent;
+  margin-left: auto;
+  font-weight: 600;
+}
+#caseEntry:hover,
+.caseLink:hover,
+.opButtons button:hover {
+  border-color: #88b7e8;
+}
+#signalScreen {
+  display: grid;
+  align-content: center;
+  gap: 2.5cqw;
+  aspect-ratio: 440 / 223;
+  font-size: 3.35cqw;
+  color: #edf5fc;
+}
+#signalScreen div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 10.6cqw;
+  border-left: 0.75cqw solid var(--tone);
+  background: #16324a;
+  padding: 0 2.3cqw;
+  gap: 2cqw;
+}
+#signalScreen b {
+  color: var(--tone);
+}
+#plot [data-op],
+.opButtons button {
+  color: var(--blue);
+  font-weight: 550;
+}
+#plot .opButtons,
+.opButtons,
+.caseRelated,
+.caseControls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#settings .opButtons {
+  margin-top: 9px;
+}
+#settings details {
+  padding: 10px 12px;
+  background: #f3f7fc;
+  color: #304a66;
+}
+#settings details p {
+  font-size: 13px;
+  margin-top: 9px;
+}
+#settings summary,
+#caseLab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#settings .opAccent,
+#plot .opAccent,
+#caseLab button[aria-pressed='true'] {
+  color: #0057af;
+  border-color: #8fbff2;
+  background: #e9f3ff;
+}
+#settings button:disabled,
+#caseLab button:disabled,
+#play:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#settings button[data-key='latch'] {
+  font-size: 13px;
+}
+.opLevels {
+  display: grid;
+  gap: 4px;
+}
+.opLevels button {
+  border: 1px solid #d7e1ea;
+  font-size: 13px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+}
+.opLevels [aria-pressed='true'] {
+  background: #f6faff;
+  border-color: #b3d0f3;
+  color: #162e4a;
+}
+.opLevels b {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 3px 6px;
+  min-width: 42px;
+  text-align: center;
+  background: #eaf0f6;
+  color: #506580;
+}
+.opLevels span {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: bold;
+}
+.opLevels .priority0[aria-pressed='true'] b {
+  background: #ffe0e4;
+  color: #972435;
+}
+.opLevels .priority1[aria-pressed='true'] b {
+  background: #fff1c3;
+  color: #805614;
+}
+.opLevels .priority2[aria-pressed='true'] b {
+  background: #d2f5ef;
+  color: #006057;
+}
+.opValues {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.opSignals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.opStat {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  min-width: 0;
+  text-align: center;
+}
+.opStat small {
+  display: block;
+  color: #485c72;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.opStat b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.opSignals b {
+  font-size: 15px;
+}
+.opStat.liveValue {
+  background: #e9f3ff;
+  color: #095eaf;
+}
+.opStat.overLimit {
+  background: #fff2e8;
+  color: #99510d;
+}
+.opStat.normalLimit {
+  background: #e5f8f3;
+  color: #096750;
+}
+.opMessage {
+  font-size: 13px;
+  color: #31485e;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+#opFeedback {
+  display: none;
+}
+@media (max-width: 850px) {
+  #opFeedback {
+    display: block;
+    background: #edf5fc;
+    color: #124871;
+    padding: 9px 12px;
+    margin-top: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}
+.opVisual {
+  gap: 5px;
+}
+#plot:has(.opVisual) {
+  padding-inline: 3%;
+}
+#plot:has(.opVisual) svg {
+  height: 37px;
+}
+#plot:has(.opVisual) small {
+  font-size: 12px;
+  color: #465d74;
+}
+#plot [data-op] {
+  padding: 4px 8px;
+}
+#plot:has([data-op='multi']) svg {
+  height: 40px;
+}
+#menu button[data-lesson] {
+  padding-block: 12px;
+}
+.caseRelated {
+  margin-top: 9px;
+}
+.caseLink {
+  color: var(--blue);
+  border-color: #c9ddf3;
+  text-align: left;
+  white-space: normal;
+}
+.caseHit small {
+  color: #53677c;
+}
+.caseHit h3 {
+  margin: 6px 0 12px;
+}
+#caseLab {
+  border: none;
+  padding: 0 24px 20px;
+  border-radius: 18px;
+  color: var(--ink);
+  width: min(870px, 95vw);
+  max-height: 90dvh;
+  max-width: none;
+  box-shadow: 0 22px 90px #111e3938;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#caseLab::backdrop {
+  background: #1327407a;
+}
+body:has(#caseLab[open]) {
+  overflow: hidden;
+}
+.caseTop,
+.caseHead,
+.caseBar {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.caseTop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 0;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.caseTop h2 {
+  margin: 0;
+  font-size: 18px;
+  margin-right: auto;
+}
+#caseLab [data-close] {
+  font-size: 23px;
+  line-height: 1;
+  border-color: transparent;
+  padding: 4px 8px;
+}
+.caseHead {
+  margin: 15px 0 16px;
+}
+.caseHead select {
+  width: auto;
+  max-width: 100%;
+  color: #065aa8;
+  font-weight: 600;
+  border-color: #c2d8ee;
+  font-size: 14px;
+}
+.caseHead span {
+  color: #566984;
+  font-size: 13px;
+}
+.caseQuestion {
+  font-size: 21px;
+  line-height: 1.45;
+}
+.casePair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.casePair section,
+.caseBottom {
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 17px;
+}
+.caseBottom {
+  margin-top: 13px;
+}
+#caseBody {
+  font-size: 14px;
+  line-height: 1.55;
+}
+#caseBody h3 {
+  font-size: 16px;
+  margin-bottom: 13px;
+}
+#caseBody p {
+  margin: 7px 0 9px;
+  line-height: 1.65;
+}
+#caseBody p:last-child {
+  margin-bottom: 0;
+}
+#caseBody details {
+  background: #f3f7fd;
+  margin-top: 14px;
+}
+.caseBar {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 17px;
+}
+.caseChoice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.casePair .caseChoice {
+  display: grid;
+}
+#caseBody .caseChoice button {
+  font-size: 14px;
+  padding: 9px 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+#caseBody button[aria-pressed='true'] {
+  font-weight: 600;
+}
+#caseBody .caseCheck {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 500;
+  margin: 14px 0;
+  cursor: pointer;
+}
+.caseCheck input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+.caseResult {
+  background: #e9f7f4;
+  color: #06645b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+.caseResult:first-child {
+  margin-top: 0;
+}
+.caseResult p {
+  color: #1a554e;
+}
+.caseNote {
+  margin-top: 14px;
+}
+.caseNote b {
+  color: #065cae;
+}
+.caseScreen {
+  background: #102a41;
+  padding: 11px 14px;
+  border-left: 4px solid #8db6e4;
+  color: white;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.caseScreen b {
+  margin-right: 8px;
+}
+.caseScreen.caseYellow {
+  border-color: #ffd460;
+  color: #ffdf85;
+}
+.caseScreen.caseCyan {
+  border-color: #48e0cb;
+  color: #75f3dc;
+}
+.casePair output {
+  color: var(--blue);
+  font-size: 17px;
+}
+.casePair input[type='range'] {
+  margin: 8px 0 4px;
+}
+.loadBars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+.loadBars span {
+  border-radius: 3px;
+  height: 16px;
+  background: #e4ebf2;
+}
+.loadBars .within {
+  background: #138779;
+}
+.loadBars .excess {
+  background: repeating-linear-gradient(135deg, #c36416 0, #c36416 4px, #f0b761 4px, #f0b761 8px);
+}
+#caseBody .caseFootnote {
+  color: #52647d;
+  font-size: 13px;
+  margin-top: 14px;
+}
+.truthGrid {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 7px;
+  text-align: center;
+  align-items: center;
+  font-size: 13px;
+}
+#caseBody .truthGrid button {
+  padding: 9px 6px;
+  min-height: 50px;
+}
+.caseChain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  margin: 15px 0;
+}
+.caseChain div {
+  position: relative;
+  background: #f0f5fb;
+  padding: 13px;
+  display: grid;
+  gap: 5px;
+  border-radius: 10px;
+}
+.caseChain div + div::before {
+  content: '→';
+  color: var(--blue);
+  position: absolute;
+  right: calc(100% + 5px);
+  top: 36%;
+  font-size: 18px;
+}
+.caseChain small {
+  color: var(--blue);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+.caseControls {
+  margin: 12px 0;
+}
+#caseLab button:focus-visible,
+#caseLab select:focus-visible,
+#caseLab input:focus-visible,
+#caseEntry:focus-visible,
+button[data-op]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  #menu button[data-lesson] {
+    padding-block: 10px;
+  }
+  .opStat {
+    padding-inline: 5px;
+  }
+  #plot:has(.opValues) {
+    padding-inline: 3%;
+  }
+}
+@media (max-width: 690px) {
+  .casePair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .casePair section,
+  .caseBottom {
+    padding: 13px;
+  }
+  #caseLab {
+    padding: 0 14px 15px;
+    width: 96vw;
+    max-height: 94dvh;
+    border-radius: 13px;
+  }
+  .caseHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .caseHead select {
+    width: 100%;
+  }
+  .caseQuestion {
+    font-size: 18px;
+  }
+  .caseTop {
+    padding: 10px 0;
+  }
+  .caseBar {
+    gap: 6px;
+  }
+  #caseBody .caseChoice button {
+    font-size: 13px;
+  }
+  .caseChain {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .caseChain div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .caseChain span {
+    margin-left: auto;
+  }
+  .caseChain div + div::before {
+    content: '↓';
+    right: 50%;
+    top: -22px;
+    font-size: 15px;
+  }
+  .opValues {
+    gap: 4px;
+  }
+  .opStat small {
+    font-size: 11px;
+  }
+  .opMessage {
+    font-size: 12px;
+  }
+  #plot .opButtons {
+    gap: 4px;
+  }
+  #plot button[data-op] {
+    font-size: 12px;
+    padding: 6px 7px;
+  }
+  #plot .opVisual {
+    justify-content: space-between;
+  }
+  #plot .opVisual .opButtons {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  #notes > .row {
+    gap: 7px;
+  }
+  #caseEntry {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .caseBar button.primary {
+    flex: 1;
+  }
+  .truthGrid {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #caseBody .truthGrid button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+}
