@@ -25,17 +25,22 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 
 打开「报警试听」即可使用「教学合成」。浏览器按需生成当前信号，网页、已安装应用和单文件版均可离线试听。请在非临床环境低音量播放。切换声音、关闭窗口或把页面切到后台会停止播放。
 
-1. **听觉指针**　对比三种优先级的节奏。高优先级分为两轮，每轮先三声再两声。中优先级三声。低优先级示例用一个长脉冲。
+1. **听觉指针**　对比三种优先级的节奏。高优先级分为两轮，每轮先三声再两声。中优先级三声。低优先级示例用一个长脉冲。[逐声慢听高优先级](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=1&listen=1&count=1) 保留每声的音高和脉宽，只延长停顿。编号随播放依次点亮。请切回「原速」核对示例时序。
 2. **听觉图标**　听心跳、气泡、呼吸等七种类别线索。切到「组合音」保留当前类别，用高、中两种指针做对比，共 14 种组合。
-3. **实验参数**　在「听觉脉冲群」调整脉宽和间隔，或在 L3 调整边沿、基频与分量数。点「试听本组」以 15% 初始音量播放当前实验的一组脉冲。播放器和时序图共用脉冲起止点。波形还包含首尾起落沿，单群试听不演示群间期。
+3. **[表 3 演示](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=yy&lab=1&listen=1&burst=2)**　参见 YY 9706.108—2021 第 6.3.3.1 条，正文第 10 页表 3「听觉报警信号的脉冲群的特征」、第 11 页表 4 及图 1。表 3 高优先级每群 10 声，第 5、6 声之间的群内间隔为 0.35–1.30 s。两群之间的 tb 为 2.5–15.0 s，从上一群末声的下降沿 90% 点量至下一群首声的上升沿 90% 点。中优先级每群 3 声，tb 为 2.5–30.0 s。低优先级每群 1 或 2 声，tb 大于 15 s 或不重复。选用时还需核对具体版本、脚注与适用专用标准。
 
-**依据与范围**　「教学合成」参考 [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 附录 G 的时序、类别线索和组合方式。默认指针使用 500 Hz（高）或 250 Hz（中、低）基频和含基频在内的 5 个分量，这些是为比较听感选取的示例值。图标由算法模拟，未做临床识别验证。波形纵轴按当前声音的峰值缩放。试听不改变课程所选依据，不能用于声压级测量或合规判定。
+   表 3 演示采用一组教学选值。高优先级默认 td 为 150 ms，x 为 100 ms，第 3、8 声后各停 350 ms，第 5 声后停 600 ms。每群有效跨度 3.40 s，默认群间期 2.5 s。播放总时长包含首尾包络。可选择不同 tb，波形的黄色区间会显示倒计时。中优先级预设 tb 为 5 s，低优先级示例不重复。
+4. **实验参数**　在「听觉脉冲群」调整脉宽和间隔，或在 L3 调整边沿、基频与分量数。点「试听本组」以 15% 初始音量播放当前实验的一组脉冲。播放器和时序图共用脉冲起止点。波形还包含首尾起落沿，单群试听不演示群间期。
+
+**依据与范围**　「教学合成」参考 [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 附录 G 的时序、类别线索和组合方式。根据本机参考样音调整了指针基频、包络、脉冲起点、类别音的频谱和混音。附录 G 试听只播放单段，原速指参考样音的节奏，未包含 tb。示例基频约为 440 Hz（高）、216.7 Hz（中）、220 Hz（低），各有 5 个分量（含基频）。高优先级示例全长约 1.13 秒，普通短间隙约 20 ms。上述数值仅描述示例，实验参数独立按所选条款设置。图标由算法模拟，未做临床识别验证。波形纵轴按当前声音的峰值缩放。试听不改变课程所选依据，不能用于声压级测量或合规判定。
+
+**耳机与同步**　播放无需麦克风。无声时请检查系统媒体输出、耳机音量和浏览器静音。播放器优先按浏览器输出时间戳更新波形与计数。若耳机出声偏晚，可在「耳机与音画同步」增加画面延时再重播。此设置只影响显示，刷新页面后恢复为零。
 
 **原音出处与可选对照**　[ISO/TC 121/SC 3 公开资料目录](https://www.iso.org/committee/52012.html?view=documents)列出 **IEC 60601-1-8 auditory alarm signal files**。使用原始资料请遵循目录所列条件。本站合成音由代码生成，ISO 录音不随项目分发。本项目许可不覆盖外部资料。
 
 「文件对照」可选择或拖入有权使用的 ZIP 声音包或 16 位 PCM WAV。切换音源时尽量保持同一类别和优先级。文件按名称分组，需自行核对来源。只在当前页面读取，不上传、不缓存。若使用项目外的资料库，可将同名 ZIP 放在「本机资料」下的「报警音」文件夹并运行 `python -B index_sources.py --reuse`。本机资料版的「本机原音」会直接读取该副本，仅供本机使用。
 
-**Listening guide**　Open **Sounds → Synthesized** to hear three priority pointers, seven category cues and fourteen combinations, including offline. The examples are generated in the browser for teaching. In the pulse lab, **Play this burst** uses the current diagram and spectrum settings. The original recordings are listed in the [ISO catalogue](https://www.iso.org/committee/52012.html?view=documents). To compare, open **Your files** and choose an authorized ZIP or 16-bit PCM WAV. Files stay in memory in the tab. Listen at low volume outside clinical areas. Playback cannot establish sound pressure level or compliance.
+**Listening guide**　Open **Sounds → Synthesized** to hear three priority pointers, seven category cues and fourteen combinations, including offline. The examples are generated in the browser for teaching. [Count the ten high-priority pulses](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=1&listen=1&count=1) with longer gaps at the original pitch. Switch to **Original** for the example timing. **Headphones and sync** lets you delay the cursor if the sound is late. [Table 3](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec21&lab=1&listen=1&burst=2) plays two high or medium bursts with a selectable interburst interval. Low plays once. See Tables 3 and 4 and Figure 1 in the selected edition. The Annex G examples play a single excerpt. In the pulse lab, **Play this burst** uses the current diagram and spectrum settings. The original recordings are listed in the [ISO catalogue](https://www.iso.org/committee/52012.html?view=documents). To compare, open **Your files** and choose an authorized ZIP or 16-bit PCM WAV. Files stay in memory in the tab. Listen at low volume outside clinical areas. Playback cannot establish sound pressure level or compliance.
 
 ## 安装与离线使用
 
@@ -119,7 +124,7 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 
 用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。
 
-用 `python -B verify_sounds.py` 验证 24 种合成输出、脉冲起点、频率分量、组合音、实验参数联动、ZIP / WAV 对照、双语播放控制和离线隐私。加 `--online` 使用内存测试信号检查线上播放器。加 `--private` 单独在本机资料版核对 24 段音频，不连接网站。
+用 `python -B verify_sounds.py` 验证 24 种合成输出、脉冲起点、频率分量、组合音、原速与逐声慢听的十声输出、表 3 双群间期和 90% 交点、显示延迟、实验参数联动、ZIP / WAV 对照、双语播放控制和离线隐私。加 `--online` 使用内存测试信号检查线上播放器。加 `--private` 单独在本机资料版核对 24 段音频，不连接网站。
 
 用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装条件、离线重启、损坏修复、下载失败与重试，以及两个窗口切换版本时的练习保护。测试不会在系统安装应用。
 

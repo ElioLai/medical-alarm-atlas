@@ -422,7 +422,7 @@ function update() {
       spec.table +
       ' · ' +
       tr('群间期 ', 'Interburst ') +
-      ['2.5–15 s', '2.5–30 s', tr('大于 15 s 或不重复', '>15 s or no repeat')][level]
+      interburstRange(level)
   } else if (lesson === 2) {
     title = tr('表 1 · 同一后果下的时间对照', 'Table 1 · Onset and priority')
     detail = timeWords()[s.time]

@@ -148,14 +148,18 @@ def bad_inputs(page):
     print('PASS stored/deflated ZIP, multiple WAVs, corrupt, oversized, duplicate and cleared inputs', flush=True)
 
 
-def page_for(browser, target, *, private=False):
+def page_for(browser, target, *, private=False, count=False, table=False):
     page = browser.new_page(viewport={'width': 1366, 'height': 852})
     page.set_default_timeout(13000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.add_init_script('(' + PROBE + ')()')
-    page.goto(target+'?lang=zh&lab=1&std=yy&listen=1', timeout=45000)
-    source_check(page)
+    path = '?lang=zh&lab=1&std=yy&listen=1'
+    page.goto(target + path + ('&count=1' if count else '&burst=2' if table else ''), timeout=45000)
+    if table:
+        page.wait_for_selector('#burstSettings')
+    else:
+        source_check(page)
     if target.startswith('https:') or target.startswith('http:'):
         page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"', timeout=40000)
         assert page.evaluate("!document.querySelector('#localAlarmArchive')")
@@ -187,72 +191,87 @@ def check_digital_signals(page):
           throw Error('clipping, nonfinite data, silence or abrupt boundary')
         return [peak, Math.sqrt(sum/data.length)]
       })
-      // Find pulse starts from nonzero waveform sections, ignoring zero crossings.
+      // Measure each contiguous pulse directly in the buffer, including rise and fall.
       const pointers=signals.slice(0,3).map((a,level)=>{
         let last=-500
-        const onsets=[]
+        const spans=[]
         for (let i=0;i<a.length;i++){
           if(Math.abs(a[i])<.0001)continue
-          if(i-last>48)onsets.push(Math.round(i/48))
+          if(i-last>48)spans.push([i/48,0])
+          spans.at(-1)[1]=(i+1)/48
           last=i
         }
-        // Measure the actual steady part of one pulse at 25 Hz resolution.
-        const from=[16,42,140][level]*48
-        const n=40*48
+        const from=[6,20,140][level]*48
+        const n=[40,110,190][level]*48
+        const windowed=Float64Array.from(a.subarray(from,from+n),
+           (x,i)=>x*(.5-.5*Math.cos(2*Math.PI*i/n)))
+        // Search independently of the requested pitches. Suppress nearby bins
+        // belonging to the same spectral lobe before selecting the next peak.
         const spectrum=[]
-        for(let hz=150;hz<=4000;hz+=25){
+        for(let hz=150;hz<=3000;hz+=2){
           let re=0, im=0
           for(let i=0;i<n;i++){
             const theta=2*Math.PI*hz*i/48000
-            re+=a[from+i]*Math.cos(theta)
-            im+=a[from+i]*Math.sin(theta)
+            re+=windowed[i]*Math.cos(theta)
+            im+=windowed[i]*Math.sin(theta)
           }
           spectrum.push({hz,amp:Math.hypot(re,im)})
         }
         spectrum.sort((x,y)=>y.amp-x.amp)
-        const peaks=spectrum.slice(0,5)
-        // Divide by a phase-matched steady cycle to locate the actual 10% and 90% crossings.
-        const period=48000/peaks[0].hz
-        const steady=Math.ceil(from/period)*period
-        const limit=onsets[1]*48 || a.length
-        const above=[[],[]]
-        for(let i=0;i<limit;i++){
-          const carrier=Math.abs(a[steady+i%period])
-          if(carrier<1e-5)continue
-          const envelope=Math.abs(a[i])/carrier
-          if(envelope>=.1-1e-6)above[0].push(i)
-          if(envelope>=.9-1e-6)above[1].push(i)
+        const peaks=[]
+        for(const p of spectrum){
+          if(peaks.every(q=>Math.abs(p.hz-q.hz)>90))peaks.push(p)
+          if(peaks.length===5)break
         }
-        const [low,high]=above
-        const td=(high.at(-1)-high[0])/48, rise=(high[0]-low[0])/48, fall=(low.at(-1)-high.at(-1))/48
-        return {onsets,td,rise,fall,frequencies:peaks.map(p=>p.hz),spread:20*Math.log10(peaks[0].amp/peaks[4].amp)}
+        const spread=20*Math.log10(peaks[0].amp/peaks[4].amp)
+        return {spans,frequencies:peaks.map(p=>p.hz).sort((a,b)=>a-b),spread}
       })
-      // Each combination must contain the requested icon and pointer, including their tails.
+      const power=(a,start,end)=>{
+        let sum=0
+        for(let i=start*48;i<end*48;i++)sum+=a[i]*a[i]
+        return sum/(end-start)
+      }
+      const low=signals[2]
+      if(!(power(low,70,110)>2*power(low,210,320) &&
+           power(low,210,320)>3*power(low,450,495)))throw Error('missing low-priority decay')
+      const projection=(mix,component)=>{
+        let dot=0,xx=0,yy=0
+        for(let j=0;j<mix.length;j++){
+          const x=mix[j], y=component[j]||0
+          dot+=x*y;xx+=x*x;yy+=y*y
+        }
+        return dot/Math.sqrt(xx*yy)
+      }
       for(let i=0;i<7;i++){
         const cue=signals[3+i]
         for(let priority=0;priority<2;priority++){
           const mix=signals[10+2*i+priority], pointer=signals[priority]
-          if(mix.length!==Math.max(pointer.length,cue.length))throw Error('truncated mix')
-          for(let j=0;j<mix.length;j++) {
-            const residual=mix[j]-.6*(pointer[j]||0)-.64*(cue[j]||0)
-            if(Math.abs(residual)>1e-6)throw Error('wrong mix')
-          }
+          const length=i===4 && priority===1 ? Math.round(1710.8*48) : cue.length
+          if(mix.length!==length)throw Error('unexpected mix length')
+          const p=projection(mix,pointer), c=projection(mix,cue)
+          if(!(p>.16 && c>.26))throw Error('wrong mix '+[i,priority,p,c])
         }
       }
-      return {levels,pointers}
+      return {levels,pointers,durations:signals.slice(0,10).map(a=>a.length/48)}
     }""")
     assert len(stats['levels']) == 24
-    assert len({(round(p, 5),round(r, 5)) for p,r in stats['levels'][3:10]}) == 7
-    for level, (pointer, starts) in enumerate(zip(stats['pointers'], [
-            [0, 80, 160, 380, 460, 910, 990, 1070, 1290, 1370], [0, 225, 450], [0]])):
-        assert pointer['onsets'] == starts, pointer
-        td = [50, 150, 500][level]
-        for key, value in [('td', td), ('rise', .2*td), ('fall', 5)]:
-            assert abs(pointer[key] - value) < .05, pointer
-        assert pointer['frequencies'] == [(250 if level else 500) * k for k in range(1, 6)], pointer
-        assert pointer['spread'] < 15
+    assert len({(round(p, 5), round(r, 5)) for p, r in stats['levels'][3:10]}) == 7
+    expected_ms = [1134.6, 615.3, 500, 1828.7, 2085.5, 2944.4, 1864.3, 1718, 2808.1, 1796.2]
+    assert all(abs(ms-target) < .02 for ms, target in zip(stats['durations'], expected_ms))
+    timings = [
+        ([0, 70, 140, 340, 410, 648.35, 718.35, 788.35, 988.35, 1058.35], [50]*10, 440),
+        ([0, 233, 444.8], [157, 149, 149], 216.7),
+        ([0], [500], 220)
+    ]
+    for pointer, (starts, widths, base) in zip(stats['pointers'], timings):
+        assert len(pointer['spans']) == len(starts), pointer
+        for (start, end), at, width in zip(pointer['spans'], starts, widths):
+            assert abs(start-at) < .3 and abs(end-at-width) < .3, pointer
+        for k, hz in enumerate(pointer['frequencies'], 1):
+            assert abs(hz-base*k) < 3, pointer
+        assert pointer['spread'] < 2, pointer
     peak = max(pair[0] for pair in stats['levels'])
-    print(f'PASS 24 synthesized outputs, G timing and edges, five components per pointer, 14 full mixes, peak {peak:.3f}',flush=True)
+    print(f'PASS 24 signals, pulse onsets, durations, five components, 14 mixes, peak {peak:.3f}', flush=True)
 
 
 def check_live_lab(page):
@@ -327,7 +346,176 @@ def verify_synth(browser, target):
     page.close()
 
 
+def check_pulse_review(browser, target):
+    """Measure the gain output and the cursor separately, including device latency."""
+    page, errors, _ = page_for(browser, target, count=True)
+    assert page.get_attribute('[data-spacing="slow"]', 'aria-pressed') == 'true'
+    assert page.locator('#pulseNumbers span').all_text_contents() == [str(i) for i in range(1, 11)]
+    assert page.input_value('#soundSeek') == '0' and page.evaluate('played.length===0')
+    page.evaluate("""async () => {
+        window.generated=[]
+        window.spans=[]
+        // Track non-silent frames on the audio thread. Wall clock callbacks
+        // can be delayed, so measure in the renderer's own sample coordinates.
+        const ctx=new AudioContext()
+        const code=`class Meter extends AudioWorkletProcessor {
+            process(inputs){
+                const block=inputs[0][0]
+                if(block){
+                    const a=block.findIndex(v=>Math.abs(v)>.003)
+                    const b=block.findLastIndex(v=>Math.abs(v)>.003)
+                    if(a>=0)this.port.postMessage([currentFrame+a,currentFrame+b])
+                }
+                return true
+            }
+        }
+        registerProcessor('meter',Meter)`
+        await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(code))
+        const meter=new AudioWorkletNode(ctx,'meter')
+        meter.port.onmessage=({data:[start,end]})=>{
+            if(!spans.length || start-spans.at(-1)[1]>.008*ctx.sampleRate)
+                spans.push([start,end])
+            else spans.at(-1)[1]=end
+        }
+        window.AudioContext=class extends AudioContext {constructor(){return ctx}}
+        const connect=GainNode.prototype.connect
+        GainNode.prototype.connect=function(output){
+            const result=connect.call(this,output)
+            AudioNode.prototype.connect.call(this,meter)
+            meter.connect(output)
+            return result
+        }
+        // Simulate a device rendering 180 ms behind the graph.
+        ctx.getOutputTimestamp=()=>{
+            return {contextTime:Math.max(0,ctx.currentTime-.18),performanceTime:performance.now()}
+        }
+        window.countOutput=()=>spans.map(([a,b])=>[
+            (a-spans[0][0])*1000/ctx.sampleRate,(b-a)*1000/ctx.sampleRate
+        ])
+    }""")
+    page.click('#soundHelp summary')
+    page.fill('#syncDelay', '120')
+    page.click('#soundHelp summary')
+    timings = [0, 70, 140, 340, 410, 648.35, 718.35, 788.35, 988.35, 1058.35]
+    for spacing in ('normal', 'slow'):
+        page.click(f'[data-spacing="{spacing}"]')
+        assert page.inner_text('#pulseCurrent').endswith('0 / 10')
+        assert page.get_attribute('#soundPlay', 'aria-pressed') == 'false'
+        page.evaluate('spans.length=0')
+        page.click('#soundPlay')
+        page.wait_for_function('countOutput().length===10')
+        # The gain stage has rendered all ten, the last one is still queued
+        # at the device, and the cursor must be allowed to finish in real time.
+        assert page.get_attribute('#soundPlay', 'aria-pressed') == 'true'
+        page.wait_for_function('document.querySelector("#soundPlay").getAttribute("aria-pressed")==="false"')
+        assert page.input_value('#soundSeek') == '1000'
+        assert page.inner_text('#pulseCurrent').endswith('10 / 10')
+        assert page.locator('#pulseNumbers .heard').count() == 10
+        spans = page.evaluate('countOutput()')
+        assert len(spans) == 10, spans
+        gaps = [0,220,440,770,990,1520,1740,1960,2290,2510] if spacing == 'slow' else [0]*10
+        for (onset, width), t, shift in zip(spans, timings, gaps):
+            assert abs(onset-t-shift) < 4 and 45 < width < 52, spans
+        print('PASS output', spacing, '10 independent pulses in ms', [round(t) for t,_ in spans], flush=True)
+    assert page.evaluate("""() => {
+        const [normal,slow]=generated
+        const x=normal.filter(v=>v!==0), y=slow.filter(v=>v!==0)
+        return x.length===y.length && x.every((v,i)=>v===y[i]) &&
+            slow.length-normal.length===2510*48
+    }""")
+    page.fill('#soundSeek', '500')
+    assert page.inner_text('#pulseCurrent').endswith('5 / 10')
+    page.click('#soundStop')
+    page.click('[data-priority="1"]')
+    assert page.locator('#pulseNumbers span').count()==3
+    page.click('[data-spacing="slow"]')
+    page.click('#soundPlay')
+    page.wait_for_function('generated.length===3')
+    assert page.evaluate('generated.at(-1).length===Math.round(1055.3*48)')
+    page.click('[data-priority="2"]')
+    assert not page.is_visible('#pulseReview') and not page.is_visible('#pulseNumbers')
+    page.click('[data-mode="experiment"]')
+    assert page.locator('#pulseNumbers span').count()==10
+    page.click('[data-spacing="slow"]')
+    page.click('#soundPlay')
+    page.wait_for_function('generated.length===4')
+    assert page.evaluate('pulses.at(-1)[1]===3400 && generated.at(-1).length===48*(3400+2510+1.125*45)+1')
+    page.click('[data-mode="synth"]')
+    assert page.input_value('#soundSeek') == '0' and not errors, errors
+    page.close()
+    print('PASS slow playback preserves samples, latency tail, seek, medium and lab settings', flush=True)
+
+
+def check_table_examples(browser, target):
+    """Locate 90% crossings in the rendered samples, independently of the UI."""
+    page, errors, _ = page_for(browser, target, table=True)
+    assert page.get_attribute('[data-mode="table"]', 'aria-pressed') == 'true'
+    assert 'YY 9706.108' in page.inner_text('#soundReference')
+    assert '2.5' in page.inner_text('#burstRange') and '15.0' in page.inner_text('#burstRange')
+    assert '表 3' in page.text_content('#tableNotes') and '图 1' in page.text_content('#tableNotes')
+    assert page.evaluate('played.length===0')
+    page.evaluate("""() => {
+        window.generated=[]
+        window.edges=()=>{
+            const a=generated.at(-1), period=96
+            const spans=[]
+            let last=-period, anchor=0, active=-period
+            for(let i=0;i<a.length;i++){
+                // Each burst pulse restarts its carrier phase. The medium
+                // onset interval of 325 ms is not a whole number of cycles.
+                if(Math.abs(a[i])<1e-6)continue
+                if(i-active>period)anchor=i
+                active=i
+                const carrier=Math.abs(a[anchor+period*28+(i-anchor)%period])
+                if(carrier<1e-5 || Math.abs(a[i])/carrier<.9-1e-6)continue
+                if(i-last>period)spans.push([i/48,0])
+                spans.at(-1)[1]=i/48
+                last=i
+            }
+            return spans
+        }
+    }""")
+    for priority, tb, pattern in [
+            (0, '2.5', [100, 100, 350, 100, 600, 100, 100, 350, 100]),
+            (0, '15', [100, 100, 350, 100, 600, 100, 100, 350, 100]),
+            (1, '30', [175, 175]), (1, '2.5', [175, 175]), (2, '0', [175])]:
+        page.click(f'[data-priority="{priority}"]')
+        if priority < 2:
+            page.select_option('#burstInterval', tb)
+        else:
+            assert page.is_disabled('#burstInterval')
+        assert page.input_value('#burstInterval') == tb
+        assert not page.is_visible('#pulseSpacing')
+        page.click('#soundPlay')
+        page.wait_for_function('audible()')
+        spans=page.evaluate('edges()')
+        n=len(pattern)+1
+        expected=pattern+[1000*float(tb)]+pattern if float(tb) else pattern
+        assert len(spans)==len(expected)+1, spans
+        assert all(abs(end-start-150)<.06 for start,end in spans), spans
+        for (start,end), (following,_), gap in zip(spans, spans[1:], expected):
+            assert abs(following-end-gap)<.06, spans
+        page.click('#soundStop')
+        if priority < 2:
+            assert page.is_visible('#burstBand')
+            page.fill('#soundSeek','500')
+            assert 'tb' in page.inner_text('#pulseCurrent')
+            page.fill('#soundSeek','998')
+            assert '第 2 群' in page.inner_text('#pulseCurrent')
+            assert page.inner_text('#pulseCurrent').endswith(f'{n} / {n}')
+        else:
+            assert not page.is_visible('#burstBand')
+    page.click('[data-mode="synth"]')
+    assert not page.is_visible('#burstSettings') and not page.is_visible('#tableGuide')
+    assert not page.is_visible('#burstBand') and '附录 G' in page.inner_text('#soundIntro')
+    assert not errors, errors
+    page.close()
+    print('PASS Table 3/4 presets, 90% crossings, 10+10 and 3+3, tb limits and single low burst',flush=True)
+
+
 def verify_public(browser, target):
+    check_table_examples(browser, target)
+    check_pulse_review(browser, target)
     verify_synth(browser, target)
     page, errors, check_request = page_for(browser, target)
     page.click('[data-mode="files"]')

@@ -246,7 +246,11 @@ function pulseSpec(level, pointer = isPointer()) {
     table: tr('表 3、4', 'Tables 3 & 4')
   }
 }
-// One time base for the lab diagram, the Annex G examples and the listening panel.
+// Priority order is high, medium, low. A low-priority example can be non-repeating.
+function interburstRange(level) {
+  return ['2.5–15.0 s', '2.5–30.0 s', tr('大于 15 s 或不重复', '>15 s or no repeat')][level]
+}
+// Shared timing for the lab diagram, custom audio and Table 3 examples.
 function pulseDefaults(level, pointer) {
   return {
     ms: pointer ? [50, 150, 500][level] : 150,
