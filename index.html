@@ -2003,7 +2003,605 @@ td input {
 }
 
 </style>
-<meta name="alarm-release" content="40c6da4bc4e5825d0e33">
+<style>
+/* Keep the existing workspace. Only the readout and contextual controls vary by lab. */
+#caseEntry,
+.caseLink,
+#plot [data-op],
+.opButtons button,
+#caseLab button {
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#caseEntry {
+  color: var(--blue);
+  background: #eff6ff;
+  border-color: transparent;
+  margin-left: auto;
+  font-weight: 600;
+}
+#caseEntry:hover,
+.caseLink:hover,
+.opButtons button:hover {
+  border-color: #88b7e8;
+}
+#signalScreen {
+  display: grid;
+  align-content: center;
+  gap: 2.5cqw;
+  aspect-ratio: 440 / 223;
+  font-size: 3.35cqw;
+  color: #edf5fc;
+}
+#signalScreen div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 10.6cqw;
+  border-left: 0.75cqw solid var(--tone);
+  background: #16324a;
+  padding: 0 2.3cqw;
+  gap: 2cqw;
+}
+#signalScreen b {
+  color: var(--tone);
+}
+#plot [data-op],
+.opButtons button {
+  color: var(--blue);
+  font-weight: 550;
+}
+#plot .opButtons,
+.opButtons,
+.caseRelated,
+.caseControls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#settings .opButtons {
+  margin-top: 9px;
+}
+#settings details {
+  padding: 10px 12px;
+  background: #f3f7fc;
+  color: #304a66;
+}
+#settings details p {
+  font-size: 13px;
+  margin-top: 9px;
+}
+#settings summary,
+#caseLab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#settings .opAccent,
+#plot .opAccent,
+#caseLab button[aria-pressed='true'] {
+  color: #0057af;
+  border-color: #8fbff2;
+  background: #e9f3ff;
+}
+#settings button:disabled,
+#caseLab button:disabled,
+#play:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#settings button[data-key='latch'] {
+  font-size: 13px;
+}
+.opLevels {
+  display: grid;
+  gap: 4px;
+}
+.opLevels button {
+  border: 1px solid #d7e1ea;
+  font-size: 13px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+}
+.opLevels [aria-pressed='true'] {
+  background: #f6faff;
+  border-color: #b3d0f3;
+  color: #162e4a;
+}
+.opLevels b {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 3px 6px;
+  min-width: 42px;
+  text-align: center;
+  background: #eaf0f6;
+  color: #506580;
+}
+.opLevels span {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: bold;
+}
+.opLevels .priority0[aria-pressed='true'] b {
+  background: #ffe0e4;
+  color: #972435;
+}
+.opLevels .priority1[aria-pressed='true'] b {
+  background: #fff1c3;
+  color: #805614;
+}
+.opLevels .priority2[aria-pressed='true'] b {
+  background: #d2f5ef;
+  color: #006057;
+}
+.opValues {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.opSignals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.opStat {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  min-width: 0;
+  text-align: center;
+}
+.opStat small {
+  display: block;
+  color: #485c72;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.opStat b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.opSignals b {
+  font-size: 15px;
+}
+.opStat.liveValue {
+  background: #e9f3ff;
+  color: #095eaf;
+}
+.opStat.overLimit {
+  background: #fff2e8;
+  color: #99510d;
+}
+.opStat.normalLimit {
+  background: #e5f8f3;
+  color: #096750;
+}
+.opMessage {
+  font-size: 13px;
+  color: #31485e;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+#opFeedback {
+  display: none;
+}
+@media (max-width: 850px) {
+  #opFeedback {
+    display: block;
+    background: #edf5fc;
+    color: #124871;
+    padding: 9px 12px;
+    margin-top: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}
+.opVisual {
+  gap: 5px;
+}
+#plot:has(.opVisual) {
+  padding-inline: 3%;
+}
+#plot:has(.opVisual) svg {
+  height: 37px;
+}
+#plot:has(.opVisual) small {
+  font-size: 12px;
+  color: #465d74;
+}
+#plot [data-op] {
+  padding: 4px 8px;
+}
+#plot:has([data-op='multi']) svg {
+  height: 40px;
+}
+#menu button[data-lesson] {
+  padding-block: 12px;
+}
+.caseRelated {
+  margin-top: 9px;
+}
+.caseLink {
+  color: var(--blue);
+  border-color: #c9ddf3;
+  text-align: left;
+  white-space: normal;
+}
+.caseHit small {
+  color: #53677c;
+}
+.caseHit h3 {
+  margin: 6px 0 12px;
+}
+#caseLab {
+  border: none;
+  padding: 0 24px 20px;
+  border-radius: 18px;
+  color: var(--ink);
+  width: min(870px, 95vw);
+  max-height: 90dvh;
+  max-width: none;
+  box-shadow: 0 22px 90px #111e3938;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#caseLab::backdrop {
+  background: #1327407a;
+}
+body:has(#caseLab[open]) {
+  overflow: hidden;
+}
+.caseTop,
+.caseHead,
+.caseBar {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.caseTop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 0;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.caseTop h2 {
+  margin: 0;
+  font-size: 18px;
+  margin-right: auto;
+}
+#caseLab [data-close] {
+  font-size: 23px;
+  line-height: 1;
+  border-color: transparent;
+  padding: 4px 8px;
+}
+.caseHead {
+  margin: 15px 0 16px;
+}
+.caseHead select {
+  width: auto;
+  max-width: 100%;
+  color: #065aa8;
+  font-weight: 600;
+  border-color: #c2d8ee;
+  font-size: 14px;
+}
+.caseHead span {
+  color: #566984;
+  font-size: 13px;
+}
+.caseQuestion {
+  font-size: 21px;
+  line-height: 1.45;
+}
+.casePair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.casePair section,
+.caseBottom {
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 17px;
+}
+.caseBottom {
+  margin-top: 13px;
+}
+#caseBody {
+  font-size: 14px;
+  line-height: 1.55;
+}
+#caseBody h3 {
+  font-size: 16px;
+  margin-bottom: 13px;
+}
+#caseBody p {
+  margin: 7px 0 9px;
+  line-height: 1.65;
+}
+#caseBody p:last-child {
+  margin-bottom: 0;
+}
+#caseBody details {
+  background: #f3f7fd;
+  margin-top: 14px;
+}
+.caseBar {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 17px;
+}
+.caseChoice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.casePair .caseChoice {
+  display: grid;
+}
+#caseBody .caseChoice button {
+  font-size: 14px;
+  padding: 9px 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+#caseBody button[aria-pressed='true'] {
+  font-weight: 600;
+}
+#caseBody .caseCheck {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 500;
+  margin: 14px 0;
+  cursor: pointer;
+}
+.caseCheck input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+.caseResult {
+  background: #e9f7f4;
+  color: #06645b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+.caseResult:first-child {
+  margin-top: 0;
+}
+.caseResult p {
+  color: #1a554e;
+}
+.caseNote {
+  margin-top: 14px;
+}
+.caseNote b {
+  color: #065cae;
+}
+.caseScreen {
+  background: #102a41;
+  padding: 11px 14px;
+  border-left: 4px solid #8db6e4;
+  color: white;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.caseScreen b {
+  margin-right: 8px;
+}
+.caseScreen.caseYellow {
+  border-color: #ffd460;
+  color: #ffdf85;
+}
+.caseScreen.caseCyan {
+  border-color: #48e0cb;
+  color: #75f3dc;
+}
+.casePair output {
+  color: var(--blue);
+  font-size: 17px;
+}
+.casePair input[type='range'] {
+  margin: 8px 0 4px;
+}
+.loadBars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+.loadBars span {
+  border-radius: 3px;
+  height: 16px;
+  background: #e4ebf2;
+}
+.loadBars .within {
+  background: #138779;
+}
+.loadBars .excess {
+  background: repeating-linear-gradient(135deg, #c36416 0, #c36416 4px, #f0b761 4px, #f0b761 8px);
+}
+#caseBody .caseFootnote {
+  color: #52647d;
+  font-size: 13px;
+  margin-top: 14px;
+}
+.truthGrid {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 7px;
+  text-align: center;
+  align-items: center;
+  font-size: 13px;
+}
+#caseBody .truthGrid button {
+  padding: 9px 6px;
+  min-height: 50px;
+}
+.caseChain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  margin: 15px 0;
+}
+.caseChain div {
+  position: relative;
+  background: #f0f5fb;
+  padding: 13px;
+  display: grid;
+  gap: 5px;
+  border-radius: 10px;
+}
+.caseChain div + div::before {
+  content: '→';
+  color: var(--blue);
+  position: absolute;
+  right: calc(100% + 5px);
+  top: 36%;
+  font-size: 18px;
+}
+.caseChain small {
+  color: var(--blue);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+.caseControls {
+  margin: 12px 0;
+}
+#caseLab button:focus-visible,
+#caseLab select:focus-visible,
+#caseLab input:focus-visible,
+#caseEntry:focus-visible,
+button[data-op]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  #menu button[data-lesson] {
+    padding-block: 10px;
+  }
+  .opStat {
+    padding-inline: 5px;
+  }
+  #plot:has(.opValues) {
+    padding-inline: 3%;
+  }
+}
+@media (max-width: 690px) {
+  .casePair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .casePair section,
+  .caseBottom {
+    padding: 13px;
+  }
+  #caseLab {
+    padding: 0 14px 15px;
+    width: 96vw;
+    max-height: 94dvh;
+    border-radius: 13px;
+  }
+  .caseHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .caseHead select {
+    width: 100%;
+  }
+  .caseQuestion {
+    font-size: 18px;
+  }
+  .caseTop {
+    padding: 10px 0;
+  }
+  .caseBar {
+    gap: 6px;
+  }
+  #caseBody .caseChoice button {
+    font-size: 13px;
+  }
+  .caseChain {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .caseChain div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .caseChain span {
+    margin-left: auto;
+  }
+  .caseChain div + div::before {
+    content: '↓';
+    right: 50%;
+    top: -22px;
+    font-size: 15px;
+  }
+  .opValues {
+    gap: 4px;
+  }
+  .opStat small {
+    font-size: 11px;
+  }
+  .opMessage {
+    font-size: 12px;
+  }
+  #plot .opButtons {
+    gap: 4px;
+  }
+  #plot button[data-op] {
+    font-size: 12px;
+    padding: 6px 7px;
+  }
+  #plot .opVisual {
+    justify-content: space-between;
+  }
+  #plot .opVisual .opButtons {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  #notes > .row {
+    gap: 7px;
+  }
+  #caseEntry {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .caseBar button.primary {
+    flex: 1;
+  }
+  .truthGrid {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #caseBody .truthGrid button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+}
+
+</style>
+<meta name="alarm-release" content="9cecbb2cbdcac7e33d29">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2354,6 +2952,7 @@ td input {
       <div class="label">ATLAS　 <small>PM–08</small><span>▮▮▮　▰</span></div>
       <div class="glass">
        <div id="banner"></div>
+       <div id="signalScreen" hidden></div>
        <svg viewBox="0 0 440 223" id="waves"></svg>
        <div class="status"><b id="adult">成人　　床位 08</b> <span id="output"></span></div>
       </div>
@@ -2364,7 +2963,7 @@ td input {
    <div id="parts"></div><div id="plot"></div>
   </article>
   <aside id="notes">
-   <div class="row"><b id="guideTitle">组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
+   <div class="row"><b id="guideTitle">组件解说</b><button id="caseEntry" aria-controls="caseLab" aria-haspopup="dialog" hidden></button><button id="dismiss" aria-label="收起组件解说">×</button></div>
    <div id="depth" class="choices"><button>L1 入门</button><button>L2 布置</button><button>L3 原理</button><button>L4 整改</button></div>
    <div id="reader"></div>
    <div id="settings"></div>
@@ -2373,6 +2972,7 @@ td input {
  </section>
  <section class="bar"><button class="primary" id="play"></button><select id="speed" aria-label="演示速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><span id="summary"></span><button id="record">记录练习</button><button id="jump">查看条款</button><button id="toggleNotes">组件解说</button></section>
 </main>
+<dialog id="caseLab" aria-labelledby="caseTitle"></dialog>
 <dialog id="sheet"><form method="dialog"><button id="closeSheet">关闭 ×</button></form><div id="rows"></div></dialog>
 <dialog id="coordinates" aria-labelledby="coordinateTitle"></dialog>
 <dialog id="soundLab" aria-labelledby="soundTitle"></dialog>
@@ -2421,13 +3021,14 @@ const progress = (() => {
   const lessonKey = () => edition + ':' + lesson
   const pointKey = () => edition + ':position:' + state.kind
   const settings = [
-    { level: 3, dist: 2 },
+    { level: 3, dist: 2, multi: 2, mask: 8, page: 4 },
     { level: 3, route: 2, program: 2, lowIndex: 2 },
     { harm: 3, time: 3 },
     { kind: 2 },
-    { mode: 4, event: 2 },
-    { latch: 2, event: 3 },
-    { kind: 2 }
+    { mode: 7, event: 2, scope: 2 },
+    { latch: 3, event: 3, second: 2, mode: 7, scope: 2, silenced: 3 },
+    { kind: 2 },
+    { limit: 4, saved: 4, profile: 2, factoryDefault: 2, action: 11 }
   ]
 
   function remember() {
@@ -2463,7 +3064,11 @@ const progress = (() => {
     for (const [key, count] of Object.entries(settings[lesson])) {
       if (validIndex(data[key], count)) state[key] = data[key]
     }
-    if (lesson === 0) state.hz = state.level ? 0.6 : 2
+    if (lesson === 0) {
+      if (link?.get('multi') === '1') Object.assign(state, { multi: 1, mask: 7, page: 0 })
+      alarmLab.setPriority()
+    }
+    if (lesson === 5) alarmLab.clearAcknowledgement()
     if (lesson === 1) {
       if (!isH()) state.program = 0
       resetPulse()
@@ -2494,13 +3099,42 @@ const progress = (() => {
     const index =
       device === 'portable' || device === 'cart'
         ? 6
-        : /^[0-6]$/.test(query.get('lab'))
+        : /^[0-7]$/.test(query.get('lab'))
           ? Number(query.get('lab'))
           : validIndex(last.lab, lessons.length)
             ? last.lab
             : 0
     if (Array.from($('speed').options).some((opt) => opt.value === last.speed)) $('speed').value = last.speed
     start(index, { device, link: query })
+  }
+
+  // Prevent stale, cross-edition or free-text data from entering a case.
+  const caseBounds = {
+    distance: { locate: Boolean, onlyLow: Boolean, distinct: Boolean },
+    signals: { signalType: 4 },
+    preset: { retains: Boolean, one: Boolean, visible: Boolean, storage: 3 },
+    reset: { operation: 4 },
+    fatigue: { volume: 25, capacity: 25, evidence: 3 },
+    validity: { truth: 4, clinical: 3, harm: 3 },
+    delivery: { confirmation: 2, system: 3, offline: Boolean, delivered: Boolean, ack: Boolean, response: 4 }
+  }
+
+  function caseChoices(id, next) {
+    const name = edition + ':case:' + id
+    const data = next ?? read(name)
+    const selected = {}
+    for (const [key, bound] of Object.entries(caseBounds[id])) {
+      const v = data[key]
+      if (bound === Boolean) {
+        if (typeof v === 'boolean') selected[key] = v
+      } else if (validIndex(v, bound)) {
+        if ((key === 'volume' || key === 'capacity') && v === 0) continue
+        if (key === 'signalType' && v === 3 && !isH()) continue
+        selected[key] = v
+      }
+    }
+    if (next) write(name, selected)
+    return selected
   }
 
   function clause(value) {
@@ -2517,6 +3151,7 @@ const progress = (() => {
     restore,
     restorePoint,
     clause,
+    caseChoices,
     get persistent() {
       return persistent
     }
@@ -2560,6 +3195,8 @@ const alarmWords = () =>
 
 function localizeFrame() {
   document.documentElement.lang = tr('zh-CN', 'en')
+  $('lang').lang = tr('en', 'zh-CN')
+  document.dispatchEvent(new Event('atlas-language-change'))
   document.title = tr('Alarm Atlas · 医用报警系统', 'Alarm Atlas · Medical alarm systems')
   const text = {
     catalog: ['☰ 实验目录', '☰ Labs'],
@@ -2623,6 +3260,9 @@ function syncAddress() {
   const url = new URL(location.href)
   url.searchParams.set('lang', tr('zh', 'en'))
   url.searchParams.set('std', edition)
+  url.searchParams.delete('multi')
+  if ($('caseLab').open) url.searchParams.set('case', $('caseLab').dataset.topic)
+  else url.searchParams.delete('case')
   if (lesson === 6) {
     url.searchParams.set('spl', state.kind ? 'portable' : 'cart')
     url.searchParams.set('point', state.point)
@@ -2762,17 +3402,17 @@ const zhRules = [
 ['6.1','报警状态与优先级',10,17,'12–15','结合不响应可能导致的伤害及发生时间查表 1，再核对风险管理文档和说明书。表 1 在 YY PDF 第 11 页。'],
 ['6.2','智能报警系统',11,18,'16','如有智能处理，查说明书中对算法依据、多个报警状态的处理和优先级变化的说明。'],
 ['6.3.1','信号产生',11,19,'17','先列出每个报警状态对应的视觉信号，再根据使用环境、风险和专用要求核对附加信号。'],
-['6.3.2','视觉报警信号',12,20,'18–24','4 m 关注哪台设备需要注意及最高优先级，1 m 关注具体状态和优先级。仅有低优先级且不会与高、中指示灯混淆时，核对 6.3.2.2.1 豁免条件。'],
+['6.3.2','视觉报警信号',12,20,'18–24','4 m 关注哪台设备需要注意及最高优先级，1 m 关注具体状态和优先级。系统不含高、中优先级且不会与相应指示灯混淆时，核对 6.3.2.2.1 豁免条件。'],
 ['6.3.3.1','听觉脉冲群',13,21,'25–32','先确认采用哪套听觉信号。表 3、4 路径需检查脉冲数、间隔、群间期、上升和下降时间、基频与谐波。其他设置另查验证和预置要求。'],
 ['6.3.3.2','声压级与信息信号',15,24,'33–36','核对高、中优先级声压级范围。按设备类别选测点，用 1 类声级计检查不同音量设置，区分信息信号。'],
 ['6.3.3.3','音量调节',16,25,'37','检查操作者可调范围、低音量风险以及责任方的限制措施。'],
 ['6.3.4','语音报警',16,26,'38','核对语音报警的风险管理证据及附录 E。课件第 38 页编号与 YY 正文不同，此处按正文。'],
 ['6.4','延迟说明',16,26,'39','分别计算两段最大值之和及平均值之和。超过 10 s 和 5 s 分别触发不同说明要求。分布式系统另查 6.4.2。'],
-['6.5','报警预置',17,26,'40–42','检查开机默认预置、切换和恢复。对不超过 30 s 的供电中断，核对原报警设置的自动恢复和说明书。'],
+['6.5','报警预置',17,26,'40–42','区分存储的一套预置和正在生效的设置。检查默认选择、切换患者和存储权限。供电中断不超过 30 s 时核对原报警设置的自动恢复。'],
 ['6.6','报警限值',19,29,'43','分别核对固定、操作者可调和自动设置的限值，观察调整过程中的显示和报警行为。'],
 ['6.7','报警系统安全性',19,30,'44–45','明确责任方和操作者各自能修改的设置，核对访问限制与技术文件。'],
 ['6.8','报警信号非激活',20,30,'46–53','声音暂停是定时的，声音关闭可无限期。已确认针对当前激活状态。三者均需保留 1 m 视觉指示。整体关闭另查 6.8.3。'],
-['6.9','报警复位',22,33,'54','核对复位方法与标记。复位动作不能证明触发原因已消除。'],
+['6.9','报警复位',22,33,'54','相关报警状态已不存在时，复位使遗留的报警信号停止。核对实际实现及兼有的操作，复位标记可选。'],
 ['6.10','栓锁与非栓锁',22,33,'55','撤除触发事件，观察信号是否继续。非栓锁自动停止，栓锁继续产生，需结合复位操作核查。'],
 ['6.11','分布式报警系统',22,34,'56–62','先确认是否预期确认传达。若预期确认，模拟链路中断，检查受影响源设备和产生报警信号的受影响远程部件的技术报警状态。'],
 ['6.12','报警系统日志',23,35,'63','如提供日志，核对记录内容、时间基准、断电记录与容量耗尽后的行为，逐项对照使用说明书。'],
@@ -3929,13 +4569,13 @@ const zhCourses = [
    ['观察位置','选择“观察视角”，在同一窗口切换 1 m 和 4 m。镜头移到标尺所示位置，视场角保持一致。远处先找设备，近处再读具体事件。相机仅标示观察位置，屏幕演示不能代替现场目视检查。']
   ],
   setup:[
-   '先确认是否需要靠视觉定位设备。4 m 核对最高优先级和可察觉性。仅低优先级且不混淆时查豁免，佩戴设备另核注 2。',
+   '需要视觉定位时，在 4 m 识别设备及最高级。并发时撤去最高级再观察。只有系统不含高、中级且指示不会与相应指示灯混淆，才适用低级豁免。佩戴设备另查本条注 2。',
    '1 m 处核对每个具体报警及优先级，检查信息信号能否与高、中优先级区分。视力 logMAR 0 或 6/6，必要时矫正。按 30° 视角范围检查，照度 100–1500 lx。',
    '课件示例：探测器对准灯，输出接示波器。先排除饱和和环境光干扰，再截取多个周期。可用光谱闪烁照度计，或经核实时基的视频逐帧复核。观察距离不规定探头间距。'
   ],
-  why:['闪得快和亮得久是两件事。保持频率不动，只改占空比，比较下方各段宽度。','周期 T 为相邻同向边沿的时间差。f = 1/T，亮占比 = t亮/T × 100%。检查多个周期，避免把显示刷新或 PWM 载波误判成报警包络。','YY 表 2 对应指示灯或模拟指示灯。高为红色 1.4–2.8 Hz，中为黄色 0.4–0.8 Hz，两者亮占比 20%–60%。低为蓝绿色或黄色常亮。'],
+  why:['闪得快和亮得久是两件事。保持频率不动，只改占空比，比较下方各段宽度。','周期 T 为相邻同向边沿的时间差。f = 1/T，亮占比 = t亮/T × 100%。检查多个周期，避免把显示刷新或 PWM 载波误判成报警包络。','YY 表 2 用于相应指示灯或模拟灯。普通文字另查可读性，注 2 不推荐闪烁文字。高为红色 1.4–2.8 Hz，中为黄色 0.4–0.8 Hz，两者亮占比 20%–60%。低为蓝绿色或黄色常亮。'],
   fault:['视频上灯似乎常亮，光电波形却有规律。','应先核查什么？',['立即换灯','检查帧率、曝光和探测器量程'],1,'逐帧取样可能漏掉暗段，探测器饱和也会削平波峰。','固定光照和触发状态，换用合适时基，比较连续多个周期。再分别检查灯色和 4 m、1 m 可察觉性。'],
-  fields:['观察距离 / m','视角 / °','视力与矫正','照度 / lx','具体报警与优先级','灯色','周期 T / ms','亮时间 / ms','频率 / Hz','亮占比 / %','远处定位、近处识别与信息区分','波形编号']
+  fields:['观察距离 / m','视角 / °','视力与矫正','照度 / lx','具体报警与优先级','灯色','周期 T / ms','亮时间 / ms','频率 / Hz','亮占比 / %','4 m 定位与最高级','1 m 逐条调出与信息区分','撤去最高级后剩余状态','波形编号']
  },
  {
   room:'时域与频谱', pages:'25–32', table:'6.3.3.1-1 / 6.3.3.1-2',
@@ -3972,7 +4612,7 @@ const zhCourses = [
  },
  {
   room:'操作功能台',pages:'46–53',table:'6.8.1 / 6.8.5',
-  parts:[['当前状态 A','观察声音变化时，1 m 处的具体视觉提示仍需保留。'],['事件源 B','在动作后另行触发此前未激活的独立状态。'],['控制器','检查状态标记、控制器标记和终止条件。']],
+  parts:[['当前状态 A','确认、声音暂停及声音关闭时，1 m 的具体视觉指示仍需保留。报警暂停和报警关闭的作用范围不同。'],['事件源 B','在动作后另行触发此前未激活的独立状态。'],['控制器','检查状态标记、控制器标记和终止条件。']],
   setup:['先记录作用范围和定时设置，触发 A。分别执行声音暂停、声音关闭和已确认。','保持 A，另触发 B，对比两路信号。解除 A 或等计时结束后再触发，核对恢复。另按表 5 检查报警暂停、报警关闭及两种已确认。'],
   why:['知道已经发生的事，并不表示知道即将发生的事。','已确认只影响已激活的相关状态，状态消失时应自动终止。定时已确认还受时间限制。声音暂停和声音关闭的作用范围需核实。','表 5 区分强制状态视觉指示与可选控制器标记。按附录 C 核对。声音暂停、声音关闭和已确认都不能取消 1 m 处要求的视觉指示。'],
   fault:['确认 A 后，新出现的 B 也没有声音。','先查哪个条件？',['是否存在整体声音暂停或关闭','灯的占空比'],0,'整体动作与仅确认当前状态的作用范围不同。','清除其他非激活操作，再确认 A，触发具有独立听觉输出的 B，拍摄标记并核对恢复。'],
@@ -3982,16 +4622,37 @@ const zhCourses = [
   room:'操作功能台',pages:'54–55',table:'6.9 / 6.10',
   parts:[['信号输出','对比事件消失之前和之后的声光输出。'],['模拟器','产生并撤销事件，保留可核实的时间标记。'],['复位控制','执行复位并记录保留的提示及再次触发结果。']],
   setup:['保持报警事件直至输出稳定，再撤除触发条件，暂不复位。','分别观察声音、灯和文字。记录触发解除时刻、信号停止时刻及操作者动作。再按复位并重新触发。'],
-  why:['事件消失后，信号可能留下来等待处理。','非栓锁信号在事件消失后自动停止。栓锁信号继续产生。不同通道可组合，示例按两通道同一策略演示。','6.10 对很短的事件另有要求。除操作者使其非激活外，中优先级听觉信号至少完成一群，高优先级至少完成半群。'],
+  why:['事件消失后，信号可能留下来等待处理。','非栓锁信号在事件消失后自动停止。栓锁信号继续产生。不同通道可组合。试用“仅文字栓锁”，观察原因消失后灯、声音和文字的差别。','6.10 对很短的事件另有要求。除操作者使其非激活外，中优先级听觉信号至少完成一群，高优先级至少完成半群。'],
   fault:['撤除短暂事件后仍响了几个脉冲。','能立即判为栓锁吗？',['能','不能，先检查最短群要求'],1,'完成最短脉冲序列可能让声音短暂延续。','延长触发至完整群结束，再撤除原因，对照声光停止时刻和复位动作。'],
-  fields:['信号通道与栓锁策略','触发与撤除时间','完成脉冲数','复位时刻','声光终止时刻','复位标记','再次触发结果']
+  fields:['信号通道与栓锁策略','触发与撤除时间','完成脉冲数','复位时刻','声光终止时刻','复位方法与可选标记','新事件 B 与非激活状态','再次触发结果']
  },
- {room:'声压级测量区',pages:'33–37',table:'6.3.3.2'}
+ {room:'声压级测量区',pages:'33–37',table:'6.3.3.2'},
+ {
+  room:'报警配置台',pages:'40–45',table:'6.5 / 6.6 / 6.7',
+  parts:[
+   ['当前设置','监护仪显示正在生效的上限。报警设置还包括非激活特征、算法参数等。修改当前值后，比较屏幕上的数值和已存的预置。'],
+   ['模拟器','保持测试输入为 82，逐步改变上限。本例只做即时比较，数字没有临床含义。核对调节期间系统是否持续正常工作。'],
+   ['预置控制','一套存储的配置就是一个报警预置，可以包含多项限值、算法和初始值。A 由责任方设定，F 是制造商方案。调用、保存和改变默认指向是三个动作。']
+  ],
+  setup:[
+   '先核对 §6.5.1 的适用性。机械调节另判。若适用，查制造商预置及说明书，按单套、多套分别检查选择、识别、权限和恢复。',
+   '调用 A（上限 80），临时调到 85。记录运行模式、当前限值和供电方式。按试验要求中断 27–30 s，若有网电源开关则始终保持接通。复电后比较设置。',
+   '重新调用 A，核查存档。换患者、开机或断电超过说明书声明的可恢复时间时，分别核对自动默认、供选择预置或可提供保留的路径。',
+   '分别以操作者和责任方身份试改受保护预置、默认值和他人的存档。查访问控制、恢复厂设的方法以及限值显示。'
+  ],
+  why:[
+   '治疗时正在用的参数可能已经调过。为下次保存的一套配置可以保留原值。',
+   '限值是阈值，可固定、可调或由算法确定。按键调出可调限值可满足 §6.6.2.1 的指示要求，§6.5.1 c）却要求持续显示每个可调设置。另查自动限值的例外。',
+   '§3.3、3.6、3.8、3.16。默认预置可无需操作者动作启用，可能由制造商或责任方设置。§6.5.5 要求不超过 30 s 的中断自动恢复先前设置。刚超过 30 s 也要查说明书，不能直接推断恢复厂设。'
+  ],
+  fault:['预置 A 的上限为 80，操作者临时改为 85。断电 30 s 后自动回到 80。','优先查什么？',['预置名称是否显示','是否丢失断电前的设置'],1,'短时中断应恢复先前的报警设置。重新调用 A 才会读取未改写的 80。','让当前值与存档不同，记录模式、各限值和断电时长。复电后先读数，再手动调用预置复测。'],
+  fields:['§6.5.1 适用性及依据','预置标识与设定方','当前模式和算法','默认预置与恢复路径','当前限值与指示方式','调整中报警响应','电源类型与中断时长 / s','复电后的模式和限值','重新调用结果','切换患者与保留设置','存储权限及保护措施','说明书恢复时限与证据']
+ }
 ]
 
 </script>
 <script>
-/* English teaching copy. Keys and component order match the seven labs.
+/* English teaching copy. Keys and component order match the eight labs.
    Edition-specific instructions are composed in editions.js. */
 const englishTitles = [
   'Visual alarms',
@@ -4000,7 +4661,8 @@ const englishTitles = [
   'Alarm delays',
   'Inactivation',
   'Latch & reset',
-  'Sound levels'
+  'Sound levels',
+  'Presets & settings'
 ]
 const enCourses = [
   {
@@ -4021,14 +4683,14 @@ const enCourses = [
       ]
     ],
     setup: [
-      'Establish whether visual location is needed. At 4 m check the highest priority and visibility. Review the low-only exception and any special conditions for body-worn devices.',
+      'Establish whether visual location is needed. At 4 m check the highest priority and visibility. Clear the highest condition and recheck. For the low-only exception the system must have no high or medium conditions and its indicators must be unambiguous. Read Note 2 separately for worn systems.',
       'At 1 m check each condition and its priority. Distinguish information signals from high and medium alarms. Verify acuity of logMAR 0 or 6/6, corrected if needed, the specified 30° viewing range and 100–1,500 lx illumination.',
       'Aim a detector at the indicator and feed its output to the scope. Check ambient light and saturation before capturing several periods. Document timing if using video. Observation distance does not set detector spacing.'
     ],
     why: [
       'Flash rate and time on are independent. Hold the rate steady and vary the duty cycle.',
       'Frequency is 1/T. Duty cycle is the time on divided by T. Compare several cycles to distinguish the alarm envelope from display refresh or PWM.',
-      'Table 2 covers indicator lights and simulations. High uses red at 1.4–2.8 Hz. Medium uses yellow at 0.4–0.8 Hz. Both use a 20–60% duty cycle. Low is steady cyan or yellow.'
+      'Table 2 covers relevant indicator lights and simulations. Check text legibility separately. Note 2 discourages flashing text. High uses red at 1.4–2.8 Hz. Medium uses yellow at 0.4–0.8 Hz. Both use a 20–60% duty cycle. Low is steady cyan or yellow.'
     ],
     fault: [
       'The indicator looks steady on video, but the detector sees a pattern.',
@@ -4049,7 +4711,9 @@ const enCourses = [
       'Time on / ms',
       'Flash rate / Hz',
       'Duty cycle / %',
-      'Location, identification and information signals',
+      '4 m location and highest priority',
+      '1 m individual access and information signals',
+      'Remaining conditions after the highest clears',
       'Trace ID'
     ]
   },
@@ -4230,7 +4894,7 @@ const enCourses = [
     ],
     why: [
       'A signal can remain after the event clears.',
-      'Non-latching signals stop automatically. Latching signals continue. Real systems can mix policies across channels. The example uses the same policy for both.',
+      'Non-latching signals stop automatically. Latching signals continue. Channels can behave differently. Try text-only latching and compare the light, text and sound.',
       'Check the short-event provisions in 6.10. Unless inactivated, medium priority completes at least one burst and high priority at least half a burst. Check the applicable signal set too.'
     ],
     fault: [
@@ -4247,8 +4911,41 @@ const enCourses = [
       'Pulses completed',
       'Reset time',
       'Output end times',
-      'Reset marking',
+      'Reset method and optional marking',
+      'New event B and inactivation state',
       'Retrigger result'
+    ]
+  },
+  {}, // Sound levels are assembled for the selected test edition.
+  {
+    room: 'Alarm configuration',
+    parts: [
+      ['Live settings', 'The monitor shows the upper limit in use. Alarm settings also include inactivation characteristics and algorithm parameters. Compare the live value with the saved preset.'],
+      ['Simulator', 'Hold the input at 82 and adjust the limit. Check that monitoring continues during adjustment. These unitless values illustrate an immediate comparison.'],
+      ['Preset controls', 'One preset can store several limits, algorithms and initial values. A belongs to the responsible organization and F is the factory profile. Recall, save and change default have different effects.']
+    ],
+    setup: [
+      'Check 6.5.1 first. Consider mechanical adjustments separately. Where applicable, check manufacturer presets and instructions. Distinguish systems with one preset from systems with several.',
+      'Recall A at 80 and set the live limit to 85. Record mode, limits and supply type. Interrupt power for 27–30 s with the mains switch on if fitted. Compare the settings after recovery.',
+      'Recall A again. For a new patient, start-up or an outage beyond the stated recovery time, check automatic default selection, preset choice or the option to retain previous settings as applicable.',
+      'Check access to protected presets, the default and another operator’s saved profile. Verify restoration of factory values and visibility of the limit.'
+    ],
+    why: [
+      'The values in use can change without rewriting a stored profile.',
+      'A limit is a threshold. It may be fixed, adjustable or calculated. Calling up an adjustable limit can satisfy 6.6.2.1. Clause 6.5.1 c) calls for continuous display of every adjustable setting. Check exceptions for automatic limits separately.',
+      'Clauses 3.3, 3.6, 3.8 and 3.16. The default can take effect without operator action and may come from the manufacturer or responsible organization. Under 6.5.5 an interruption of up to 30 s restores the previous settings. Check the instructions for longer outages.'
+    ],
+    fault: [
+      'A is stored at 80. The operator sets 85. After a 30 s outage the system automatically returns to 80.',
+      'What should you check first?',
+      ['Is the profile name visible?', 'Were the previous settings lost?'], 1,
+      'The live settings should survive this short interruption. Recalling unchanged A separately would give 80.',
+      'Use a live limit different from the preset. Record mode, limits and outage time. Read the restored values before manually recalling the preset.'
+    ],
+    fields: [
+      '6.5.1 applicability and basis', 'Preset ID and owner', 'Mode and algorithm', 'Default and restore path',
+      'Live limits and indication', 'Response during adjustment', 'Supply and outage / s', 'Mode and limits after recovery',
+      'Recalled values', 'New patient and retention', 'Write permissions and controls', 'Declared recovery time and evidence'
     ]
   }
 ]
@@ -4297,7 +4994,7 @@ const enRules = [
   ],
   [
     'Alarm presets',
-    'Check start-up, selection, recovery and restoration of settings after brief supply interruptions.'
+    'Compare a stored preset with the settings in use. Check default selection, patient change and automatic restoration of the previous settings after a power interruption of up to 30 s.'
   ],
   [
     'Alarm limits',
@@ -4311,7 +5008,7 @@ const enRules = [
     'Inactivation',
     'Distinguish audio paused, audio off and acknowledged. Preserve required close visual indications and check scope.'
   ],
-  ['Reset', 'Verify method and marking. Reset alone cannot establish that the cause has cleared.'],
+  ['Reset', 'Reset stops remaining signals when the relevant condition is no longer present. Check the actual controls and any additional functions. The marking is optional.'],
   ['Latching', 'Remove the trigger and check which outputs persist, stop automatically or require action.'],
   [
     'Distributed alarms',
@@ -4679,6 +5376,15 @@ function refreshEdition() {
         ? tr(' 台车圆周从中心轴量 1 m。', ' The cart circle is 1 m from its axis.')
         : tr(' 台车圆周距表面平均 1 m。', ' For the cart use a mean distance of 1 m from the surfaces.'))
   if (!isH()) return
+  courses[7].setup = [...courses[7].setup, tr(
+    '选择保留原设置时，检查操作者能否辨认恢复的是哪些值（§6.5.4.2 注）。',
+    'When retaining previous settings, check that the operator can tell which values are restored (note to 6.5.4.2).'
+  )]
+  courses[4].why = [...courses[4].why]
+  courses[4].why[2] += tr(
+    ' 报警关闭或报警暂停时可停止相关信号的处理，届时该状态无法记入日志。不要套用于仅声音暂停。',
+    ' During alarm off or alarm paused, processing of the affected signals may stop, preventing those conditions from being logged. Audio pause alone does not imply this.'
+  )
   const extra = (id, zh, en, bodyZh, bodyEn) => [id, tr(zh, en), null, null, '', tr(bodyZh, bodyEn)]
   rules[7] = extra(
     '6.3.3.1',
@@ -4737,7 +5443,34 @@ function refreshEdition() {
     ' 结合条款核对操作者位置的替代条件。',
     ' Verify any applicable operator-position alternative.'
   )
-  courses[3].setup = [...courses[3].setup, rules[11][5]]
+  const priority = courses[2]
+  priority.parts = priority.parts.map((part, i) => i ? part : [part[0], part[1] + tr(
+    ' 计数、负荷和疲劳要分别观察。',
+    ' Observe counts, workload and signs of fatigue separately.'
+  )])
+  priority.setup = [...priority.setup, tr(
+    '补充情景练习。固定观察时段，记录有效触发、系统判定和操作者反应。保持信号数不变，改变假设处理能力，再比较疲劳证据。',
+    'Case exercise. Fix the interval and record the trigger, detection and response. Keep the count fixed, vary assumed capacity, then compare evidence of fatigue.'
+  )]
+  priority.why = [...priority.why]
+  priority.why[1] += tr(
+    ' §3.40 关注收到的报警是否超过处理能力，§3.39 关注频繁信号导致的脱敏。两者都不能直接决定单条报警的优先级。',
+    ' Clause 3.40 compares incoming signals with capacity. Clause 3.39 concerns desensitization from frequent signals. Neither determines the priority of a particular alarm.'
+  )
+  priority.fields = [...priority.fields, ...tr(
+    ['情景练习 · 有效触发与系统判定', '情景练习 · 负荷、响应及证据'],
+    ['Case study · Trigger validity and detection', 'Case study · Workload, response and evidence']
+  )]
+  const delay = courses[3]
+  delay.parts = delay.parts.map((part, i) => i !== 3 ? part : [part[0], part[1] + tr(
+    ' 留意技术送达和操作者响应的时刻。',
+    ' Mark technical delivery and the operator response separately.'
+  )])
+  delay.setup = [...delay.setup, rules[11][5]]
+  delay.fields = [...delay.fields, ...tr(
+    ['情景练习 · 系统类型及源、集成器、传达部件', '情景练习 · 技术送达、接责响应或断链'],
+    ['Case study · System type, source, integrator and communicator', 'Case study · Delivery, responsibility response or link loss']
+  )]
 }
 
 function pressureCourse() {
@@ -4976,6 +5709,11 @@ function currentCourse() {
   return lesson === 1 ? burstCourse() : courses[lesson]
 }
 function recordHint(i) {
+  if (i === 7)
+    return tr(
+      '§6.5–6.7 分开记录断电前设置、复电后的自动恢复、手动调用以及保存权限。30 s 试验容差为 +0/−3 s。',
+      'Separate pre-loss settings, automatic restoration, manual recall and write access under 6.5–6.7. The 30 s interruption test allows +0/−3 s.'
+    )
   if (i === 6)
     return (
       (isH()
@@ -5315,15 +6053,37 @@ function createInstruments(kit, live) {
     const ctx = map.image.getContext('2d')
     panel(unit, [-0.01, 0.018, 0.0915], [0.338, 0.234], map, true)
     // The EUT's own ECG is a teaching example. The alarm text is live.
+    // Scale row labels independently of the lamp. A retained text can outlive the light.
+    function displayRows(rows) {
+      ctx.fillStyle = '#091d2c'
+      ctx.fillRect(0, 57, 960, 557)
+      rows.forEach((row, i) => {
+        const y = 107 + i * 160
+        const tone = row.style.getPropertyValue('--tone')
+        ctx.fillStyle = '#153249'
+        ctx.fillRect(29, y, 902, 134)
+        ctx.fillStyle = tone
+        ctx.fillRect(29, y, 12, 134)
+        ctx.font = 'bold 52px "Microsoft YaHei UI",sans-serif'
+        ctx.fillStyle = '#f7fcff'
+        ctx.fillText(row.firstElementChild.textContent, 76, y + 86, 558)
+        ctx.textAlign = 'right'
+        ctx.fillStyle = tone
+        ctx.fillText(row.lastElementChild.textContent, 894, y + 86, 228)
+        ctx.textAlign = 'left'
+      })
+    }
     let screenKey = ''
     const update = () => {
       const banner = $('banner').textContent
       const status = $('output').textContent
       const color = $('lamp').hidden ? '#bccbda' : $('unit').style.getPropertyValue('--alarm')
-      const key = [banner, status, color].join('/')
+      const rows = $('signalScreen').children
+      const key = [banner, status, color, $('signalScreen').textContent].join('/')
       if (screenKey === key) return false
       screenKey = key
-      ctx.drawImage(trace.image, 0, 57, 960, 557)
+      if (rows.length && !remote) displayRows(Array.from(rows))
+      else ctx.drawImage(trace.image, 0, 57, 960, 557)
       ctx.fillStyle = color
       ctx.fillRect(0, 0, 960, 61)
       ctx.font = 'bold 35px "Microsoft YaHei UI",sans-serif'
@@ -5340,13 +6100,15 @@ function createInstruments(kit, live) {
         19,
         646
       )
-      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 670, 646)
+      ctx.textAlign = 'right'
+      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 935, 646, 540)
+      ctx.textAlign = 'left'
       map.needsUpdate = true
       return true
     }
     live.change.push(update)
     if (lesson === 1 || lesson === 3) live.frame.push(update)
-    const controlLesson = !remote && (lesson === 4 || lesson === 5)
+    const controlLesson = !remote && alarmLab.operatorLab()
     const keys = []
     block(unit, [0.183, 0.043, 0.085], [0.03, 0.143, 0.005], 0x14293c, 0.002)
     for (let i = 0; i < 4; i++) {
@@ -5362,7 +6124,9 @@ function createInstruments(kit, live) {
       const words =
         lesson === 4
           ? tr(['正常', '暂停', '关闭', '确认'], ['ON', 'PAUSE', 'OFF', 'ACK'])
-          : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
+          : lesson === 7
+            ? tr(['调整', '调用', '保存', '默认'], ['SET', 'LOAD', 'SAVE', 'DEF'])
+            : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
       for (let i = 0; i < 4; i++) {
         const label = texture(96, 92, (ctx, p) => p.label(words[i], 6, 61, 41, 'white'))
         const face = panel(unit, [0.183, 0.094 - i * 0.033, 0.092], [0.019, 0.018], label)
@@ -5370,19 +6134,26 @@ function createInstruments(kit, live) {
         face.userData.part = 2
       }
       live.change.push(() => {
-        const index = lesson === 4 ? state.mode : state.event === 2 ? 2 : -1
+        let index, text
+        if (lesson === 7) {
+          index = [1, 0, -1, 1, 1, -1, 2, 3, 3, 1, -1][state.action]
+          text = tr('当前上限 ', 'LIMIT ') + alarmLab.limits[state.limit]
+        } else if (lesson === 4) {
+          index = [0, 1, 2, 3, -1, -1, 3][state.mode]
+          text = tr(
+            ['正常输出', '声音暂停', '声音关闭', '确认 A', '报警暂停', '报警关闭', '定时确认'],
+            ['ACTIVE', 'SILENT', 'MUTED', 'ACK A', 'PAUSED', 'OFF', 'ACK T']
+          )[state.mode]
+        } else {
+          index = state.event === 2 ? 2 : -1
+          text = tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
+        }
         keys.forEach((mesh, i) => (mesh.material = paint(index === i ? (i ? 0xc66c13 : 0x00817e) : 0x49627c)))
-        const text =
-          lesson === 4
-            ? tr(['正常报警', '声音暂停', '声音关闭', '已确认 A'], ['ACTIVE', 'PAUSE', 'OFF', 'ACK A'])[
-                state.mode
-              ]
-            : tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
         const ctx = legend.image.getContext('2d')
         const p = EMCLab.panelTools(ctx)
         p.round(0, 0, 320, 88, 12, '#253c52')
         p.disc(36, 44, 11, index > 0 ? '#f7b234' : '#68ecce')
-        p.label(text, 68, 58, 42)
+        p.label(text, 61, 57, lesson === 7 ? 33 : 39)
         legend.needsUpdate = true
       })
     }
@@ -5556,6 +6327,7 @@ function createInstruments(kit, live) {
     cursor.userData.overlay = true
     live.change.push(() => {
       const optical = lesson === 0
+      const dark = alarmLab.lightOff()
       ctx.fillStyle = '#071424'
       ctx.fillRect(0, 0, 960, 600)
       ctx.lineWidth = 2
@@ -5567,7 +6339,7 @@ function createInstruments(kit, live) {
       ctx.fillStyle = '#f8d05b'
       ctx.fillText(
         optical
-          ? state.level === 2
+          ? dark ? 'OFF' : state.level === 2
             ? 'DC'
             : state.hz.toFixed(1) + ' Hz'
           : (duration * 1000).toFixed(0) + ' ms',
@@ -5580,7 +6352,7 @@ function createInstruments(kit, live) {
       for (let i = 0; i <= 900; i++) {
         const t = (i * duration) / 900
         const on = optical
-          ? state.level === 2 || (t * state.hz) % 1 < state.duty / 100
+          ? !dark && (state.level === 2 || (t * state.hz) % 1 < state.duty / 100)
           : pulses.some(([a, b]) => t * 1000 >= a && t * 1000 < b)
         const y = optical ? (on ? 160 : 433) : on ? 299 + 151 * Math.sin(i * 1.7) : 299
         ctx.lineTo(30 + i, y)
@@ -5588,7 +6360,7 @@ function createInstruments(kit, live) {
       ctx.stroke()
       ctx.fillText(
         optical
-          ? state.level === 2
+          ? dark ? '0%' : state.level === 2
             ? '100%'
             : state.duty + '%   DUTY'
           : 'td  ' + state.ms + ' ms     ' + pulses.length + ' PULSES',
@@ -5931,8 +6703,14 @@ function buildAlarmBench(kit, live, instruments, marks) {
       p.label('PATIENT SIMULATOR', 52, 61, 30)
       p.badge('SIM', 654, 32, 86, 36, '#008982')
       p.round(42, 91, 438, 154, 10, '#0a2032')
-      p.label(isDelay ? 'SYNC    T0' : 'ECG    /    EVENT', 58, 133, 24, '#58dfbd')
-      ctx.drawImage(EMCLab.createEcgScreenTexture().image, 6, 24, 227, 81, 54, 140, 411, 94)
+      if (lesson === 7) {
+        p.label('TEST INPUT    /    A', 58, 133, 24, '#58dfbd')
+        p.label(String(alarmLab.input), 63, 219, 76, '#b7ffdd')
+        p.label('HOLD', 340, 213, 32, '#58dfbd')
+      } else {
+        p.label(isDelay ? 'SYNC    T0' : 'ECG    /    EVENT', 58, 133, 24, '#58dfbd')
+        ctx.drawImage(EMCLab.createEcgScreenTexture().image, 6, 24, 227, 81, 54, 140, 411, 94)
+      }
       for (let i = 0; i < 5; i++) p.socket(93 + i * 80, 300, 27)
       for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
@@ -7830,6 +8608,573 @@ function createLabScene() {
 
 </script>
 <script>
+/* Signal behaviour shared by the lab controls, display and teaching notes. */
+const alarmLab = (() => {
+  // These are bounded teaching choices. Never store worksheet values or patient data here.
+  const limits = [75, 80, 85, 90]
+  const input = 82
+  const modes = () =>
+    tr(
+      ['正常输出', '声音暂停', '声音关闭', '已确认 A', '报警暂停', '报警关闭', '定时已确认 A'],
+      [
+        'Normal output',
+        'Audio paused',
+        'Audio off',
+        'A acknowledged',
+        'Alarm paused',
+        'Alarm off',
+        'A acknowledged (timed)'
+      ]
+    )
+  const acknowledged = () => state.mode === 3 || state.mode === 6
+  const timed = () => [1, 4, 6].includes(state.mode)
+  const levelNames = () =>
+    tr(['参数 A 超限', '传感器 B 断开', '电池电量低'], ['A above limit', 'Sensor B off', 'Low battery'])
+  const activeLevels = () => [0, 1, 2].filter((i) => state.mask & (1 << i))
+  const lightOff = () => lesson === 0 && state.multi && !state.mask
+  const operatorLab = () => [4, 5, 7].includes(lesson)
+  const button = (id, text, accent = false, disabled = false) =>
+    `<button type="button" data-op="${id}" class="${accent ? 'opAccent' : ''}"${disabled ? ' disabled' : ''}>${text}</button>`
+  const buttons = (...items) => `<div class="opButtons">${items.join('')}</div>`
+  const stat = (title, value, highlight = '') =>
+    `<div class="opStat ${highlight}"><small>${title}</small><b>${value}</b></div>`
+
+  function initial(i) {
+    if (i === 0) return { multi: 0, mask: 7, page: 0 }
+    if (i === 4 || i === 5) return { scope: 0, second: 0, silenced: 0, tried: false, latch: 2 }
+    if (i === 7)
+      return {
+        limit: 1,
+        saved: 1,
+        profile: 0,
+        factoryDefault: 0,
+        action: 0,
+        actor: 0,
+        access: false,
+        patient: false
+      }
+    return {}
+  }
+  function setPriority() {
+    if (state.multi) {
+      const active = activeLevels()
+      state.level = active[0] ?? 0
+      if (state.page > active.length) state.page = 0
+    }
+    state.hz = state.level === 1 ? 0.6 : 2
+  }
+  function clearAcknowledgement() {
+    if (!state.event) state.silenced = 0
+    if (state.event && state.mode) {
+      if ([4, 5].includes(state.mode)) state.silenced = 2
+      else if (!state.silenced) state.silenced = 1
+      if (acknowledged()) state.mode = 0
+    }
+  }
+  function changed(key) {
+    if (lesson === 0 && ['multi', 'level', 'mask'].includes(key)) {
+      state.page = 0
+      if (key === 'multi' && state.multi) state.mask = 7
+      setPriority()
+    }
+    if (lesson === 5) {
+      state.tried = false
+      clearAcknowledgement()
+    }
+    if (lesson === 7 && key === 'limit') state.action = 1
+  }
+
+  // Both the close-up and the WebGL texture use these rows.
+  function screen(rows = []) {
+    const target = $('signalScreen')
+    target.hidden = !rows.length
+    $('waves').toggleAttribute('hidden', rows.length > 0)
+    target.innerHTML = rows
+      .map(([text, label, tone]) => `<div style="--tone:${tone}"><span>${text}</span><b>${label}</b></div>`)
+      .join('')
+  }
+  function showPanel(name, lamp, rows, output) {
+    $('banner').textContent = name
+    $('output').textContent = output
+    $('lamp').hidden = lamp === null
+    $('unit').style.setProperty('--alarm', colors[lamp ?? 3])
+    screen(rows)
+  }
+
+  function visualSettings() {
+    const s = state
+    let html = choice('multi', tr('报警情景', 'Scenario'), tr(['单条', '多条并发'], ['Single', 'Concurrent']))
+    if (!s.multi) return html + choice('level', tr('报警优先级', 'Alarm priority'), levels)
+    html += `<label>${tr('触发或撤去状态', 'Trigger or clear a condition')}</label><div class="opLevels">`
+    levelNames().forEach((label, i) => {
+      const active = Boolean(s.mask & (1 << i))
+      html += `<button data-key="mask" data-value="${s.mask ^ (1 << i)}" aria-pressed="${active}" class="priority${i}"><b>${levels[i]}</b>${label}<span>${active ? '✓' : '+'}</span></button>`
+    })
+    return (
+      html +
+      '</div>' +
+      buttons(
+        button('restoreAll', tr('全部触发', 'Trigger all')),
+        button('clearAll', tr('全部撤去', 'Clear all'))
+      )
+    )
+  }
+  function visualHeader(detail) {
+    const s = state
+    if (!s.multi)
+      return `<div class="row"><b>${tr('指示灯时序', 'Light timing')} · 3 s</b><small>${detail}</small>${button('multi', tr('多条并发', 'Compare alarms'))}</div>`
+    const n = activeLevels().length
+    const count = s.page ? `${s.page}/${n}` : tr(`${n} 条`, `${n} active`)
+    const view = s.dist ? tr('4 m · 定位设备', '4 m · Locate') : tr('1 m · 辨认状态', '1 m · Identify')
+    const next = s.page ? tr('下一条', 'Next') : tr('逐条看', 'One by one')
+    return (
+      `<div class="row opVisual"><b>${view} · ${n ? levels[s.level] : tr('无', 'None')}</b>` +
+      buttons(
+        !s.dist && n > 1 ? button('page', next + ' ' + count) : '',
+        s.page && !s.dist ? button('allRows', tr('列表', 'List')) : '',
+        button(
+          n ? 'drop' : 'restoreAll',
+          n ? tr('撤去最高级', 'Clear highest') : tr('全部触发', 'Trigger all'),
+          true
+        )
+      ) +
+      '</div>'
+    )
+  }
+  function describeVisual() {
+    if (lightOff())
+      return tr(
+        '本例不栓锁，所有事件撤去后灯灭。查栓锁行为请进入“栓锁与复位”。',
+        'These signals are non-latching. Clear all conditions to turn the lamp off. Compare with Latch & reset.'
+      )
+    if (state.level === 2)
+      return tr(
+        '此刻只剩低级，设备仍支持高、中级。不能据此免做 4 m 检查。低级还可用黄色常亮。',
+        'Only low remains. The system still supports high and medium conditions. The low-only exemption does not apply. Steady yellow is another low option.'
+      )
+    return state.dist
+      ? tr(
+          '需要视觉定位时，远处先找设备及最高级。撤去最高级后，观察灯色和时序，再回到 1 m 查看明细。',
+          'Where visual location is needed, find the unit and highest priority. Clear it, compare the light, then return to 1 m.'
+        )
+      : tr(
+          '1 m 要能辨认每一项及其优先级，可自动呈现或逐条调出。翻页时顶灯仍表示最高级。本例没有智能抑制。',
+          'At 1 m identify every condition and its priority, automatically or on demand. Paging does not change the highest-priority light. No intelligent suppression is used here.'
+        )
+  }
+  function visualPanel() {
+    const ids = activeLevels()
+    const shown = state.page && !state.dist ? ids.slice(state.page - 1, state.page) : ids
+    const rows = shown.map((i) => [levelNames()[i], levels[i] + ' ' + '!'.repeat(3 - i), colors[i]])
+    if (!rows.length) rows.push([tr('无当前报警', 'No active alarms'), '—', colors[3]])
+    const title =
+      tr('设备 08', 'Unit 08') +
+      '  ·  ' +
+      (ids.length ? tr('最高优先级 ', 'Highest priority · ') + levels[ids[0]] : tr('灯灭', 'Lamp off'))
+    showPanel(title, ids[0] ?? null, rows, tr('信息 · 网络已连接', 'Info · Connected'))
+  }
+  function visualTimer() {
+    const active = activeLevels()
+    if (!active.length) return tr('无报警 · 顶灯熄灭', 'No active condition · Lamp off')
+    if (state.dist)
+      return (
+        tr('4 m · 设备 08 · ', '4 m · Unit 08 · ') +
+        levels[state.level] +
+        (state.level === 2 ? tr(' · 常亮', ' · Steady') : ` · ${state.hz} Hz`)
+      )
+    const shown = state.page ? [active[state.page - 1]] : active
+    return shown.map((i) => `${levels[i]} · ${levelNames()[i]}`).join('　/　')
+  }
+
+  const presetLabel = () => (state.profile ? 'F' : 'A')
+  const defaultLabel = () => (state.factoryDefault ? 'F' : 'A')
+  function presetSettings() {
+    const s = state
+    return (
+      choice('limit', tr('临时调整当前上限', 'Adjust the live upper limit'), limits) +
+      buttons(
+        button('power', tr('断电 30 s 后恢复', '30 s outage'), true),
+        button('recall', tr('调用 A', 'Recall A')),
+        button('factory', tr('调用 F', 'Recall F'))
+      ) +
+      `<details id="presetAccess"${s.access ? ' open' : ''}>
+      <summary>${tr('存储权限与默认预置', 'Access and default preset')} · ${defaultLabel()}</summary>
+      ${choice('actor', tr('模拟身份', 'Simulated role'), tr(['操作者', '已授权责任方'], ['Operator', 'Organization']))}
+      ${buttons(
+        button('save', tr('保存到 A', 'Save to A')),
+        button('default', tr('默认改为 ', 'Set default to ') + (s.factoryDefault ? 'A' : 'F'))
+      )}
+      <p>${tr(
+        '本例 A 是责任方方案，F 是制造商方案（75）。操作者可调当前值，不能覆盖 A 或更改默认指向。',
+        'A is protected by the responsible organization. F is the factory profile (75). An operator can adjust the live limit but cannot overwrite A or change the default.'
+      )}</p>
+      </details>
+      <details id="patientPaths"${s.patient ? ' open' : ''}>
+      <summary>${tr('换患者 · 三种选择路径', 'New patient · Three paths')}</summary>
+      <p>${tr(
+        '§6.5.4.2 e)–g) 的不同实现示例。分别试用默认预置、手动选择 F 或选择保留现值。',
+        'Alternative designs under 6.5.4.2 e)–g). Try automatic default selection, choosing F, or retaining previous settings if offered.'
+      )}</p>
+      ${buttons(
+        button('auto', tr('默认 ', 'Auto ') + defaultLabel()),
+        button('pick', tr('选 F', 'Choose F')),
+        button('keep', tr('保留现值', 'Retain'))
+      )}
+      </details>`
+    )
+  }
+
+  function presetAction(op) {
+    const s = state
+    const recall = (profile, action) => {
+      s.profile = profile
+      s.limit = profile ? 0 : s.saved
+      s.action = action
+    }
+    switch (op) {
+      case 'power':
+        // For a 30 s interruption the live settings are the restoration target.
+        s.action = 2
+        break
+      case 'recall':
+        recall(0, 3)
+        break
+      case 'factory':
+        recall(1, 4)
+        break
+      case 'save':
+        if (!s.actor) s.action = 5
+        else {
+          s.saved = s.limit
+          s.profile = 0
+          s.action = 6
+        }
+        break
+      case 'default':
+        if (!s.actor) s.action = 5
+        else {
+          s.factoryDefault = 1 - s.factoryDefault
+          s.action = 7
+        }
+        break
+      case 'auto':
+        recall(s.factoryDefault, 8)
+        break
+      case 'pick':
+        recall(1, 9)
+        break
+      case 'keep':
+        s.action = 10
+        break
+      case 'adjust':
+        s.limit = s.saved === 2 ? 1 : 2
+        s.action = 1
+        break
+    }
+  }
+
+  function nextPreset() {
+    if (state.action === 2) return ['recall', tr('调用 A', 'Recall A')]
+    if (state.action === 1) return ['power', tr('断电 30 s', '30 s outage')]
+    const target = state.saved === 2 ? 80 : 85
+    return ['adjust', tr('调至 ', 'Set ') + target]
+  }
+
+  function presetOutput() {
+    const s = state
+    const current = limits[s.limit],
+      stored = limits[s.saved]
+    const active = input > current
+    const id = presetLabel()
+    const modified = s.limit !== (s.profile ? 0 : s.saved)
+    const prefix = tr('当前上限', 'Live limit')
+    const cause = active ? tr('参数 A 超限', 'A above limit') : tr('无当前报警', 'No active alarm')
+    const message = [
+      tr(
+        '先把上限调到 85，观察当前设置和 A 存档。',
+        'Set the limit to 85. Compare the live value with stored A.'
+      ),
+      tr('只调整了当前限值。试试断电 30 s。', 'Only the live limit changed. Try a 30 s interruption.'),
+      tr(
+        `复电后自动恢复 ${current}。重新调用 A 将得到 ${stored}。`,
+        `Power restored at ${current}. Recalling A will load ${stored}.`
+      ),
+      tr(`已调用 A 的存档值 ${stored}。`, `Recalled the stored value of A (${stored}).`),
+      tr('已调用制造商方案 F。默认指向未改变。', 'Loaded factory profile F. The default is unchanged.'),
+      tr(
+        '权限不足。操作者不能改写受保护的预置或默认指向。',
+        'Access denied. The operator cannot overwrite protected presets or the default.'
+      ),
+      tr(`已保存到 A，下次调用得到 ${stored}。`, `Saved to A. Recall will load ${stored}.`),
+      tr(
+        `默认指向 ${defaultLabel()}，当前值未改变。`,
+        `Default is now ${defaultLabel()}. The live limit is unchanged.`
+      ),
+      tr(`已自动选择默认预置 ${id}。`, `Default preset ${id} selected automatically.`),
+      tr('操作者选择了 F。默认指向不变。', 'The operator chose F. The default is unchanged.'),
+      tr(
+        `选择保留原设置 ${current}。请核对是否适用。`,
+        `Retained the previous limit of ${current}. Check suitability.`
+      )
+    ][s.action]
+    showPanel(
+      cause + (active ? ' · ' + levels[0] : ''),
+      active ? 0 : null,
+      [
+        [tr('测试输入', 'Test input'), input, '#73e6c1'],
+        [prefix + ` · ${id}${modified ? ' *' : ''}`, current, '#88caff'],
+        [tr('预置 A 已存', 'Stored A'), stored, '#e1ebf7']
+      ],
+      tr('默认 ', 'Default ') + defaultLabel()
+    )
+    const relationship = `${input} ${active ? '>' : '≤'} ${current}`
+    const plot =
+      `<div class="opValues">` +
+      stat(tr('已存预置 A', 'Stored A'), stored) +
+      stat(prefix + ` · ${id}${modified ? ' *' : ''}`, current, 'liveValue') +
+      stat(
+        relationship,
+        active ? tr('已触发', 'Active') : tr('未触发', 'Clear'),
+        active ? 'overLimit' : 'normalLimit'
+      ) +
+      '</div>'
+    const explanation = tr(
+      '输入固定为 82，超过上限即触发。* 表示当前值与调用的预置不同。短时断电恢复断电前设置，重新调用才读取存档。',
+      'Input 82 triggers an alarm above the limit. * marks a change from the selected preset. Short outages restore the live settings. Recall reads the stored profile.'
+    )
+    return { plot, message, explanation, summary: `${relationship} · ${cause}`, next: nextPreset()[1] }
+  }
+
+  function eventSettings() {
+    const s = state
+    if (lesson === 4)
+      return (
+        select('mode', tr('先对 A 操作', 'Act while A is active'), modes()) +
+        (s.mode && !acknowledged()
+          ? choice('scope', tr('作用范围', 'Scope'), tr(['A、B 一组', '仅 A'], ['A and B', 'A only']))
+          : '') +
+        choice(
+          'event',
+          tr('再引入状态 B', 'Then trigger B'),
+          tr(['仅当前 A', '随后新增 B'], ['A only', 'A then B'])
+        ) +
+        buttons(
+          s.mode
+            ? button('resume', timed() ? tr('模拟到期', 'Let time expire') : tr('结束非激活', 'Reactivate'))
+            : '',
+          button('continue', tr('接着做复位 →', 'Continue to reset →'), true)
+        )
+      )
+    return (
+      choice(
+        'latch',
+        tr('对比设备设计', 'Compare designs'),
+        tr(['非栓锁', '声光栓锁', '仅文字栓锁'], ['No latch', 'All latch', 'Text only'])
+      ) +
+      select(
+        'event',
+        tr('A 的状态', 'A sequence'),
+        tr(
+          ['① 触发事件发生', '② 触发事件消失', '③ 消失后执行复位'],
+          ['1 · Trigger A', '2 · Cause cleared', '3 · Reset after clearance']
+        )
+      ) +
+      buttons(
+        button('ack', tr('已确认 A', 'Acknowledge A'), false, !!s.event || !!s.mode),
+        button('second', s.second ? tr('撤去 B', 'Clear B') : tr('触发 B', 'Trigger B')),
+        button('resetA', tr('复位 A', 'Reset A'), true)
+      ) +
+      buttons(
+        s.mode
+          ? button('resume', timed() ? tr('模拟到期', 'Let time expire') : tr('结束非激活', 'Reactivate'))
+          : button('pause', tr('组内声音暂停', 'Pause group audio')),
+        button(
+          'returnA',
+          tr('重新触发 A', 'Retrigger A'),
+          false,
+          !s.event || (s.event === 1 && s.latch && s.silenced !== 2)
+        )
+      )
+    )
+  }
+
+  // A is present before the operator action. B always arrives afterwards.
+  function eventOutputs() {
+    const s = state
+    const resetLab = lesson === 5
+    const a = !resetLab || !s.event
+    const b = Boolean(resetLab ? s.second : s.event)
+    const group = !s.scope && !acknowledged()
+    const allSignals = [4, 5].includes(s.mode)
+    const held = resetLab && s.event === 1 && s.latch > 0 && s.silenced !== 2
+    const full = held && s.latch === 1
+    const aText = (a || held) && !allSignals
+    const bText = b && !(group && allSignals)
+    const aLight = (a || full) && !allSignals
+    const aAudio = !s.mode && (a || (full && !s.silenced))
+    const bAudio = b && (!s.mode || !group)
+    const lamp = aLight ? 0 : bText ? 1 : null
+    return { a, b, held, aText, bText, aAudio, bAudio, lamp }
+  }
+  function renderEvents() {
+    const s = state
+    const { a, b, held, aText, bText, aAudio, bAudio, lamp } = eventOutputs()
+    const resetLab = lesson === 5
+    const aTag = held ? tr('A 已恢复 · 保留', 'A cleared · Latched') : levelNames()[0]
+    const rows = []
+    if (aText) rows.push([aTag, levels[0], colors[0]])
+    if (bText) rows.push([levelNames()[1], levels[1], colors[1]])
+    if (!rows.length) rows.push([tr('无报警文字', 'No alarm text'), '—', colors[3]])
+    const status = modes()[s.mode]
+    const scope = s.mode && !acknowledged() ? (s.scope ? ' · A' : ' · A+B') : ''
+    const signals = (aOn, bOn) => [aOn && 'A', bOn && 'B'].filter(Boolean).join(' + ') || '—'
+    const voices = signals(aAudio, bAudio)
+    const audio = tr('声音 ', 'Audio ') + voices
+    showPanel(status + scope, lamp, rows, audio)
+    const cells = [
+      stat(tr('报警状态', 'Conditions'), signals(a, b)),
+      stat(tr('听觉输出', 'Audio'), voices),
+      stat(tr('顶灯', 'Light'), lamp === null ? '—' : levels[lamp]),
+      stat(tr('1 m 文字', '1 m text'), signals(aText, bText) + (held && aText ? ' *' : ''))
+    ]
+    let message, explanation
+    if (!resetLab) {
+      if (!s.mode) message = tr('先选择操作，再触发 B。', 'Select an action, then trigger B.')
+      else if (acknowledged())
+        message = b
+          ? tr(
+              '确认只影响当时的 A。后来触发的 B 仍可发声。',
+              'Acknowledgement applied to A. New B can still sound.'
+            )
+          : tr(
+              'A 的声音停止，1 m 文字保留。试着触发 B。',
+              'A is quiet. Its 1 m indication remains. Trigger B.'
+            )
+      else
+        message =
+          (s.scope ? tr('仅 A 受影响。', 'A only. ') : tr('本例覆盖 A、B。', 'Group A and B. ')) +
+          ([4, 5].includes(s.mode)
+            ? tr(
+                '范围内声光均非激活，状态标记仍需可见。',
+                'Audio and visual alarms are inactive in scope. Check the state indicator.'
+              )
+            : tr('只停声音，保留 1 m 指示。', 'Audio is inactive. Keep the 1 m indication.'))
+      explanation = tr(
+        '声音暂停、声音关闭和已确认均保留 1 m 视觉指示，4 m 顶灯允许受影响，本例保留。报警暂停和报警关闭还涉及视觉信号。此处显示输出状态，实机按表 5 核查符号和 1 m 可见性。',
+        'Audio pause, audio off and acknowledgement preserve the 1 m indication. The 4 m light can be affected. Here it stays on. Alarm paused and alarm off affect visual signals too. This readout shows status. Verify actual symbols and legibility at 1 m against Table 5.'
+      )
+    } else {
+      if (a)
+        message = s.tried
+          ? tr(
+              'A 仍存在，未满足 §3.7 的复位前提。请先撤去 A。',
+              'A is still active. Reset under 3.7 requires the cause to clear first.'
+            )
+          : tr('撤去 A 后，分别对比顶灯、声音和文字。', 'Clear A, then compare light, audio and text.')
+      else if (s.event === 2)
+        message =
+          tr('复位只针对 A。', 'Reset targets A. ') +
+          (s.mode
+            ? tr('其他非激活状况保留。', 'Other inactivation states remain.')
+            : b
+              ? tr('B 仍存在。', 'B is still active.')
+              : tr('遗留指示已清除。', 'Any remaining indication is cleared.'))
+      else
+        message =
+          held && aText
+            ? tr(
+                '* A 已消失，文字仍保留。现在可以复位 A。',
+                '* A has cleared. Its text remains. Reset A now.'
+              )
+            : tr('本例没有遗留的 A 信号。', 'No A signal remains in this example.')
+      explanation = tr(
+        '此处演示各路输出状态。只在相关状态已不存在时讨论复位。§6.9 允许标记复位方法。附录 A 说明它可与其他操作合并，不能推断会解除全部静音。设备设计对比仅供教学，实机选择栓锁方式的权限另查 §6.7。',
+        'The readout shows output states. Reset addresses a past condition. Clause 6.9 allows marking the method. Annex A discusses combined controls. Check what happens to other silences separately. Access to real latch choices is restricted under 6.7.'
+      )
+    }
+    const next = resetLab
+      ? tr(['撤去 A', '复位 A', '再触发 A'], ['Clear A', 'Reset A', 'Trigger A'])[s.event]
+      : s.event
+        ? tr('撤去 B', 'Clear B')
+        : tr('触发 B', 'Trigger B')
+    const plot = `<div class="opValues opSignals">${cells.join('')}</div>`
+    return { plot, message, explanation, summary: status + scope + ' · ' + audio, next }
+  }
+
+  function render() {
+    const result = lesson === 7 ? presetOutput() : renderEvents()
+    $('plot').innerHTML = result.plot + `<div class="opMessage" role="status">${result.message}</div>`
+    $('opFeedback').textContent = result.summary + ' · ' + result.message
+    $('summary').textContent = result.summary
+    $('explain').textContent = result.explanation
+    $('play').textContent = result.next + ' →'
+    $('lamp').style.opacity = 1
+    $('banner').style.background = ''
+  }
+  function act(op) {
+    if (lesson === 0) {
+      if (op === 'multi') return change('multi', 1)
+      if (op === 'page') return change('page', (state.page % activeLevels().length) + 1)
+      if (op === 'allRows') return change('page', 0)
+      if (op === 'drop') return change('mask', state.mask & ~(1 << state.level))
+      return change('mask', op === 'restoreAll' ? 7 : 0)
+    }
+    const s = state
+    if (lesson === 7) presetAction(op)
+    else if (op === 'continue') {
+      start(5, { fromA: { mode: s.mode, scope: s.scope, second: s.event } })
+      workspace.classList.remove('quiet')
+      revealStage()
+      return
+    } else {
+      s.tried = false
+      if (op === 'resume') s.mode = 0
+      if (op === 'ack' && !s.event && !s.mode) s.mode = 3
+      if (op === 'pause') Object.assign(s, { mode: 1, scope: 0 })
+      if (op === 'second') s.second = 1 - s.second
+      if (op === 'returnA') return change('event', 0)
+      if (op === 'resetA') {
+        if (s.event) return change('event', 2)
+        s.tried = true
+      }
+    }
+    controls()
+  }
+  function next() {
+    if (lesson === 7) act(nextPreset()[0])
+    else change('event', (state.event + 1) % (lesson === 4 ? 2 : 3))
+  }
+  function onOperation(e) {
+    const control = e.target.closest('[data-op]')
+    if (control) act(control.dataset.op)
+  }
+  return {
+    initial,
+    setPriority,
+    lightOff,
+    operatorLab,
+    screen,
+    changed,
+    clearAcknowledgement,
+    visualSettings,
+    visualHeader,
+    visualPanel,
+    visualTimer,
+    describeVisual,
+    render,
+    next,
+    onOperation,
+    eventSettings,
+    eventOutputs,
+    presetSettings,
+    limits,
+    input,
+    modes
+  }
+})()
+
+</script>
+<script>
 const $ = (id) => document.getElementById(id)
 const tabs = [...document.querySelectorAll('nav button')]
 const docs = window.sources || []
@@ -7840,7 +9185,8 @@ const zhLessons = [
   ['报警延迟', 11, 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L16 14'],
   ['信号非激活', 15, 'M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15'],
   ['栓锁与复位', 17, 'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
-  ['声压级测点', 8, 'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12']
+  ['声压级测点', 8, 'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12'],
+  ['预置与设置', 12, 'M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22M6 4H10V8H6ZM14 10H18V14H14ZM8 16H12V20H8Z']
 ]
 const colors = ['#ff5559', '#ffd034', '#46dccc', '#b9cad9']
 let lessons = zhLessons
@@ -7859,7 +9205,7 @@ function menuContent() {
   $('menu').innerHTML =
     '<div class="meta">' +
     title +
-    '　/　07</div>' +
+    '　/　' + String(lessons.length).padStart(2, '0') + '</div>' +
     lessons
       .map(
         ([name, , icon], j) =>
@@ -7952,7 +9298,7 @@ function choice(key, title, values) {
           key +
           '" data-value="' +
           i +
-          '" class="' +
+          '" aria-pressed="' + (state[key] === i) + '" class="' +
           (state[key] === i ? 'on' : '') +
           '">' +
           v +
@@ -7963,7 +9309,7 @@ function choice(key, title, values) {
   )
 }
 function labRanges() {
-  if (lesson === 0 && state.level !== 2)
+  if (lesson === 0 && !alarmLab.lightOff() && state.level !== 2)
     return { hz: state.level ? [0.4, 0.8, 0.1] : [1.4, 2.8, 0.1], duty: [20, 60, 5] }
   if (lesson === 1) {
     const spec = pulseSpec(state.level)
@@ -8058,21 +9404,39 @@ function start(i, options = {}) {
     hc: 1.5
   })
   if (i === 6) Object.assign(state, { a: 65, b: 59, array: false })
+  Object.assign(state, alarmLab.initial(i))
   progress.restore(options)
+  if (i === 5 && options.fromA)
+    Object.assign(state, { event: 0, latch: 2, silenced: 0 }, options.fromA)
   clock = 0
   running = false
   menuContent()
   controls()
 }
+function preserveControl() {
+  const active = document.activeElement
+  const group = active?.closest('#settings, #plot, #method')
+  if (!group) return
+  const {key, op} = active.dataset
+  if (!key && !op) return
+  const selector = key ? `[data-key="${key}"]` : `[data-op="${op}"]`
+  const index = Array.from(group.querySelectorAll(selector)).indexOf(active)
+  return () => {
+    const successor = group.querySelectorAll(selector)[index]
+    if (successor && !successor.disabled) successor.focus({preventScroll: true})
+  }
+}
 function controls() {
+  const restoreFocus = preserveControl()
   const s = state,
     high = s.level === 0
   let html = '<h3>' + tr('实验参数', 'Lab settings') + '</h3>'
-  if (lesson < 2) html += choice('level', tr('报警优先级', 'Alarm priority'), levels)
+  if (lesson === 1) html += choice('level', tr('报警优先级', 'Alarm priority'), levels)
   switch (lesson) {
     case 0:
+      html += alarmLab.visualSettings()
       html += choice('dist', tr('观察位置', 'Viewing distance'), ['1 m', '4 m'])
-      if (s.level !== 2)
+      if (s.level !== 2 && !alarmLab.lightOff())
         html +=
           slider('hz', tr('闪烁频率', 'Flash rate'), ' Hz') +
           slider('duty', tr('点亮占比', 'Duty cycle'), '%')
@@ -8116,28 +9480,11 @@ function controls() {
         slider('b', tr('报警信号产生延迟', 'Signal generation delay'), ' s')
       break
     case 4:
-      html +=
-        select(
-          'mode',
-          tr('当前操作', 'Operation'),
-          tr(
-            ['正常报警', '声音暂停', '声音关闭', '已确认'],
-            ['Active', 'Audio paused', 'Audio off', 'Acknowledged']
-          )
-        ) +
-        choice('event', tr('观察对象', 'Observe'), tr(['当前状态', '随后新发状态'], ['Current A', 'New B']))
-      break
     case 5:
-      html +=
-        choice('latch', tr('信号类型', 'Signal type'), tr(['非栓锁', '栓锁'], ['Non-latching', 'Latching'])) +
-        select(
-          'event',
-          tr('操作步骤', 'Sequence'),
-          tr(
-            ['① 触发事件发生', '② 触发事件消失', '③ 消失后执行复位'],
-            ['1 · Trigger event', '2 · Remove cause', '3 · Reset after clearance']
-          )
-        )
+      html += alarmLab.eventSettings()
+      break
+    case 7:
+      html += alarmLab.presetSettings()
       break
     case 6:
       html += choice(
@@ -8170,6 +9517,7 @@ function controls() {
       break
   }
   const r = rules[lessons[lesson][1]]
+  if (alarmLab.operatorLab()) html += '<div id="opFeedback" aria-hidden="true"></div>'
   $('settings').innerHTML = html + '<p id="explain"></p>'
   $('citations').innerHTML =
     '<b>' +
@@ -8181,8 +9529,16 @@ function controls() {
     (isH() ? 'IECEE TRF 60601-1-8H:2020' : tr('培训课件 ', 'Training slides ') + courses[lesson].pages) +
     links(r)
   update()
+  restoreFocus?.()
 }
 function update() {
+  if (alarmLab.operatorLab()) {
+    $('play').disabled = false
+    alarmLab.render()
+    refreshStudy()
+    return
+  }
+  alarmLab.screen()
   const s = state
   let level = s.level,
     signal = true,
@@ -8225,6 +9581,13 @@ function update() {
     if (s.dist) name = tr('设备 08', 'Unit 08')
     for (let x = 0; x < 600; x += period) graphic += block(x, Math.min(600 - x, (period * s.duty) / 100), c)
     if (steady) graphic = block(0, 600, c)
+    if (s.multi) {
+      description = alarmLab.describeVisual()
+      if (alarmLab.lightOff()) {
+        graphic = path('M0 51H600', '#95a6ba')
+        summary = tr('没有当前报警，顶灯熄灭', 'No active condition · Lamp off')
+      }
+    }
   } else if (lesson === 1) {
     const spec = pulseSpec(level)
     pulses = burstWindows(s, spec)
@@ -8335,51 +9698,12 @@ function update() {
           (diff >= 6 ? '达到' : '未达到') + '背景噪声至少低 6 dB 的条件，仅核对此项',
           'Background margin ' + diff + ' dB · ' + (diff >= 6 ? 'At least 6 dB' : 'Below 6 dB')
         )
-  } else {
-    if (lesson === 4) {
-      signal = !s.mode || (s.mode === 3 && s.event)
-      name = s.event ? tr('新发事件 B', 'New event B') : tr('当前事件 A', 'Current A')
-      description = tr(
-        '示例中声音暂停和声音关闭作用于整个系统，均保留 1 m 视觉报警。已确认只影响当前激活的状态，切换到随后新发状态观察差异。',
-        'Pause and off apply system-wide in this example. Both retain close visual indications. Acknowledgement affects existing conditions. Switch to new B to compare.'
-      )
-      summary = alarmWords()[s.mode]
-    } else {
-      visual = signal = !s.event || (s.latch && s.event === 1)
-      name = s.event ? tr('触发事件已消失', 'Cause cleared') : tr('事件存在', 'Event active')
-      description = tr(
-        '依次选择三个步骤，对比触发事件消失后信号是否保留。本例在事件消失后执行复位。',
-        'Follow the three steps. Compare outputs after the trigger disappears and then operate reset.'
-      )
-      summary = signal
-        ? s.event
-          ? tr('事件已消失，栓锁信号保留', 'Cause gone · signal latched')
-          : tr('当前触发事件存在', 'Cause present')
-        : tr('信号已停止', 'Output stopped')
-    }
-    title = tr('输出状态', 'Outputs')
-    detail = tr('1 m 观察位置', '1 m view')
-    graphic = [visual, signal]
-      .map(
-        (v, i) =>
-          block(i * 302, 296, v ? '#cbe6ff' : '#edf0f4') +
-          '<text x="' +
-          (148 + i * 302) +
-          '" y="38" text-anchor="middle">' +
-          tr(['视觉', '听觉'], ['Visual', 'Audio'])[i] +
-          ' · ' +
-          (v ? tr('激活', 'active') : tr('非激活', 'inactive')) +
-          '</text>'
-      )
-      .join('')
   }
+  const plotHeading = lesson === 0
+    ? alarmLab.visualHeader(detail)
+    : '<div class="row"><b>' + title + '</b><small>' + detail + '</small></div>'
   $(lesson === 6 ? 'bgPlot' : 'plot').innerHTML =
-    '<div class="row"><b>' +
-    title +
-    '</b><small>' +
-    detail +
-    '</small></div>' +
-    svg(graphic + '<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>') +
+    plotHeading + svg(graphic + '<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>') +
     '<small id="timer"></small>'
   $('explain').textContent = description
   $('summary').textContent = summary
@@ -8400,10 +9724,12 @@ function update() {
         : tr('听觉信号停止', 'Audio off')
   $('unit').style.setProperty('--alarm', visual ? c : colors[3])
   $('lamp').hidden = !visual
+  if (lesson === 0 && s.multi) alarmLab.visualPanel()
   renderTime()
   refreshStudy()
 }
 function renderTime() {
+  if (alarmLab.operatorLab()) return
   const ratio = Math.min(clock / duration, 1)
   $('sweep').setAttribute('transform', 'translate(' + ratio * 268 + ' 0)')
   $('sweep').style.display = clock > 0 && clock < duration ? '' : 'none'
@@ -8463,6 +9789,11 @@ function renderTime() {
         : lesson === 1
           ? tr('单群时序', 'Burst')
           : tr('指示灯示意', 'Light'))
+  if (lesson === 0 && state.multi) {
+    const t = clock.toFixed(2) + ' s · '
+    $('timer').textContent = t + alarmLab.visualTimer()
+  }
+  $('play').disabled = Boolean(alarmLab.lightOff())
   $('play').textContent =
     lesson === 6
       ? tr('切换类别', 'Switch unit')
@@ -8485,12 +9816,8 @@ function tick(now) {
 }
 $('play').onclick = () => {
   if (lesson === 6) return change('kind', 1 - state.kind)
-  if (lesson === 2 || lesson > 3) {
-    const k = lesson === 2 ? 'time' : 'event'
-    state[k] = (state[k] + 1) % (lesson === 4 ? 2 : 3)
-    controls()
-    return
-  }
+  if (alarmLab.operatorLab()) return alarmLab.next()
+  if (lesson === 2) return change('time', (state.time + 1) % 3)
   if (clock >= duration) clock = 0
   running = !running
   last = performance.now()
@@ -8516,15 +9843,23 @@ function change(key, value) {
   state[key] = value
   if (lesson === 6 && key === 'kind') progress.restorePoint()
   if (key === 'route') activePart = 1
-  if (key === 'level') state.hz = value ? 0.6 : 2
+  alarmLab.changed(key)
   if (lesson === 1 && ['level', 'program'].includes(key)) resetPulse()
   clock = 0
   running = false
   controls()
 }
+$('plot').addEventListener('click', alarmLab.onOperation)
+$('settings').addEventListener('click', alarmLab.onOperation)
+$('settings').addEventListener('toggle', e => {
+  if (lesson !== 7) return
+  if (e.target.id === 'presetAccess') state.access = e.target.open
+  if (e.target.id === 'patientPaths') state.patient = e.target.open
+}, true)
 $('settings').onclick = (e) => {
   if (e.target.closest('#listenBurst')) return alarmSounds.playBurst()
-  if (e.target.matches('button[data-key]')) change(e.target.dataset.key, +e.target.dataset.value)
+  const button = e.target.closest('button[data-key]')
+  if (button) change(button.dataset.key, +button.dataset.value)
 }
 $('settings').oninput = (e) => {
   const el = e.target
@@ -8672,6 +10007,15 @@ function spectrum() {
 }
 function principle() {
   const s = state
+  if (lesson === 7) {
+    const current = alarmLab.limits[s.limit]
+    return '<div class="formula">' + tr('已存 A ', 'Stored A ') + alarmLab.limits[s.saved] +
+      tr(' · 当前 ', ' · Live ') + current + '<br>' +
+      tr('输入 ', 'Input ') + alarmLab.input + (alarmLab.input > current ? ' > ' : ' ≤ ') + current +
+      ' → ' + tr(alarmLab.input > current ? '触发 A' : '未触发', alarmLab.input > current ? 'Trigger A' : 'Clear') + '</div>'
+  }
+  if (lesson === 0 && alarmLab.lightOff())
+    return step(tr('全部撤去', 'All clear'), tr('本例没有亮脉冲，不能从这段波形读取闪烁频率。','There are no light pulses here. No flash rate can be read.'))
   const examples = [
     s.level === 2
       ? tr('常亮，亮占比 100%。', 'Steady, 100% on.')
@@ -8689,7 +10033,7 @@ function principle() {
         : tr('tr 范围 ', 'tr range ') + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms'),
     timeWords()[s.time] + ' · ' + $('summary').textContent,
     s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s. ' + $('summary').textContent,
-    (s.event ? tr('新发 B', 'New B') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
+    (s.event ? tr('A 仍在，新发 B', 'A remains, B arrives') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
     $('summary').textContent,
     'ΔL = ' +
       s.a +
@@ -8780,7 +10124,9 @@ function updateFocusLabel() {
       ? name +
         (lesson === 6 && activePart === 1 ? ' · ' + pointName(state.point) : '') +
         tr('　/　局部特写', ' · Detail')
-      : $('room').dataset.overview
+      : !spatial && lesson === 0
+        ? tr('面板特写　/　不按距离缩放', 'Panel detail · Not to scale')
+        : $('room').dataset.overview
   $('focusModel').setAttribute('aria-pressed', String(!!focused))
   $('focusModel').setAttribute('aria-label', focused ? action : action + name)
   if ($('focus')) $('focus').textContent = action
@@ -8821,6 +10167,16 @@ function renderReader() {
       principle() +
       step(tr('机制与推导', 'How it works'), c.why[1]) +
       step(tr('标准依据', 'Test basis'), c.why[2])
+    if (lesson === 0)
+      html += step(tr('灯还是文字？','Light or text?'), tr(
+        '先看用途。模拟指示灯才按灯检查。文字、颜色、符号可配合识别，叹号是编码示例。多个状态可自动或经操作逐条呈现。智能抑制另查 §6.2。',
+        'Check the intended use. Apply lamp criteria to simulated lights. Text, colour and symbols can work together. Exclamation marks are an example. Allow automatic or operator access to each alarm. See 6.2 for intelligent suppression.'
+      ))
+    if (lesson === 5)
+      html += step(tr('复位的前提','When to reset'), tr(
+        '§3.7 关注相关报警状态已不存在时停止遗留信号。附录 A 讨论了多种实现方式。另查控制器是否兼有声音暂停或重新激活功能。',
+        'Under 3.7 reset stops residual signals after the relevant condition clears. Annex A discusses different implementations. Check any combined pause or reactivation action separately.'
+      ))
     if (g)
       html +=
         step(tr('测距与高度', 'Range and height'), sizeNote(g)) +
@@ -8864,7 +10220,10 @@ function renderReader() {
         step(verdict === correct ? tr('判断正确', 'Correct') : tr('再想一想', 'Try again'), reason) +
         (verdict === correct ? step(tr('整改与复测', 'Action and retest'), retest) : '')
   }
+  if (depth === 2) html += conceptCases.followUp()
+  if (depth === 3 && verdict !== null) html += conceptCases.retest()
   $('reader').innerHTML = html
+  conceptCases.updateEntry()
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
   progress.remember()
@@ -8978,6 +10337,7 @@ function revealStage() {
 }
 $('reader').onclick = (e) => {
   const el = e.target
+  if (el.dataset.case) return conceptCases.openLink(el)
   if (el.id === 'focus') {
     labScene.focus()
     revealStage()
@@ -9226,6 +10586,8 @@ function computeMeans() {
   }
 }
 function practiceName() {
+  if (lesson === 7) return tr('报警预置、限值与访问权限', 'Presets, limits and access control')
+  if (lesson === 0 && state.multi) return tr('多条报警 · 远近观察', 'Concurrent conditions · Two viewing distances')
   if (lesson === 6) {
     const surface = layoutNow().hemisphere ? tr('半球', 'hemisphere') : tr('圆周', 'circle')
     return tr(['非移动 / 移动', '可携带'], ['Stationary / mobile', 'Portable'])[state.kind] + ' · ' + surface
@@ -11149,11 +12511,1011 @@ const alarmSounds = (() => {
 
 </script>
 <script>
+/* On-demand cases keep the four teaching levels and the current rig in place. */
+const conceptCases = (() => {
+  const dialog = $('caseLab')
+  // Each topic has one home lab. Clause links and searches use the same index.
+  const topics = [
+    {
+      id: 'distance',
+      lab: 0,
+      clauses: ['5', '6.3.2'],
+      ref: '§5.1 · §6.3.2.2',
+      name: ['4 m 定位与 1 m 识别', 'Locating at 4 m and reading at 1 m'],
+      question: [
+        '只剩低优先级，可以免做 4 m 检查吗？',
+        'Only low priority remains. Can we skip the 4 m check?'
+      ],
+      aliases:
+        'visual lights lamp display text table2 priority concurrent simultaneous conditions exemption worn 灯色 文字 并发 佩戴 豁免 表2 指示灯 6.3.2.2.1 6.3.2.2.2',
+      draw: distance
+    },
+    {
+      id: 'signals',
+      lab: 0,
+      clauses: ['3–4', '6.3.2', '6.8'],
+      ref: '§3.9 · §3.23 · §3.34 · §6.8.2',
+      name: ['报警、信息与提示', 'Alarms, information and reminders'],
+      question: ['同样是电池图标，什么时候是报警？', 'When does a battery indicator convey an alarm?'],
+      aliases:
+        'information reminder signal battery text light 电量 信息信号 报警信号 提示信号 文字 6.8.2 6.8.3',
+      terms: 'advisory|alert|咨询性通知|提示性通知|3.38|3.41',
+      draw: signals
+    },
+    {
+      id: 'preset',
+      lab: 7,
+      clauses: ['3–4', '6.5', '6.6', '6.7'],
+      ref: '§3.3 · §3.6 · §3.8 · §3.16 · §6.5–6.7',
+      name: ['报警预置与当前设置', 'Presets and current settings'],
+      question: [
+        '按键能看到限值，就满足预置豁免吗？',
+        'Is showing the limit on demand enough for the exemption?'
+      ],
+      aliases:
+        'preset settings alarm limit default factory restore power interruption 30s 断电 默认 缺省 限值 设置 预置 权限 预设 恢复出厂 无名 单套 多套 存储 保护 责任方 unnamed storage single multiple 6.5.1 6.5.2 6.5.3 6.5.3.1 6.5.3.2 6.5.4 6.5.4.1 6.5.4.2 6.5.5 6.6.2.1',
+      draw: presets
+    },
+    {
+      id: 'reset',
+      lab: 4,
+      clauses: ['3–4', '6.8', '6.9', '6.10'],
+      ref: '§3.7 · §3.37 · §6.8–6.10',
+      name: ['已确认、静音与复位', 'Acknowledge, silence and reset'],
+      question: ['声音停了，报警状态还在吗？', 'The sound stopped. Is the condition still active?'],
+      aliases:
+        'alarm reset acknowledged acknowledgement mute pause off latching inactivation control table5 确认 复位 静音 声音暂停 报警关闭 栓锁 非激活 标记 表5 6.8.1 6.8.4 6.8.5',
+      draw: reset
+    },
+    {
+      id: 'fatigue',
+      lab: 2,
+      clauses: ['3–4', '6.1', '6.12'],
+      ref: '§3.39 · §3.40',
+      h: true,
+      name: ['报警洪泛与报警疲劳', 'Alarm flood and alarm fatigue'],
+      question: ['报警很多，能证明操作者已经疲劳吗？', 'Can the alarm count alone establish fatigue?'],
+      aliases:
+        'alarm fatigue flood overload desensitization desensitisation 报警疲劳 报警洪泛 泛滥 脱敏 过载',
+      terms: 'alarm fatigue|alarm flood|fatigue|flood|疲劳|报警疲劳|报警洪泛|洪泛|报警泛滥|脱敏|3.39|3.40',
+      draw: workload
+    },
+    {
+      id: 'validity',
+      lab: 2,
+      clauses: ['3–4', '6.1', '6.2'],
+      ref: '§3.20–3.21 · §3.44–3.45 · §3.50 · §3.56–3.57',
+      h: true,
+      name: ['真假报警与行动时限', 'Validity and clinical action'],
+      question: [
+        '触发真实，就一定要在所示时限内行动吗？',
+        'Does a valid trigger always require action in the indicated time?'
+      ],
+      aliases:
+        'false positive negative true positive negative clinically actionable nonactionable nuisance alarm signal 真阳性 假阳性 真阴性 假阴性 误报 漏报 临床可行动性 临床不可行动 滋扰 干扰',
+      terms:
+        'nuisance|nuisance alarm signal|clinically actionable|clinically nonactionable|true positive|true negative|临床可行动性|临床可行动|临床不可行动|滋扰|滋扰性报警信号|真阳性|真阴性|3.44|3.45|3.50|3.56|3.57',
+      draw: validity
+    },
+    {
+      id: 'delivery',
+      lab: 3,
+      clauses: ['6.4', '6.11', '6.12', '6.13'],
+      ref: '§6.11.2.2',
+      name: ['通信故障与传达确认', 'Delivery and link failure'],
+      question: ['远端收到了消息，接下来要查什么？', 'The message arrived. What should you verify next?'],
+      aliases:
+        'communication technical confirmation source remote delivery distributed network transfer failure 通信 传达确认 分布式 故障 源设备 整体声音关闭 6.11.2.2.3',
+      terms:
+        'DIS|CDAS|responsibility|responsibility accepted|responsibility rejected|responsibility undefined|接责|接受责任|拒绝责任|责任未定|重定向|3.46|3.47|3.48|3.49|3.51|3.52|3.53|3.54|3.55|6.13',
+      draw: delivery
+    }
+  ]
+  const additional = {
+    signals: ['§3.38 · §3.41', 'Advisory Alert 咨询性通知 提示性通知 告知'],
+    reset: ['§6.8.1', 'logging 记录'],
+    delivery: [
+      '§3.17 · §3.46–3.49 · §3.51–3.55 · §6.13',
+      'DAS DIS CDAS SRC INT COM source communicator integrator responsibility accepted rejected undefined redirection 接责 接受责任 拒绝责任 责任未定 重定向 集成器 传达部件'
+    ]
+  }
+  const topicName = (t) =>
+    isH() && t.id === 'delivery' ? tr('技术送达与操作者接责', 'Delivery and responsibility') : tr(...t.name)
+  const references = (t) => [t.ref, isH() && additional[t.id]?.[0]].filter(Boolean).join(' · ')
+  const available = () => topics.filter((t) => !t.h || isH())
+  function entryId() {
+    return ['distance', '', isH() ? 'fatigue' : '', 'delivery', 'reset', 'reset', '', 'preset'][lesson]
+  }
+  function updateEntry() {
+    const id = entryId()
+    $('caseEntry').hidden = !id
+    if (!id) return
+    const topic = topics.find((t) => t.id === id)
+    $('caseEntry').textContent = tr('概念辨析 ↗', 'Case study ↗')
+    $('caseEntry').title = topicName(topic)
+    $('caseEntry').onclick = () => open(id)
+  }
+  let chosen = {}
+  function saveAnswers() {
+    progress.caseChoices(dialog.dataset.topic, chosen)
+  }
+  const value = (key, fallback = 0) => chosen[key] ?? fallback
+  const option = (key, label, items, selected = value(key)) =>
+    `<div class="caseChoice" role="group" aria-label="${label}">
+      ${items.map((s, i) => `<button data-choice="${key}" data-index="${i}" aria-pressed="${i === selected}">${s}</button>`).join('')}
+    </div>`
+  const pair = (left, right) =>
+    `<div class="casePair"><section>${left}</section><section>${right}</section></div>`
+  const result = (heading, body) =>
+    `<div class="caseResult" role="status"><b>${heading}</b><p>${body}</p></div>`
+  const note = (heading, body) => `<div class="caseNote"><b>${heading}</b><p>${body}</p></div>`
+  const fold = (title, html) => `<details><summary>${title}</summary>${html}</details>`
+  const check = (key, label, initial = false) =>
+    `<label class="caseCheck"><input type="checkbox" data-check="${key}" ${value(key, initial) ? 'checked' : ''}>${label}</label>`
+  const stepButton = (key, title, disabled = false) =>
+    `<button data-step="${key}" ${disabled ? 'disabled' : ''}>${title}</button>`
+  const tagLine = (text, tone = '') => `<div class="caseScreen ${tone}">${text}</div>`
+  const head = (title) => `<h3>${title}</h3>`
+
+  function distance() {
+    const needs = value('locate', true)
+    const low = value('onlyLow')
+    const distinct = value('distinct', true)
+    const outcome = !needs
+      ? tr(
+          '先记录为何无需视觉定位。该 4 m 定位条件不成立。',
+          'Document why visual location is unnecessary. This 4 m trigger is absent.'
+        )
+      : low && distinct
+        ? tr('两项均成立，可按低优先级例外处理。', 'Both criteria hold. The low-only exemption applies.')
+        : low
+          ? tr(
+              '仍可能与高、中级指示灯混淆，不能据此豁免。',
+              'Confusion with high or medium lights is still possible. The exemption does not apply.'
+            )
+          : tr(
+              '设备能产生高或中级报警。当前只剩低级也应核查定位和最高优先级。',
+              'The system supports high or medium priority. Check location and highest priority even when only low is active now.'
+            )
+    const left =
+      head(tr('4 m · 核对三项假设', '4 m · Check the assumptions')) +
+      check(
+        'locate',
+        tr('需要通过视觉定位设备或部件', 'Visual location of the unit or part is needed'),
+        true
+      ) +
+      check('onlyLow', tr('系统本身只支持低优先级', 'The system only supports low priority')) +
+      check('distinct', tr('指示不会与高、中级灯混淆', 'No confusion with high or medium indicators'), true) +
+      result(tr('4 m 判断', '4 m decision'), outcome)
+    const right =
+      head(tr('1 m · 还要能逐条辨认', '1 m · Identify each condition')) +
+      tagLine(tr('<b>!!</b> 传感器 B 断开　·　中', '<b>!!</b> Sensor B off · Medium'), 'caseYellow') +
+      tagLine(tr('<b>!</b> 电池电量低　·　低', '<b>!</b> Battery low · Low'), 'caseCyan') +
+      `<p>${tr(
+        '并发时可自动轮显或由操作者调出每条状态及其优先级。叹号只是示例。注 2 不推荐让文字闪烁。智能抑制另查 §6.2。',
+        'Each condition and priority can be shown automatically or on demand. Exclamation marks are one example. Note 2 discourages flashing text. For intelligent suppression see 6.2.'
+      )}</p>` +
+      note(
+        tr('佩戴设备', 'Worn systems'),
+        tr(
+          '佩戴式说明位于 4 m 条款注 2。1 m 及其他适用要求单独核对。',
+          'The note on worn systems belongs to the 4 m clause. Check 1 m and other applicable requirements separately.'
+        )
+      )
+    return (
+      pair(left, right) +
+      fold(
+        tr('表 2 适用范围与现场验证', 'Table 2 and on-site checks'),
+        note(
+          tr('先看指示用途', 'Identify the indication'),
+          tr(
+            '点阵或字母数字显示只有在模拟指示灯时才按灯处理。高为红闪，中为黄闪，低可蓝绿色或黄色常亮。仅凭颜色无法判断豁免。',
+            'A matrix or alphanumeric display counts as a light when it simulates one. High flashes red, medium flashes yellow and low may be steady blue-green or yellow. Colour alone cannot establish an exemption.'
+          )
+        ) +
+          note(
+            tr('实际观察', 'Observation'),
+            tr(
+              '标明设备、部件或操作者位置的参照点。记录校正后或正常视力（logMAR 0 或 6/6）、规定的 30° 视角范围及照度 100–1500 lx。屏幕示意不能代替现场检查。',
+              'Identify the equipment, part or operator-position datum. Record acuity (logMAR 0 or 6/6, corrected if necessary), the specified 30° viewing range and 100–1,500 lx. Verify on the real device.'
+            )
+          )
+      )
+    )
+  }
+
+  function signals() {
+    const items = tr(
+      [
+        [
+          '电量 18%',
+          '信息信号',
+          '这里只报告剩余电量。信息信号排除报警和提示信号。在 1 m 核查能否正确识别并与高、中级报警区分。'
+        ],
+        [
+          '电量低，需处理供电风险',
+          '报警信号',
+          '系统已经判定存在需要响应的供电风险。具体优先级由风险分析决定，不能按“电池”两个字定级。'
+        ],
+        [
+          '声音关闭期间周期提醒',
+          '提示信号',
+          '在非激活期间周期提醒操作者。拍到一个常驻的静音标志只能说明此刻的指示，还应核查重复出现的间隔。'
+        ]
+      ],
+      [
+        [
+          'Battery 18%',
+          'Information signal',
+          'This reading only reports charge. Information signals exclude alarms and reminders. Check legibility at 1 m and distinction from high and medium alarms.'
+        ],
+        [
+          'Low battery, action needed',
+          'Alarm signal',
+          'The system has detected a supply risk requiring attention. Determine priority from risk analysis, not the word “battery”.'
+        ],
+        [
+          'Recurring reminder during audio off',
+          'Reminder signal',
+          'A reminder recurs during inactivation. A persistent mute icon shows status at one moment. Check the actual repetition interval.'
+        ]
+      ]
+    )
+    if (isH())
+      items.push(
+        tr(
+          [
+            '明天安排更换电池',
+            '咨询性通知 · Advisory',
+            '用于安排工作，不承担风险控制。这是信息信号的一种。若通知本身承担紧急风险控制功能，应另按报警状态评估。'
+          ],
+          [
+            'Plan a battery change tomorrow',
+            'Advisory',
+            'This information helps plan work without serving as risk control. An urgent notice intended to control a risk should be assessed as an alarm condition.'
+          ]
+        )
+      )
+    const i = Math.min(value('signalType'), items.length - 1)
+    return (
+      pair(
+        head(tr('切换显示场景', 'Choose a display scenario')) +
+          option(
+            'signalType',
+            tr('用途', 'Purpose'),
+            items.map((r) => r[0]),
+            i
+          ),
+        tagLine(items[i][0], ['', 'caseYellow', 'caseCyan', ''][i]) +
+          result(items[i][1], items[i][2]) +
+          (isH()
+            ? note(
+                tr('Alert 是统称', 'Alert is an umbrella term'),
+                tr(
+                  '涵盖生理报警状态、技术报警状态和 Advisory。优先级仍为高、中、低。相似画面用于不同含义时，要防止混淆。',
+                  'It covers physiological and technical alarm conditions and advisories. Priorities remain high, medium and low. Guard against confusing similar displays with different purposes.'
+                )
+              )
+            : '')
+      ) +
+      fold(
+        tr('提示信号是否必需？', 'When is a reminder required?'),
+        `<p>${tr('§6.8.2 一般允许提供提示信号。若提供整体无限期的报警关闭或声音关闭，§6.8.3 要另查风险评估、提示信号和责任方配置权限。另按表 5 检查非激活状态指示。', 'Reminders are generally optional under 6.8.2. Global alarm off or global audio off brings additional requirements for risk assessment, reminders and access by the responsible organization under 6.8.3. Check state indicators under Table 5 separately.')}</p>`
+      )
+    )
+  }
+
+  function presetAccessCase() {
+    const cases = tr(
+      [
+        [
+          '仅一套，菜单没有名称',
+          '§6.5.3.1 · 单套预置',
+          '先查是否存有可启用的一套报警配置。没有名称不能排除预置。若仅能存储一套，应防止操作者保存改动，存储改动限于责任方，并为责任方提供恢复厂设状态的方法。'
+        ],
+        [
+          '另有责任方或个人预置',
+          '§6.5.3.2 · 多套预置',
+          '查操作者能否选择并识别在用预置。操作者不得覆盖制造商、责任方或其他操作者的预置。能否保存自己的方案取决于设计。分别尝试临时调值、保存和再次调用。'
+        ],
+        [
+          '没有自动默认项',
+          '§6.5.4.2 · 仍要检查选择路径',
+          '在 §6.5 适用时，没有自动选择的默认项也要检查开机、换患者等触发情形。核对是否提供选择预置的途径，或可按设计选择保留先前使用的设置。'
+        ]
+      ],
+      [
+        [
+          'One stored profile, no name',
+          '6.5.3.1 · One preset',
+          'Look for a stored alarm configuration that can be activated. A name is not required by the definition. For a single preset, prevent operators from saving changes, restrict storage of changes to the responsible organization and provide a way for it to restore factory values.'
+        ],
+        [
+          'Additional organization or personal profiles',
+          '6.5.3.2 · Multiple presets',
+          'Verify selection and identification of the preset in use. An operator cannot overwrite manufacturer, organization or other operators’ presets. Saving a personal profile depends on the design. Test adjustment, saving and recall separately.'
+        ],
+        [
+          'No automatic default',
+          '6.5.4.2 · Check selection paths',
+          'If 6.5 applies, check start-up, patient changes and other triggers even without automatic default selection. Verify preset selection or an option to retain the previous settings where offered.'
+        ]
+      ]
+    )
+    const row = cases[value('storage')]
+    return fold(
+      tr('没有名称，或只有一套，算预置吗？', 'What if there is just one unnamed profile?'),
+      option(
+        'storage',
+        tr('产品特征', 'Product design'),
+        cases.map((r) => r[0])
+      ) + result(row[1], row[2])
+    )
+  }
+
+  function presets() {
+    const qualifies = value('retains', true) && value('one', true) && value('visible')
+    const left =
+      head(tr('另一台非机械调节设备', 'A separate, non-mechanical design')) +
+      `<p>${tr('按正常使用情况选择。先假设按键才能调出可调限值。', 'Consider normal use. Start with a limit shown only on demand.')}</p>` +
+      check('retains', tr('只能保持当前的报警设置', 'Retains only the current alarm settings'), true) +
+      check('one', tr('不另外提供其他报警预置', 'Offers no other alarm presets'), true) +
+      check('visible', tr('持续显示每个可调报警设置', 'Continuously displays every adjustable setting')) +
+      result(
+        qualifies
+          ? tr('三项均满足', 'All three criteria met')
+          : tr('不能按此分支豁免', 'Exemption not established'),
+        qualifies
+          ? tr(
+              '可按 §6.5.1 的这一分支免用 §6.5。限值和访问权限仍需分别核对。',
+              'This branch of 6.5.1 exempts the system from 6.5. Assess limits and access controls separately.'
+            )
+          : tr(
+              '继续检查 §6.5 的适用要求。按键调出可满足 §6.6.2.1 的限值指示，却不能替代这里的持续显示。',
+              'Continue with the applicable parts of 6.5. Calling up a limit can satisfy 6.6.2.1. This exemption calls for continuous indication.'
+            )
+      )
+    const right =
+      head(tr('一套预置可以包含很多设置', 'One preset can hold many settings')) +
+      note(
+        tr('报警预置 · 已存储', 'Preset · Stored'),
+        tr(
+          '一套可影响报警系统性能的存储配置就可能构成预置。§3.6 没有要求它必须命名。',
+          'One stored set of parameters affecting alarm system performance may be a preset. Clause 3.6 does not require a name.'
+        )
+      ) +
+      note(
+        tr('报警设置 · 正在使用', 'Settings · In use'),
+        tr(
+          '当前配置还包括非激活特征和其他变量。限值是用于判定报警状态的阈值，临时调值和写回存档分别核查。',
+          'The current configuration also includes inactivation characteristics and other variables. A limit is a threshold. Compare a temporary edit with saving the change.'
+        )
+      ) +
+      note(
+        tr('默认 · 可自动启用', 'Default · Can take effect automatically'),
+        tr(
+          '默认预置可能由责任方或制造商设置。若可偏离厂设，核查权限和恢复到厂设的方法。',
+          'The responsible organization or manufacturer may define the default. If it can differ from factory values, check access and restoration.'
+        )
+      )
+    return (
+      pair(left, right) +
+      presetAccessCase() +
+      fold(
+        tr('预置内容、换患者和失电', 'Preset contents, patient changes and power loss'),
+        note(
+          '§6.5.1 · §6.5.2',
+          tr(
+            '§6.5 适用时，至少提供一套制造商预置。查各状态对应的限值及优先级，或能否用当前患者信息确定。核对说明书中的限值、算法概述和不同预置混用的风险警告。',
+            'Where 6.5 applies, check at least one manufacturer preset. Verify limits and priorities for each condition or determination from patient information. Review the instructions for limits, algorithms and warnings about different presets in one area.'
+          )
+        ) +
+          note(
+            '§6.5.4.2 · §6.5.5',
+            tr(
+              '区分自动选默认、提供预置选择和可提供保留原设置的选项。中断不超过 30 s 应自动恢复先前设置。超过 30 s 仍需核对说明书的恢复时限和超时行为。',
+              'Distinguish automatic default selection, preset choice and the option to retain previous settings. For interruptions up to 30 s, restore the previous settings automatically. For longer outages check the declared recovery time and subsequent behaviour.'
+            )
+          )
+      )
+    )
+  }
+
+  function reset() {
+    const options = tr(
+      [
+        [
+          'A 仍在发生，确认 A',
+          '已确认',
+          '相关听觉信号停止，保留 1 m 视觉指示。随后新发的 B 不受这次确认影响。相关状态消失时该确认终止，定时型还可能到期。'
+        ],
+        [
+          '暂停 A、B 的声音',
+          '声音暂停',
+          '在设定时间内，组内新增 B 的声音也可被暂停。1 m 的指示仍须保留。声音关闭则是无限期。'
+        ],
+        [
+          '暂停 A、B 的报警',
+          '报警暂停',
+          '此时组内报警声和视觉报警都处于非激活，仍需识别非激活状况。报警关闭为无限期。'
+        ],
+        [
+          'A 已消失，仍有文字',
+          '报警复位',
+          '操作者使相关状态已消失后的遗留信号停止。复位可以与其他动作合并，须验证受影响通道。不可推定复位解除全部静音或清空历史。'
+        ]
+      ],
+      [
+        [
+          'A persists. Acknowledge A',
+          'Acknowledged',
+          'The affected audio stops. Keep the 1 m indication. A later B is unaffected. Acknowledgement ends when the condition clears or a timed acknowledgement expires.'
+        ],
+        [
+          'Pause audio for A and B',
+          'Audio paused',
+          'A later B within the group may also be quiet for the interval. Keep the 1 m indication. Audio off is indefinite.'
+        ],
+        [
+          'Pause alarms for A and B',
+          'Alarm paused',
+          'Both visual and auditory alarms within the group are inactive. The inactivation state still needs indication. Alarm off is indefinite.'
+        ],
+        [
+          'A cleared. Its text remains',
+          'Alarm reset',
+          'The operator stops a residual signal once the relevant condition is gone. Reset can share a control with other actions. Verify its effect on each channel, other silences and the log separately.'
+        ]
+      ]
+    )
+    const i = value('operation')
+    return (
+      pair(
+        head(tr('选择发生的事情', 'Choose what happened')) +
+          option(
+            'operation',
+            tr('现象', 'Observation'),
+            options.map((r) => r[0])
+          ),
+        result(options[i][1], options[i][2]) +
+          note(
+            tr('状态指示与控制器标记', 'State indication and control marking'),
+            tr(
+              '§6.8.5 依据表 5 核对状况指示及 1 m 可见性。进入该状况的控制器标记另查。§6.9 对复位方法的标记使用允许性表述。',
+              'Check the Table 5 state indicator at 1 m under 6.8.5. Check the optional control markings separately. Marking the method of reset is optional under 6.9.'
+            )
+          )
+      ) +
+      fold(
+        tr('一次实际复测', 'Try a retest'),
+        '<p>' +
+          tr(
+            '先确认 A，再触发 B。保持 B，撤去 A。分别计时灯、文字和声音的停止时刻。若 A 的文字栓锁，复位 A，再检查 B。极短事件须先排除最低脉冲群的影响。',
+            'Acknowledge A, then trigger B. Leave B active and remove A. Time each output separately. If the text latches, reset A and check B again. Account for minimum burst completion for very short events.'
+          ) +
+          '</p>' +
+          (isH()
+            ? note(
+                'IEC 2.2 · §6.8.1',
+                tr(
+                  '报警关闭或报警暂停时可停止处理相关信号，届时相应状态无法记入日志。声音暂停不能直接作同样推断。已确认的图形符号按相应版本的表 5 核对。',
+                  'Processing may stop during alarm off or alarm paused, preventing logging of those conditions. Audio pause alone does not justify that inference. Use the edition-specific symbols for acknowledgement in Table 5.'
+                )
+              )
+            : '')
+      )
+    )
+  }
+
+  function loadResult() {
+    const n = value('volume', 14),
+      k = value('capacity', 8)
+    const bars = Array.from(
+      { length: 24 },
+      (_, i) => `<span class="${i >= n ? 'empty' : i >= k ? 'excess' : 'within'}"></span>`
+    ).join('')
+    return (
+      `<div class="loadBars" aria-hidden="true">${bars}</div>` +
+      result(
+        tr('§3.40　报警洪泛', '3.40 · Alarm flood'),
+        n > k
+          ? tr(
+              `按情景假设，有 ${n - k} 条超出处理能力，符合洪泛情景。`,
+              `Under these assumptions ${n - k} signals exceed capacity. This illustrates a flood.`
+            )
+          : tr(
+              '本时段内没有超过假设的处理能力。',
+              'The workload is within the assumed capacity for this interval.'
+            )
+      )
+    )
+  }
+  function workload() {
+    const range = (key, label, initial) => {
+      const n = value(key, initial)
+      return `<label for="case-${key}"><output id="count-${key}">${n}</output>${label}</label>
+        <input id="case-${key}" type="range" data-count="${key}" min="1" max="24" value="${n}">`
+    }
+    const effects = tr(
+      [
+        '仅有数量证据不足以证明脱敏。洪泛可能引起疲劳。',
+        '频繁报警已使操作者敏感度下降。即使调高处理能力，仍可能有疲劳。',
+        '一次响应延迟原因不明。还要核实频繁信号与操作者敏感度下降的关系。'
+      ],
+      [
+        'Counts alone do not establish desensitization. A flood can contribute to fatigue.',
+        'Repeated signals have reduced sensitivity. Even if capacity is now sufficient, fatigue can still be present.',
+        'A single delayed response has many possible causes. Look for desensitization associated with frequent signals.'
+      ]
+    )
+    return (
+      pair(
+        head(tr('同一时段 · 调整负荷', 'Load in one time interval')) +
+          range('volume', tr('收到的信号数', 'Signals received'), 14) +
+          range('capacity', tr('假设能妥善处理的数量', 'Assumed handling capacity'), 8) +
+          `<div id="loadResult">${loadResult()}</div>`,
+        head(tr('操作者的反应', 'Operator response')) +
+          option(
+            'evidence',
+            tr('观察证据', 'Evidence'),
+            tr(
+              ['只有信号数量', '频繁报警导致逐渐不敏感，常漏认信号', '仅观察到一次反应迟缓，原因未知'],
+              [
+                'Only the count is known',
+                'Repeated alarms led to desensitization and missed signals',
+                'One unexplained delay in responding'
+              ]
+            )
+          ) +
+          result(tr('§3.39　报警疲劳', '3.39 · Alarm fatigue'), effects[value('evidence')])
+      ) +
+      `<p class="caseFootnote">${tr(
+        '这里只假设各信号负荷相同。数值为教学假设，定义没有给出统一的每分钟报警数限值。试着保持数量不变，单独改变处理能力和观察证据。',
+        'This exercise assumes equal work per signal. The numbers are illustrative. The definitions set no universal alarms-per-minute threshold. Hold the count constant and change capacity and evidence independently.'
+      )}</p>`
+    )
+  }
+  function validity() {
+    const i = value('truth')
+    const valid = i < 2
+    const present = i % 2 === 0
+    const rows = tr(
+      [
+        ['真阳性', '有有效触发，系统判定存在报警状态。'],
+        ['假阴性', '有效触发被漏掉，不能据此认定没有风险。'],
+        ['假阳性', '没有有效触发，系统却判定存在报警状态。'],
+        ['真阴性', '没有有效触发，系统也未判定存在报警状态。']
+      ],
+      [
+        ['True positive', 'A valid trigger occurred and the system detected an alarm condition.'],
+        ['False negative', 'A valid trigger was missed. Risk may still be present.'],
+        ['False positive', 'The system detected an alarm condition without a valid trigger.'],
+        ['True negative', 'There was no valid trigger and no detected condition.']
+      ]
+    )
+    const matrix =
+      `<div class="truthGrid"><small>${tr('触发事件', 'Trigger')}</small><b>${tr('判定有', 'Detected')}</b><b>${tr('判定无', 'Absent')}</b>` +
+      rows
+        .map(
+          (
+            [name],
+            j
+          ) => `${j % 2 ? '' : '<b>' + (j === 0 ? tr('有效', 'Valid') : tr('无有效事件', 'None')) + '</b>'}
+      <button data-choice="truth" data-index="${j}" aria-pressed="${i === j}">${name}</button>`
+        )
+        .join('') +
+      '</div>'
+    const clinical = tr(
+      [
+        '临床可行动。为预防伤害而必须进行的评估也可以是行动。',
+        '临床不可行动。事件真实，但专家认为在所示时限或更短时间内无需行动。另查优先级是否过高。',
+        '缺少专家评价。不能仅按操作者是否按键分类。'
+      ],
+      [
+        'Clinically actionable. A necessary assessment to prevent harm can itself be an action.',
+        'Clinically nonactionable. The event is real, yet no action is expected within the indicated time or sooner. Check the assigned priority.',
+        'Expert assessment is pending. A button press cannot settle this question.'
+      ]
+    )
+    const judgement = tr(
+      [
+        '即使误报或无需立即行动，也须独立评估信号带来的伤害和后续行动的收益。',
+        '符合滋扰性报警信号情景。这类信号可能加重报警疲劳。',
+        '按给定专家评价，未达到伤害大于收益的条件。'
+      ],
+      [
+        'Assess harm from the signal and benefit from the resulting action separately, even after a false positive or a clinically nonactionable condition.',
+        'This illustrates a nuisance alarm signal. Such signals can contribute to alarm fatigue.',
+        'In this assessment the harm does not exceed the benefit. The nuisance criterion is not met.'
+      ]
+    )
+    return (
+      pair(
+        head(tr('1　参考事件与系统判定', '1 · Trigger and detection')) + matrix + result(...rows[i]),
+        head(tr('2　专家如何判断行动时限？', '2 · Expert assessment of timing')) +
+          (valid && present
+            ? option(
+                'clinical',
+                tr('处置时限', 'Action timing'),
+                tr(
+                  ['须在该优先级时限内评估或处置', '在该时限内无需行动', '尚未评估'],
+                  [
+                    'Action required within the indicated time',
+                    'No action required within that time',
+                    'Not yet assessed'
+                  ]
+                ),
+                value('clinical', 1)
+              )
+            : '') +
+          result(
+            '§3.44 · §3.45',
+            !present
+              ? tr(
+                  '本例没有形成报警状态，第二问不适用。',
+                  'No condition was detected. This question does not apply.'
+                )
+              : valid
+                ? clinical[value('clinical', 1)]
+                : tr(
+                    '假阳性不属于临床可行动。排查误报原因是另一项任务。',
+                    'False positives are not clinically actionable. Investigating the false positive is a separate task.'
+                  )
+          )
+      ) +
+      (present
+        ? `<div class="caseBottom">` +
+          head(
+            tr(
+              '3　专家如何权衡信号的伤害与行动的收益？',
+              '3 · Expert assessment of signal harm and benefit from action'
+            )
+          ) +
+          option(
+            'harm',
+            tr('专家组利弊评价', 'Expert panel assessment'),
+            tr(
+              ['未评估', '伤害大于收益', '不大于收益'],
+              ['Not assessed', 'Harm exceeds benefit', 'Harm does not exceed benefit']
+            )
+          ) +
+          result(tr('§3.50　滋扰性报警信号', '3.50 · Nuisance alarm signal'), judgement[value('harm')]) +
+          '</div>'
+        : '')
+    )
+  }
+
+  function delivery() {
+    if (!isH()) {
+      const confirmed = !value('confirmation')
+      return (
+        pair(
+          head(tr('床旁设备 → 中央站 → 接收端', 'Bedside → Central station → Receiver')) +
+            `<p>${tr('床旁设备发起报警。现在模拟远程传输故障，先确认系统预期用途。', 'An alarm originates at the bedside. Before simulating a link failure, check the intended use.')}</p>` +
+            option(
+              'confirmation',
+              tr('预期用途', 'Intended use'),
+              tr(
+                ['预期确认传达', '不预期确认传达'],
+                ['Confirmed delivery expected', 'No delivery confirmation expected']
+              )
+            ),
+          result(
+            '§6.11.2.2',
+            confirmed
+              ? tr(
+                  '检查受影响源设备和产生报警信号的受影响远程部件是否启动技术报警状态。故障位置不能直接决定谁是原报警的源。',
+                  'Check for technical alarm conditions at affected source equipment and affected remote parts that generate signals. The failed device need not be the original source.'
+                )
+              : tr(
+                  '除分布式功能丧失外，不应造成其他不利影响。核对不符合确认传达路径的远程部件是否标有不得依赖接收的警告。',
+                  'Check for any adverse effects besides loss of distribution. Verify the warning against relying on reception at remote parts unable to meet the confirmed-delivery requirements.'
+                )
+          )
+        ) + failureNote()
+      )
+    }
+    const type = value('system', 2)
+    const offline = value('offline')
+    const delivered = value('delivered') && !offline
+    const status = tr(
+      ['等待响应', '已接受责任', '已拒绝责任', '责任未定'],
+      ['Awaiting response', 'Accepted', 'Rejected', 'Undefined']
+    )[value('response')]
+    const chain = [
+      [
+        'SRC',
+        tr('床旁 · 发起 A', 'Bedside · Source'),
+        value('ack') ? tr('已确认声音', 'Audio acknowledged') : tr('声音开启', 'Audio active')
+      ],
+      [
+        'INT',
+        tr('中央站 · 集成器', 'Station · Integrator'),
+        offline
+          ? tr('链路中断', 'Link down')
+          : type === 0
+            ? tr('信息转发', 'For information')
+            : delivered
+              ? tr('技术送达已确认', 'Delivery confirmed')
+              : tr('等待传达', 'Pending delivery')
+      ],
+      [
+        'COM',
+        tr('终端 · 传达部件', 'Endpoint · Communicator'),
+        offline
+          ? tr('本次未送达', 'Unavailable')
+          : !type
+            ? tr('无送达保证', 'No guarantee')
+            : !delivered
+              ? tr('尚未送达', 'Not yet delivered')
+              : type === 1
+                ? tr('已收到通知', 'Delivered')
+                : status
+      ]
+    ]
+    const explanation = tr(
+      [
+        '提供关于报警的信息，不保证送达。不能依赖其接收来完成风险控制所需的通知。',
+        '逐段确认或保障传达。本例不接收操作者的责任响应。',
+        '在技术确认的基础上，还具备接收操作者响应的能力。先模拟送达，再选择响应。'
+      ],
+      [
+        'This information service does not guarantee delivery. Do not rely on it for risk-control notification.',
+        'Delivery is confirmed or guaranteed at each step. This example does not collect an operator responsibility response.',
+        'The system supports operator responses in addition to technical confirmation. Deliver the notification, then choose a response.'
+      ]
+    )[type]
+    let noteText = tr(
+      '源按发起原报警状态的功能判断。床旁确认声音、技术送达与接责分别记录。',
+      'Identify the source by where the condition originates. Record audio acknowledgement, delivery and responsibility separately.'
+    )
+    if (offline)
+      noteText = type
+        ? tr(
+            '核对相关传达部件的技术报警状态及其他功能是否受影响。这里是链路故障，不能记作操作者超时。',
+            'Check technical alarms on affected communicators and the effect on other functions. A link failure is distinct from an operator timeout.'
+          )
+        : tr(
+            '检查其他功能和适用的警告标记，不能假设信息送达。',
+            'Check other functions and applicable warning markings. Delivery cannot be assumed.'
+          )
+    else if (delivered && type === 2)
+      noteText = tr(
+        [
+          '技术送达已确认。床旁确认声音不会自动产生接责结果。',
+          '已收到承担处理责任的响应。是否联动非激活取决于具体设计。',
+          '已收到拒绝响应。可按设计升级或重定向给其他接收端。',
+          '在规定时限内未收到接受或拒绝。不能据此判断通信中断。'
+        ],
+        [
+          'Delivery was confirmed. A bedside audio acknowledgement does not establish responsibility.',
+          'The operator has taken responsibility. Any linked inactivation depends on the design.',
+          'The operator declined. Check any escalation or redirection to another communicator.',
+          'No acceptance or rejection arrived by the deadline. This does not establish a communication failure.'
+        ]
+      )[value('response')]
+    return (
+      option('system', tr('系统类型', 'System'), ['DIS', 'DAS', 'CDAS'], type) +
+      `<p>${explanation}</p><div class="caseChain">${chain.map(([tag, title, status]) => `<div><small>${tag}</small><b>${title}</b><span>${status}</span></div>`).join('')}</div>` +
+      `<div class="caseControls">${stepButton('link', offline ? tr('恢复链路', 'Restore link') : tr('模拟断链', 'Break link'))}
+       ${type ? stepButton('deliver', tr('模拟送达', 'Deliver'), offline || delivered) : ''}
+       ${stepButton('ack', tr('床旁确认声音', 'Acknowledge at bedside'), value('ack'))}</div>` +
+      (type === 2 && delivered
+        ? option(
+            'response',
+            tr('责任响应', 'Responsibility'),
+            tr(['等待', '接责', '拒绝', '超时未回应'], ['Waiting', 'Accept', 'Reject', 'No response in time'])
+          )
+        : '') +
+      result(tr('实际要记录什么？', 'What should be recorded?'), noteText) +
+      failureNote()
+    )
+  }
+  function failureNote() {
+    return fold(
+      tr('链路故障时的整体声音关闭', 'Global audio off on link failure'),
+      '<p>' +
+        tr(
+          '满足 §6.11.2.2.3 的前提时，受影响的源在通信故障后应结束已激活的整体声音关闭。若操作者随后再次执行声音关闭或整体声音关闭，链路故障持续不一定需要额外的听觉信号。记录先后次序。',
+          'Where 6.11.2.2.3 applies, the affected source terminates an active global audio off on communication loss. If the operator subsequently turns audio off again, a continuing link fault need not generate additional audio. Record the sequence.'
+        ) +
+        '</p>'
+    )
+  }
+
+  function caseButton(topic, detailed = false) {
+    return `<button data-case="${topic.id}" class="caseLink" aria-haspopup="dialog">${detailed ? tr(...topic.question) : topicName(topic)} →</button>`
+  }
+  function related(id) {
+    const links = available()
+      .filter((t) => t.clauses.includes(id))
+      .map((t) => caseButton(t))
+      .join('')
+    return links ? `<div class="caseRelated">${links}</div>` : ''
+  }
+  function switchButton(topic) {
+    const title =
+      topic.id === 'delivery' ? tr('技术送达与操作者接责', 'Delivery and responsibility') : topicName(topic)
+    return `<button class="caseLink" data-case="${topic.id}" data-iec22 aria-haspopup="dialog">${tr('切至', 'Switch to')} IEC 2.2 · ${title} →</button>`
+  }
+  function followUp() {
+    const id = lesson === 0 ? 'signals' : lesson === 2 ? (isH() ? 'validity' : 'fatigue') : ''
+    if (!id) return ''
+    const topic = topics.find((t) => t.id === id)
+    const link = topic.h && !isH() ? switchButton(topic) : caseButton(topic, true)
+    return `<div class="caseRelated">${link}</div>`
+  }
+  function retest() {
+    const topic = available().find((t) => t.id === entryId())
+    if (!topic) return ''
+    return `<div class="caseRelated">${caseButton(topic, true)}</div>`
+  }
+  function openLink(button) {
+    if ('iec22' in button.dataset && !isH()) applyOptions('iec22', isEn)
+    open(button.dataset.case)
+  }
+  function matchesTopic(words, key) {
+    if (!/^\d/.test(key)) return words.some((s) => norm(s).includes(key))
+    return (words.join(' ').match(/\d+(?:\.\d+)+/g) || []).includes(key)
+  }
+  function search(key, linkedClauses = []) {
+    if (!key) return ''
+    const clean = key.replaceAll('§', '').replaceAll('–', '-')
+    if (!clean) return ''
+    const hits = available()
+      .filter((t) => {
+        if (t.clauses.some((id) => linkedClauses.includes(id))) return false
+        const words = [t.aliases, ...t.name, ...t.question, references(t)]
+        if (isH() && t.terms) words.push(t.terms)
+        if (isH() && additional[t.id]) words.push(additional[t.id][1])
+        return matchesTopic(words, clean)
+      })
+      .map(
+        (t) => `<div class="hit caseHit"><small>${editionName()} · ${references(t)}</small>
+      <h3>${topicName(t)}</h3>${caseButton(t, true)}</div>`
+      )
+      .join('')
+    if (isH()) return hits
+    // Provide an explicit switch without attributing later definitions to this edition.
+    const next = topics.filter((t) => t.terms && t.terms.split('|').some((term) => norm(term) === clean))
+    if (!next.length) return hits
+    return (
+      hits +
+      `<div class="hit caseHit"><small>${tr('以下案例按 IEC 2020 年修订内容讲解。', 'These cases use the 2020 IEC amendment.')}</small>
+      <div class="caseRelated">${next.map(switchButton).join('')}</div></div>`
+    )
+  }
+  function map() {
+    const common = available()
+      .filter((t) => !t.h)
+      .map((t) => caseButton(t))
+      .join('')
+    const more = isH()
+      ? topics
+          .filter((t) => t.h)
+          .map((t) => caseButton(t))
+          .join('')
+      : switchButton(topics.find((t) => t.id === 'fatigue'))
+    return `<section class="card"><h3>${tr('概念辨析', 'Case studies')}</h3>
+      <div class="caseRelated">${common}${more}</div></section>`
+  }
+
+  function renderBody() {
+    const topic = available().find((t) => t.id === dialog.dataset.topic)
+    const body = $('caseBody')
+    const expanded = Array.from(body.querySelectorAll('details'), (el) => el.open)
+    body.innerHTML = topic.draw()
+    body.querySelectorAll('details').forEach((el, i) => {
+      el.open = Boolean(expanded[i])
+    })
+  }
+  function renderDialog(topic) {
+    dialog.dataset.topic = topic.id
+    dialog.innerHTML = `<div class="caseTop">
+      <h2 id="caseTitle">${tr('概念辨析', 'Case study')}</h2>
+      <button data-case-lang>${tr('English', '中文')}</button>
+      <button data-close aria-label="${tr('关闭', 'Close')}">×</button></div>
+      <div class="caseHead"><select id="casePicker" aria-label="${tr('选择案例', 'Choose a case')}">
+      ${available()
+        .map((t) => `<option value="${t.id}"${t.id === topic.id ? ' selected' : ''}>${topicName(t)}</option>`)
+        .join('')}
+      </select><span>${editionName()} · ${references(topic)}</span></div>
+      <h2 class="caseQuestion">${tr(...topic.question)}</h2>
+      <div id="caseBody"></div>
+      <div class="caseBar">
+        <button data-restart>${tr('重做本题', 'Restart case')}</button>
+        <button data-open-lab="${topic.lab}" class="primary">${tr('实验', 'Lab')} · ${lessons[topic.lab][0]} →</button>
+      </div>`
+    renderBody()
+    dialog.scrollTop = 0
+  }
+  function open(id) {
+    const topic = available().find((t) => t.id === id)
+    if (!topic || (document.querySelector('dialog[open]') && !dialog.open)) return
+    running = false
+    if (!$('lab').hidden) renderTime()
+    chosen = progress.caseChoices(id)
+    renderDialog(topic)
+    if (!dialog.open) dialog.showModal()
+    $('casePicker').focus({ preventScroll: true })
+    syncAddress()
+  }
+  function changeAnswer(b) {
+    const key = b.dataset.choice
+    if (key) {
+      chosen[key] = Number(b.dataset.index)
+      if (key === 'truth') Object.assign(chosen, { clinical: 2, harm: 0 })
+      if (key === 'clinical') chosen.harm = 0
+      if (key === 'system')
+        Object.assign(chosen, { offline: false, delivered: false, ack: false, response: 0 })
+    }
+    if (b.dataset.step === 'link')
+      Object.assign(chosen, { offline: !chosen.offline, delivered: false, response: 0 })
+    if (b.dataset.step === 'deliver') chosen.delivered = true
+    if (b.dataset.step === 'ack') chosen.ack = true
+    saveAnswers()
+    const selector = key
+      ? `[data-choice="${key}"][data-index="${b.dataset.index}"]`
+      : `[data-step="${b.dataset.step}"]`
+    renderBody()
+    const replacement = $('caseBody').querySelector(selector)
+    if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true })
+  }
+  dialog.addEventListener('change', (e) => {
+    const el = e.target
+    if (el.id === 'casePicker') return open(el.value)
+    if (el.dataset.check) {
+      chosen[el.dataset.check] = el.checked
+      saveAnswers()
+      renderBody()
+      dialog.querySelector(`[data-check="${el.dataset.check}"]`).focus({ preventScroll: true })
+    }
+  })
+  dialog.addEventListener('input', (e) => {
+    const k = e.target.dataset.count
+    if (!k) return
+    chosen[k] = Number(e.target.value)
+    saveAnswers()
+    $('count-' + k).textContent = chosen[k]
+    $('loadResult').innerHTML = loadResult()
+  })
+  dialog.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    const data = b.dataset
+    if ('close' in data) return dialog.close()
+    if ('caseLang' in data) {
+      applyOptions(edition, !isEn)
+      open(dialog.dataset.topic)
+      return
+    }
+    if ('restart' in data) {
+      progress.caseChoices(dialog.dataset.topic, {})
+      return open(dialog.dataset.topic)
+    }
+    if ('openLab' in data) {
+      const index = Number(data.openLab)
+      dialog.close()
+      show(0)
+      if (lesson !== index) start(index)
+      workspace.classList.remove('quiet')
+      if (innerWidth <= 850) workspace.classList.add('closed')
+      return
+    }
+    if (data.choice || data.step) changeAnswer(b)
+  })
+  dialog.addEventListener('close', syncAddress)
+  return { updateEntry, related, map, search, open, followUp, retest, openLink }
+})()
+
+</script>
+<script>
 const ref = $('reference')
 const norm = (s) => s.toLowerCase().replace(/\s/g, '')
 const escapeText = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 function ruleCard(r) {
-  const idx = lessons.findIndex((l) => rules[l[1]] === r)
+  const idx = ['6.6','6.7'].includes(r[0]) ? 7 : r[0] === '6.9' ? 5 :
+    lessons.findIndex((l) => rules[l[1]] === r)
   return (
     '<div class="hit"><div class="row"><h3>' +
     r[0] +
@@ -11164,7 +13526,7 @@ function ruleCard(r) {
     '</div><p>' +
     r[5] +
     '</p>' +
-    links(r) +
+    links(r) + conceptCases.related(r[0]) +
     '</div>'
   )
 }
@@ -11182,7 +13544,7 @@ function matrix(q) {
         : norm(r[0] + r[1] + r[5]).includes(key)
     )
     $('results').innerHTML =
-      matches.map(ruleCard).join('') ||
+      matches.map(ruleCard).join('') + conceptCases.search(key, matches.map(r => r[0])) ||
       '<p>' + tr('试试其他关键词或条款号。', 'Try another keyword or clause number.') + '</p>'
   }
   $('query').oninput()
@@ -11230,6 +13592,7 @@ function network() {
          .join('')}</section>`
    )
    .join('')}</div></section>
+ ${conceptCases.map()}
  <section class="card"><h3>${editionName()}</h3>
  <div class="flow">${chain(['6.1', '6.2', '6.3.1', '6.4'])}</div>
  <div class="flow">${chain(['6.5', '6.6', '6.7', '6.8', '6.9', '6.10'])}</div>
@@ -11330,7 +13693,7 @@ function library() {
             )
             .join('')
         : ''
-      $('results').innerHTML = hits + clauseHits || '<p>' + tr('没有匹配的内容', 'No matches') + '</p>'
+      $('results').innerHTML = hits + clauseHits + conceptCases.search(key) || '<p>' + tr('没有匹配的内容', 'No matches') + '</p>'
     }
     $('query').oninput()
     return
@@ -11429,7 +13792,9 @@ function applyOptions(nextEdition, nextEnglish) {
 }
 ref.onclick = (e) => {
   const data = e.target.dataset
-  if (data.edition) {
+  if (data.case) {
+    conceptCases.openLink(e.target)
+  } else if (data.edition) {
     applyOptions(data.edition, isEn)
     show(0)
     start(6, { device: data.device === '1' ? 'portable' : 'cart' })
@@ -11448,6 +13813,8 @@ progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
 alarmSounds.init()
+if (query.has('case') && query.get('listen') !== '1' && query.get('install') !== '1')
+  conceptCases.open(query.get('case'))
 
 </script>
 <!--
@@ -11891,8 +14258,8 @@ function createOfflineManager(render, reloadAfterApproval) {
     $('cacheNote').textContent =
       cache === 'ready'
         ? tr(
-            '已保存七个实验、三维模型和中英文课程。',
-            'All seven labs, 3D models and bilingual lessons are saved.'
+            `已保存 ${lessons.length} 个实验、三维模型、中英文课程和辨析案例。`,
+            `All ${lessons.length} labs, 3D models, bilingual lessons and cases are saved.`
           )
         : cache === 'staged'
           ? tr('启用新版后，即可离线使用当前课程。', 'Apply the update to use these lessons offline.')
@@ -12002,7 +14369,7 @@ function createOfflineManager(render, reloadAfterApproval) {
     labelButton(manager.state)
     if (guide.open) installSection()
   }
-  $('lang').addEventListener('click', refreshInstall)
+  document.addEventListener('atlas-language-change', refreshInstall)
   mode.addEventListener('change', refreshInstall)
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault()
