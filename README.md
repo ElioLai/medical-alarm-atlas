@@ -13,11 +13,25 @@
 
 Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
 
-- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁，听觉信号用时序、包络和示意线谱表示，无声。
+- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁。演示动画默认静音，点「报警试听」可单独播放本机的声音文件。
 - 规则对照支持按关键词和条款号查找学习摘要。标准全景提供版本关系和主题导航。
 - 资料检索可查中英文课程、仪器、记录字段和条款。源码和单文件均不含标准原件、课件、客户记录或其全文索引。
 
 示例仅供培训。实际检验须核对标准原文、适用专用标准和产品风险管理文件。
+
+## 报警声试听
+
+[打开中文播放器](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=1&listen=1) · [Listen in English](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=1&listen=1)
+
+**资料出处**　[ISO/TC 121/SC 3 公开资料目录](https://www.iso.org/committee/52012.html?view=documents)中的 **IEC 60601-1-8 auditory alarm signal files**。对应教学内容为 [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 附录 G。查看和使用文件时，请遵循 ISO 页面列明的条件。声音文件未随本仓库或网站分发，本项目许可不覆盖这些外部资料。
+
+1. 点「报警试听」，选择有权使用的 ZIP 声音包，或多选解压后的 16 位 PCM WAV。也可以把文件拖进试听窗口。浏览器不支持解压时请选择 WAV。
+2. 先听高、中、低三种听觉指针，比较紧迫程度。再听七种听觉图标，分辨类别。切到「组合音」后保持同一类别，比较高、中优先级。播放器只播放已有文件，不补作低优先级组合。
+3. 波形、时长和采样率取自当前文件，与教学示意图的参数相互独立。按文件名归类不能验证文件出处。请在非临床环境低音量试听。扬声器输出不能用于声压级判定。
+
+网页和单文件版均在本地读取音频，不上传、不写入学习进度或离线缓存。刷新后需要重新选择。切换文件、关闭试听面板或把页面切到后台都会停止播放。资料库版可在项目外的「本机资料」目录下建立「报警音」文件夹，放入与 ISO 条目同名的 ZIP 后执行 `python -B index_sources.py --reuse`。生成的本机资料版只供本机使用，不要上传或分享。
+
+**Source**　[ISO/TC 121/SC 3 public material](https://www.iso.org/committee/52012.html?view=documents) lists **IEC 60601-1-8 auditory alarm signal files**. Follow the terms on that page. Choose an authorized ZIP or 16-bit PCM WAV files on your device. Use **Pointers** for urgency, **Icons** for category and **Combined** to compare high and medium priority. Audio stays in memory in the current tab. No recordings are distributed with the public player. Start at low volume outside clinical areas.
 
 ## 安装与离线使用
 
@@ -100,6 +114,8 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 用 `python -B verify_models.py` 检查两种入口的镜头距离和投影比例、话筒位置、标尺、俯视、标注避让、场景资源释放与无 WebGL 兼容模式。
 
 用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。
+
+用 `python -B verify_sounds.py` 验证 ZIP 和 WAV 读取、双语播放控制、异常输入及离线隐私。加 `--online` 使用内存测试信号检查线上播放器。加 `--private` 单独在本机资料版核对 24 段音频，不连接网站。
 
 用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装条件、离线重启、损坏修复、下载失败与重试，以及两个窗口切换版本时的练习保护。测试不会在系统安装应用。
 

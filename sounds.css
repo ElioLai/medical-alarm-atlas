@@ -1,0 +1,476 @@
+.labActions,
+#listen,
+.soundHeader,
+#soundSource > div:first-child,
+#soundImport.loaded,
+.fileActions,
+#soundGroups,
+#soundOptions,
+#soundLevels,
+.soundTransport,
+.trackLabel,
+.fileLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#listen {
+  gap: 6px;
+  border: 1px solid #d2e3f6;
+  color: #075cb6;
+  background: #f2f8ff;
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#listen:hover {
+  background: #e5f1ff;
+  border-color: #85b6ee;
+}
+#soundLab {
+  color: var(--ink);
+  background: white;
+  border: 1px solid #d6e1ef;
+  padding: 21px 26px 18px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  width: min(620px, 94vw);
+  max-width: none;
+  border-radius: 20px;
+  box-shadow: 0 24px 85px #0b254638;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#soundLab::backdrop {
+  background: #0d23436b;
+}
+#soundLab p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#soundLab button {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 9px 12px;
+}
+#soundLab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#soundLab :is(button, input, select, a):focus-visible {
+  outline: 3px solid #2f86ef;
+  outline-offset: 2px;
+}
+.soundHeader,
+.trackLabel,
+.fileLabel,
+#soundImport.loaded {
+  justify-content: space-between;
+}
+.soundHeader small {
+  font-size: 13px;
+  letter-spacing: 0.1px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.soundHeader h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 2px 0 0;
+}
+#soundLab #soundClose {
+  font-size: 25px;
+  font-weight: 400;
+  border: 0;
+  align-self: flex-start;
+  line-height: 1;
+  padding: 5px 9px;
+  color: #47617b;
+}
+#soundSource {
+  border-left: 3px solid #4386d1;
+  background: #f3f8ff;
+  padding: 10px 14px;
+  margin-top: 14px;
+  border-radius: 0 10px 10px 0;
+}
+#soundSource > div:first-child {
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#soundSource a {
+  font-weight: 600;
+  color: #005bb8;
+}
+#soundSource a:hover {
+  text-decoration: underline;
+}
+#soundSource .sourceName {
+  color: #173b64;
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#soundLab small,
+.soundFooter {
+  color: #52657a;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+#soundImport:not(.loaded) {
+  border: 1.5px dashed #afc9e6;
+  border-radius: 14px;
+  background: #fbfdff;
+  margin: 17px 0;
+  padding: 23px 14px;
+  text-align: center;
+}
+#soundEmpty svg {
+  display: block;
+  margin: 0 auto 10px;
+  color: #176ec5;
+}
+#soundEmpty b {
+  font-size: 17px;
+}
+#soundLab #soundEmpty p {
+  margin: 6px auto 14px;
+  font-size: 13px;
+  color: #4f6279;
+}
+.fileActions {
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+}
+#soundLab #chooseSounds.primary {
+  padding: 11px 18px;
+}
+#soundImport.loaded {
+  margin: 14px 0;
+}
+#soundImport.loaded button {
+  padding: 6px 10px;
+  color: #075bb2;
+}
+#soundImport.loaded #clearSounds {
+  color: #506076;
+  border: 0;
+}
+#soundLoaded small {
+  display: block;
+}
+#soundError {
+  color: #923b05;
+  background: #fff4e4;
+  padding: 9px 13px;
+  border-radius: 9px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+#soundGroups {
+  border-radius: 11px;
+  gap: 3px;
+  padding: 4px;
+  background: #eef2f7;
+}
+#soundGroups button {
+  flex: 1;
+  padding: 8px 3px;
+  background: transparent;
+  border: 0;
+  color: #4d6076;
+}
+#soundGroups [aria-pressed='true'] {
+  background: white;
+  color: #065fb9;
+  box-shadow: 0 1px 4px #34455e22;
+  border-radius: 8px;
+}
+#soundOptions {
+  margin: 11px 0;
+  flex-wrap: wrap;
+}
+#soundLevels {
+  flex: 1 0 auto;
+  gap: 7px;
+}
+#soundLevels button {
+  flex: 1;
+  min-width: 80px;
+  color: #455870;
+  padding: 8px 9px;
+  font-size: 13px;
+}
+#soundLevels button[aria-pressed='true'] {
+  background: var(--soft);
+  color: #005ebf;
+  border-color: #8bbbee;
+}
+#soundCategory {
+  flex: 1 1 192px;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.soundPlayer {
+  border: 1px solid #d7e4f2;
+  background: #f6faff;
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+#soundName {
+  font-size: 15px;
+  color: #163d66;
+}
+#soundTime {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.trackWave {
+  position: relative;
+  margin: 7px 0 11px;
+  height: 78px;
+}
+.trackWave svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#soundSeek {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+}
+#soundSeek::-webkit-slider-thumb {
+  appearance: none;
+  height: 78px;
+  width: 2px;
+  background: #0064cc;
+  border: 0;
+  border-radius: 4px;
+}
+#soundSeek::-moz-range-thumb {
+  height: 78px;
+  width: 2px;
+  background: #0064cc;
+  border: 0;
+  border-radius: 4px;
+}
+#soundSeek::-moz-range-track {
+  background: transparent;
+}
+.soundTransport label {
+  font-weight: 500;
+  font-size: 13px;
+  margin: 0 0 0 auto;
+  color: #3e536e;
+}
+.soundTransport button,
+.soundTransport label {
+  white-space: nowrap;
+}
+#soundVolume {
+  width: 25%;
+  max-width: 121px;
+  min-width: 48px;
+  margin: 0;
+  cursor: pointer;
+}
+#volumeValue {
+  text-align: right;
+  width: 33px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fileLabel {
+  font-size: 12px;
+  color: #50677d;
+  margin-top: 11px;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+#soundFilename {
+  overflow-wrap: anywhere;
+}
+#soundLab #soundTip {
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: #3e566f;
+}
+.soundFooter {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+  padding-top: 12px;
+}
+@media (max-width: 850px) {
+  .labActions {
+    gap: 6px;
+  }
+  #listen {
+    padding: 6px 9px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #listen svg {
+    height: 16px;
+    width: 16px;
+  }
+}
+@media (max-width: 550px) {
+  .toolbar #reset {
+    font-size: 0;
+    line-height: 0;
+    padding: 7px;
+    color: #1a62ac;
+  }
+  .toolbar #reset::after {
+    content: '↺';
+    font-size: 21px;
+    line-height: 1;
+  }
+  #listenText:lang(zh-CN) {
+    font-size: 0;
+  }
+  #listenText:lang(zh-CN)::after {
+    content: '试听';
+    font-size: 13px;
+  }
+  #soundLab {
+    padding: 17px 15px 14px;
+    border-radius: 16px;
+    max-height: 94dvh;
+  }
+  .soundHeader h2 {
+    font-size: 21px;
+  }
+  #soundLab p,
+  #soundSource .sourceName {
+    font-size: 13px;
+  }
+  #soundSource {
+    margin-top: 11px;
+    padding: 9px 10px;
+  }
+  #soundSource > div:first-child {
+    gap: 2px 6px;
+  }
+  #soundLab small,
+  .soundFooter {
+    font-size: 12px;
+  }
+  #soundImport.loaded {
+    gap: 5px;
+    margin: 12px 0;
+  }
+  #soundImport.loaded button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  #soundGroups button {
+    font-size: 12px;
+  }
+  #soundGroups:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #soundOptions {
+    gap: 7px;
+  }
+  #soundLevels button {
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .soundPlayer {
+    padding: 12px;
+  }
+  .soundTransport {
+    gap: 6px;
+  }
+  #soundLab .soundTransport button {
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  #soundName {
+    font-size: 14px;
+  }
+  .trackWave {
+    height: 63px;
+  }
+  #soundSeek::-webkit-slider-thumb {
+    height: 63px;
+  }
+  #soundSeek::-moz-range-thumb {
+    height: 63px;
+  }
+  .soundTransport label {
+    font-size: 12px;
+  }
+  #soundVolume {
+    width: 21%;
+  }
+  .fileLabel {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 380px) {
+  .labActions {
+    gap: 2px;
+  }
+  #listen {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .toolbar b:lang(en) {
+    font-size: 13px;
+  }
+  #soundLab {
+    padding: 15px 12px;
+  }
+  .soundPlayer {
+    padding: 10px;
+  }
+  .soundTransport label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #soundVolume {
+    margin-left: auto;
+  }
+  #soundLab .soundTransport button {
+    padding: 9px 8px;
+  }
+  #soundLab .trackLabel {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  #soundLevels {
+    gap: 4px;
+  }
+  #soundLevels button {
+    font-size: 12px;
+  }
+  #soundImport.loaded button {
+    padding: 6px;
+  }
+  #soundGroups button {
+    font-size: 11.5px;
+  }
+}

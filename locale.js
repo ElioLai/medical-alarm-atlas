@@ -37,6 +37,7 @@ function localizeFrame() {
   const text = {
     catalog: ['☰ 实验目录', '☰ Labs'],
     reset: ['↺ 重置实验', '↺ Reset'],
+    listenText: ['报警试听', 'Sounds'],
     labels: ['标注', 'Labels'],
     top: ['俯视', 'Top'],
     home: ['复位视角', 'Home'],
@@ -57,10 +58,14 @@ function localizeFrame() {
     dismiss: ['收起组件解说', 'Hide lab guide'],
     minus: ['缩小', 'Zoom out'],
     plus: ['放大', 'Zoom in'],
-    speed: ['演示速度', 'Playback speed']
+    speed: ['演示速度', 'Playback speed'],
+    listen: ['报警声试听', 'Listen to alarm sounds'],
+    reset: ['重置实验', 'Reset lab']
   }
   for (const [id, labels] of Object.entries(attrs)) $(id).setAttribute('aria-label', tr(...labels))
   $('expand').title = tr('放大场景', 'Expand scene')
+  $('listen').title = $('listen').getAttribute('aria-label')
+  $('reset').title = $('reset').getAttribute('aria-label')
   $('std').value = edition
   $('std').title = editionName()
   const headings = tr(

@@ -105,6 +105,7 @@ function sourceCatalogue() {
     ['ISO 3744:2010', 'https://www.iso.org/standard/52055.html'],
     ['IEC AMD1:2012', 'https://webstore.iec.ch/en/publication/2597'],
     ['IEC Ed. 2.2', 'https://webstore.iec.ch/en/publication/67388'],
+    [tr('ISO/TC 121/SC 3 · 报警声文件', 'ISO/TC 121/SC 3 · Alarm sound files'), alarmSounds.catalogue],
     ['TRF 60601-1-8H:2020', 'https://webstore.iec.ch/en/publication/68242']
   ]
   return items
@@ -295,3 +296,4 @@ buildMonitor()
 progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
+alarmSounds.init()

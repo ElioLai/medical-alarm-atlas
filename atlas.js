@@ -609,7 +609,7 @@ function renderTime() {
       '',
       '从左至右，允许响应的时间逐渐增加',
       '',
-      '听觉状态由文字模拟，不播放实际声音',
+      '此处显示听觉状态，点“报警试听”可单独听样音',
       '切换操作步骤，观察信号变化',
       '蓝色为测试声级，绿色为背景（含信息信号）'
     ],
@@ -618,7 +618,7 @@ function renderTime() {
       '',
       'More response time from left to right',
       '',
-      'Silent demonstration of audio status',
+      'Audio status only. Select Sounds to listen to samples.',
       'Change steps to compare outputs',
       'Blue · test level. Green · background including information signals.'
     ]

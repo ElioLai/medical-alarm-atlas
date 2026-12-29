@@ -25,12 +25,13 @@ def icon_uri(name):
 def validate_public(text):
     if re.search(r'<script\b[^>]*\bsrc=|<link rel="stylesheet"|window\.sources\s*=|资料/search\.js|'
                  r'application/pdf|%PDF-|JVBERi0|UEsDB[A-Za-z0-9+/]{20}|0M8R4KGxGu|'
+                 r'data:audio/|UklGR[A-Za-z0-9+/]{24}|id="localAlarmArchive"|'
                  r'\.(?:pdf|pp[ts][mx]?|doc[mx]?|xls[bmx]?|zip|7z|rar)\b|file:///|[a-z]:[\\]+', text, re.I):
         raise ValueError('Unexpected external dependency or private index')
 
 
 html = (root / 'index.html').read_text('utf8')
-for css in ('atlas.css', 'study.css', 'measurement.css'):
+for css in ('atlas.css', 'study.css', 'measurement.css', 'sounds.css'):
     html = html.replace(f'<link rel="stylesheet" href="{css}">',
                         '<style>\n' + (root / css).read_text('utf8') + '\n</style>')
 for script in ('progress.js','locale.js','geometry.js','rules.js','vendor/three.min.js', 'vendor/emc-atlas.js',
@@ -38,7 +39,7 @@ for script in ('progress.js','locale.js','geometry.js','rules.js','vendor/three.
                'models/kit.js','models/instruments.js','models/bench.js',
                'models/chamber.js','models/ultrasound.js','models/acoustics.js',
                'models/markers.js','scene.js',
-               'atlas.js', 'study.js', 'records.js', 'reference.js'):
+               'atlas.js', 'study.js', 'records.js', 'signal-files.js', 'sound-player.js', 'reference.js'):
     code = (root / script).read_text('utf8').replace('</script', r'<\/script')
     html = html.replace(f'<script src="{script}"></script>', '<script>\n' + code + '\n</script>')
 licenses = ('LICENSE', 'vendor/three.LICENSE.txt', 'vendor/emc-atlas.LICENSE.txt')

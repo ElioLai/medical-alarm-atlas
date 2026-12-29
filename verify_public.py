@@ -22,7 +22,8 @@ METADATA = {'.gitignore', 'README.md', 'LICENSE', 'index.html', 'manifest.webman
 # Look for actual document headers and encoded payloads, even under a different extension.
 DOCUMENT = re.compile(
     rb'%PDF-[12]\.\d|PK\x03\x04|\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1|Rar!\x1a\x07|7z\xbc\xaf\x27\x1c'
-    rb'|(?:JVBERi0|UEsDB|0M8R4KGxGu)[A-Za-z0-9+/=]{24}|window\.sources\s*=\s*\[\s*\{'
+    rb'|RIFF[\s\S]{4}WAVE|(?:JVBERi0|UEsDB|UklGR|0M8R4KGxGu)[A-Za-z0-9+/=]{24}'
+    rb'|window\.sources\s*=\s*\[\s*\{|data:audio/[a-zA-Z0-9.+-]+;base64,'
 )
 
 
@@ -34,7 +35,7 @@ def check_file(name, data, *, public):
                 or path.parts[0] in {'dist', '检查', '资料'}):
             raise ValueError('Not a source file: ' + name)
     if DOCUMENT.search(data):
-        raise ValueError('Document, archive or private index found in ' + name)
+        raise ValueError('Document, audio, archive or private index found in ' + name)
     if path.suffix in {'.png', '.jpg'}:
         if b'Exif\x00\x00' in data or b'<x:xmpmeta' in data:
             raise ValueError('Unexpected photo metadata in ' + name)
@@ -44,7 +45,7 @@ def check_file(name, data, *, public):
             raise ValueError('Binary content or a local path in ' + name)
         if re.search(r"""["'][^"'\r\n]{1,240}\.(pdf|pp[ts][mx]?|doc[mx]?|xls[bmx]?)["']""", text, re.I):
             raise ValueError('Private document name in ' + name)
-        if public and re.search(r'\.(pdf|pp[ts][mx]?|doc[mx]?|xls[bmx]?)\b|search\.js', text, re.I):
+        if public and re.search(r'\.(pdf|pp[ts][mx]?|doc[mx]?|xls[bmx]?)\b|search\.js|id="localAlarmArchive"', text, re.I):
             raise ValueError('Private resource reference in ' + name)
 
 

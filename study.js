@@ -380,7 +380,7 @@ function refreshStudy() {
         : tr('台架 · 驱动信号', 'Bench · drive')
       : spl
         ? surfaceName(layoutNow()) + ' · ' + pointName(state.point)
-        : c.room + tr('　/　教学示意 · 无声', ' · Silent demo')
+        : c.room + tr('　/　教学示意', ' · Training view')
   $('view').textContent = !labScene
     ? tr('二维示意', '2D')
     : spatial

@@ -1,5 +1,6 @@
 """Build a private lookup copy outside the source tree. Never used for a public release."""
 from argparse import ArgumentParser
+from base64 import b64encode
 from pathlib import Path
 import json
 import posixpath
@@ -105,5 +106,15 @@ if not index.is_file():
 private_html = public.replace('<script>', '<script src="资料/search.js"></script>\n<script>', 1)
 if private_html == public:
     raise ValueError('Rebuild the public single-file viewer first')
+# Never read or publish recordings in build_offline.py. The private viewer can
+# open the user's existing archive without giving a web page filesystem access.
+sounds = library / '报警音' / 'IEC 60601-1-8 auditory alarm signal files.zip'
+if sounds.is_file():
+    if (not sounds.resolve().is_relative_to(library) or sounds.resolve().is_relative_to(project)
+            or sounds.stat().st_size > 32 * 1024 * 1024):
+        parser.error('Keep the original alarm archive in the private library, under 32 MiB.')
+    encoded = b64encode(sounds.read_bytes()).decode('ascii')
+    archive = f'<script type="application/octet-stream" id="localAlarmArchive">{encoded}</script>'
+    private_html = private_html.replace('<script>', archive + '\n<script>', 1)
 viewer.write_text(private_html, encoding='utf8')
 print(viewer)
