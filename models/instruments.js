@@ -81,8 +81,12 @@ function createInstruments(kit, live) {
       ctx.fillRect(0, 614, 960, 46)
       ctx.font = '24px "Microsoft YaHei UI",sans-serif'
       ctx.fillStyle = '#d8eff5'
-      ctx.fillText(remote ? '远端显示   /   示意' : '成人    /    模拟', 19, 646)
-      ctx.fillText(remote ? '网络节点 B' : status, 670, 646)
+      ctx.fillText(
+        remote ? tr('远端显示   /   示意', 'REMOTE  /  DEMO') : tr('成人    /    模拟', 'ADULT  /  DEMO'),
+        19,
+        646
+      )
+      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 670, 646)
       map.needsUpdate = true
       return true
     }
@@ -101,7 +105,10 @@ function createInstruments(kit, live) {
       const legend = texture(320, 88)
       const panelText = panel(unit, [-0.011, -0.131, 0.093], [0.122, 0.032], legend, true)
       panelText.userData.part = 2
-      const words = lesson === 4 ? ['正常', '暂停', '关闭', '确认'] : ['菜单', '记录', '复位', '设置']
+      const words =
+        lesson === 4
+          ? tr(['正常', '暂停', '关闭', '确认'], ['ON', 'PAUSE', 'OFF', 'ACK'])
+          : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
       for (let i = 0; i < 4; i++) {
         const label = texture(96, 92, (ctx, p) => p.label(words[i], 6, 61, 41, 'white'))
         const face = panel(unit, [0.183, 0.094 - i * 0.033, 0.092], [0.019, 0.018], label)
@@ -113,8 +120,10 @@ function createInstruments(kit, live) {
         keys.forEach((mesh, i) => (mesh.material = paint(index === i ? (i ? 0xc66c13 : 0x00817e) : 0x49627c)))
         const text =
           lesson === 4
-            ? ['正常报警', '声音暂停', '声音关闭', '已确认 A'][state.mode]
-            : ['事件存在', '事件消失', '复位操作'][state.event]
+            ? tr(['正常报警', '声音暂停', '声音关闭', '已确认 A'], ['ACTIVE', 'PAUSE', 'OFF', 'ACK A'])[
+                state.mode
+              ]
+            : tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
         const ctx = legend.image.getContext('2d')
         const p = EMCLab.panelTools(ctx)
         p.round(0, 0, 320, 88, 12, '#253c52')

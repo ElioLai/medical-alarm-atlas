@@ -188,8 +188,10 @@ function createLabScene() {
   }
   function sync() {
     const acoustic = lesson === 6 || (lesson === 1 && state.route === 1)
-    const key = [lesson, state.dist, state.route, lesson === 6 ? state.kind : 0, !!state.array].join('/')
-    const layoutChanged = rigKey.split('/').slice(0, 4).join('/') !== key.split('/').slice(0, 4).join('/')
+    const layout = [lesson, state.dist, state.route, isEn, edition]
+    if (lesson === 6) layout.push(state.kind, state.hc)
+    const key = [...layout, !!state.array].join('/')
+    const layoutChanged = rigKey.split('/').slice(0, -1).join('/') !== layout.join('/')
     if (key !== rigKey) {
       rebuild(acoustic)
       rigKey = key
@@ -330,7 +332,10 @@ function createLabScene() {
     top() {
       frame(marks.overview)
       camera = overhead
-      if (lesson === 6) view = { ...view, height: 3.45, width: 3.35 }
+      if (lesson === 6) {
+        const r = layoutNow().radius
+        view = { ...view, height: 3.45*r, width: 3.35*r }
+      }
       else if (lesson === 0 && state.dist) view = { ...view, height: 5.83, width: 2.3, target: [0, 1, 1.9] }
       else if (lesson === 0) view = { ...view, height: 2.38, width: 2.2, target: [0, 0.78, 0.43] }
       else if (lesson === 1 && state.route)

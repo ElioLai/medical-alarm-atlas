@@ -34,17 +34,13 @@ with sync_playwright() as pw:
         page.click('[data-rule="6.8"]')
         assert page.locator('.hit').count()
         page.locator('nav button').last.click()
-        if not Path('资料/search.js').is_file():
-            assert '未加载资料' in page.inner_text('#reference')
-            assert not errors, errors
-            print(w, 'passed without private documents')
-            page.close()
-            continue
-        assert page.locator('.hit').count()>=4
+        assert '未加载资料' in page.inner_text('#reference')
+        assert page.locator('.hit').count()==7
+        assert not page.evaluate("!!window.sources")
         check_width()
         for q in ['已确认','ALARM RESET','6.3.2']:
             page.fill('#query',q)
-            assert page.locator('mark').count()
+            assert page.locator('.hit').count(),q
             check_width()
         assert not errors, errors
         print(w,'passed')

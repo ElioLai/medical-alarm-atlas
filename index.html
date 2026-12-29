@@ -6,10 +6,18 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230064cc'/%3E%3Cpath d='M5 21H12L16 10 22 31 26 17 29 21H35' stroke='white' fill='none' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="measurement.css">
 <header>
  <strong><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0064cc"/><path d="M5 21H12L16 10 22 31 26 17 29 21H35" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>Alarm Atlas</strong>
  <nav><button>互动实验室</button><button>规则对照</button><button>标准全景</button><button>资料检索</button></nav>
- <span>YY 9706.108—2021</span>
+ <div id="options">
+  <select id="std" aria-label="测量依据版本">
+   <option value="yy">YY 9706.108</option>
+   <option value="iec21">IEC 2.1 · 2012</option>
+   <option value="iec22">IEC 2.2 · TRF H</option>
+  </select>
+  <button id="lang" lang="en">English</button>
+ </div>
 </header>
 <main id="lab">
  <section class="toolbar"><button id="catalog">☰ 实验目录</button><b id="heading"></b><button id="reset">↺ 重置实验</button></section>
@@ -39,7 +47,7 @@
       <div class="glass">
        <div id="banner"></div>
        <svg viewBox="0 0 440 223" id="waves"></svg>
-       <div class="status">成人　　床位 08 <span id="output"></span></div>
+       <div class="status"><b id="adult">成人　　床位 08</b> <span id="output"></span></div>
       </div>
       <div class="base">⏻　 <i></i><i></i><i></i><i></i><em></em></div>
      </div>
@@ -48,7 +56,7 @@
    <div id="parts"></div><div id="plot"></div>
   </article>
   <aside id="notes">
-   <div class="row"><b>组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
+   <div class="row"><b id="guideTitle">组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
    <div id="depth" class="choices"><button>L1 入门</button><button>L2 布置</button><button>L3 原理</button><button>L4 整改</button></div>
    <div id="reader"></div>
    <div id="settings"></div>
@@ -57,13 +65,18 @@
  </section>
  <section class="bar"><button class="primary" id="play"></button><select id="speed" aria-label="演示速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><span id="summary"></span><button id="record">记录练习</button><button id="jump">查看条款</button><button id="toggleNotes">组件解说</button></section>
 </main>
-<dialog id="sheet"><form method="dialog"><button>关闭 ×</button></form><div id="rows"></div></dialog>
+<dialog id="sheet"><form method="dialog"><button id="closeSheet">关闭 ×</button></form><div id="rows"></div></dialog>
+<dialog id="coordinates" aria-labelledby="coordinateTitle"></dialog>
 <main id="reference" hidden></main>
-<script src="资料/search.js"></script>
+<script src="locale.js"></script>
+<script src="geometry.js"></script>
 <script src="rules.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/emc-atlas.js"></script>
 <script src="courses.js"></script>
+<script src="english.js"></script>
+<script src="measurement.js"></script>
+<script src="editions.js"></script>
 <script src="models/kit.js"></script>
 <script src="models/instruments.js"></script>
 <script src="models/bench.js"></script>

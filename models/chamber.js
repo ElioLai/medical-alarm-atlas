@@ -1,12 +1,14 @@
 /* Cutaway acoustic room. The course photo shows alternating pairs of
  * sound-absorbing wedges, not the pyramidal RF absorbers in the EMC room. */
-function acousticRoom(kit, live) {
+function acousticRoom(kit, live, wide = false) {
   const { T, group, block, bar, texture, panel, ink, alloy, steel, paint, assets } = kit
   const root = group(kit.root, 'room shell', [0, 0, 0])
   root.userData.environment = true
-  const size = 3.96
-  const height = 2.64
-  const cell = size / 9
+  const columns = wide ? 15 : 9
+  const rows = wide ? 9 : 6
+  const cell = 0.44
+  const size = columns * cell
+  const height = rows * cell
   const floor = assets.ground([size, 0.078, size], cell * 2)
   floor.position.y = -0.039
   floor.name = 'EMC Atlas · metal panels'
@@ -93,15 +95,15 @@ function acousticRoom(kit, live) {
     wall.rotation.y = (side * Math.PI) / 2
     walls.push(wall)
     block(wall, [0, height / 2, -size / 2], [size, 0.001 + height, 0.072], 0x3e536c)
-    const batch = new T.InstancedMesh(wedge, foam, 9 * 6 * 2)
+    const batch = new T.InstancedMesh(wedge, foam, columns * rows * 2)
     const dummy = new T.Object3D()
     let n = 0
-    for (let col = 0; col < 9; col++)
-      for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < columns; col++)
+      for (let row = 0; row < rows; row++) {
         if (!side && (col === 1 || col === 2) && row < 5) continue
         const horizontal = (col + row + side) % 2
         for (const sign of [-1, 1]) {
-          const x = cell * (col - 4 + (horizontal ? 0 : sign * 0.244))
+          const x = cell * (col - (columns - 1) / 2 + (horizontal ? 0 : sign * 0.244))
           const y = cell * (row + 0.5 + (horizontal ? sign * 0.244 : 0))
           dummy.position.set(x, y, -size / 2 + 0.036)
           dummy.rotation.z = horizontal ? Math.PI / 2 : 0
@@ -135,7 +137,7 @@ function acousticRoom(kit, live) {
     )
     strip.castShadow = false
     if (!side) {
-      const door = group(wall, 'acoustic door', [-2.5 * cell, 0, -size / 2 + 0.136])
+      const door = group(wall, 'acoustic door', [2 * cell - size / 2, 0, -size / 2 + 0.136])
       block(door, [0, 1.09, 0], [cell * 2, 2.18, 0.142], ink, 0.011)
       block(door, [0, 1.09, 0.073], [0.797, 2.08, 0.044], paint(0xa7b7c3, 0.27, 0.54), 0.008)
       block(door, [0, 1.1, 0.096], [0.714, 1.965, 0.025], 0xd1dce2, 0.01)

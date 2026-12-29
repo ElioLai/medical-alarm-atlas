@@ -1,0 +1,576 @@
+/* Language and test edition always remain separate controls. */
+#options,
+.datumLine,
+.spanLine,
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#options select,
+#lang {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+#lang {
+  font-weight: 600;
+  color: #0064cc;
+  border-color: #bed4ee;
+}
+#options select {
+  color: #183f67;
+  border-color: #d4deeb;
+  background: #f6f9fc;
+}
+#pins .ruler {
+  stroke: #007b70;
+  stroke-width: 2.6;
+  fill: none;
+}
+#pins .ruler .halo {
+  stroke: white;
+  stroke-width: 5;
+  opacity: 0.8;
+}
+#pins .ruler.height {
+  stroke: #a25300;
+}
+#pins .ruler path:not(.halo) {
+  stroke-linecap: round;
+}
+#pins .ruler circle:first-of-type {
+  fill: #01a199;
+  stroke: white;
+  stroke-width: 2;
+}
+#pins .ruler.height circle:first-of-type {
+  fill: #b76100;
+}
+#pins .ruler circle:last-of-type {
+  stroke: white;
+  fill: #0064cc;
+}
+#pins .ruler .datumBadge circle {
+  fill: #006d62;
+  stroke: white;
+  stroke-width: 1.5;
+}
+#pins .ruler .datumBadge text {
+  text-anchor: middle;
+  fill: white;
+  stroke: none;
+  font:
+    700 11px 'Segoe UI',
+    sans-serif;
+}
+#pins .ruler .extension {
+  stroke: #344f60;
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+#pins .number.active::before {
+  content: 'P';
+  font-size: 0.88em;
+}
+#pins .pin.number {
+  min-width: 33px;
+}
+#pins .pin.radius {
+  background: #e4fff9;
+  color: #005e54;
+  border-color: #59b6a7;
+}
+#pins .pin.height {
+  background: #fff5dc;
+  border-color: #e3b872;
+  color: #874100;
+}
+#bgPlot {
+  font-size: 13px;
+}
+#bgPlot svg {
+  width: 100%;
+  height: 40px;
+  display: block;
+}
+#plot.isMeasurement {
+  padding: 9px 16px 10px;
+  min-height: 110px;
+  background: white;
+}
+.datumPanel {
+  display: grid;
+  gap: 6px;
+  color: #213e60;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.datumLine,
+.metrics {
+  justify-content: space-between;
+}
+.datumLine button,
+.positionBox button[data-coordinates],
+.coords button {
+  font-size: 13px;
+  font-weight: 600;
+  color: #055eae;
+  background: #f0f6fe;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+}
+.spanLine .measured,
+.spanLine .cross,
+.spanLine .mic {
+  color: #00665a;
+  font-weight: 600;
+}
+.spanLine .measured {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  white-space: nowrap;
+}
+.measured:before,
+.measured:after {
+  content: '';
+  flex: 1;
+  background: #139989;
+  height: 2px;
+  min-width: 7px;
+}
+.spanLine .floor {
+  border-left: 1px solid #ccd9e5;
+  padding-left: 10px;
+  margin-left: 6px;
+  color: #944a00;
+  font-weight: 600;
+}
+.smallPrint {
+  font-size: 12px;
+  color: #506782;
+}
+#notes .positionBox {
+  border: 1px solid #d4e3f0;
+  background: #f6faff;
+  padding: 11px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.positionBox .metrics {
+  font-size: 15px;
+  color: #173c62;
+  font-weight: 600;
+}
+#reader .positionBox p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 6px 0 2px;
+}
+#reader .positionBox small {
+  font-size: 12px;
+  color: #49647b;
+}
+.points {
+  flex-wrap: wrap;
+}
+.points button {
+  background: white;
+  padding: 5px;
+  min-width: 30px;
+  flex: 1;
+}
+.points button.on {
+  background: var(--blue);
+  color: white;
+}
+.points:has(button:nth-child(7)) button {
+  flex-basis: 17%;
+}
+#coordinates {
+  border: 0;
+  box-shadow: 0 16px 100px #12345130;
+  border-radius: 16px;
+  color: var(--ink);
+  width: min(745px, 96vw);
+  max-height: 91dvh;
+  padding: 24px;
+}
+#coordinates::backdrop {
+  background: #12263a88;
+}
+#coordinates form {
+  position: sticky;
+  float: right;
+  top: 0;
+  z-index: 2;
+}
+#coordinates h2 {
+  font-size: 21px;
+  margin: 6px 0 8px;
+}
+#coordinates h3 {
+  margin-bottom: 2px;
+}
+#coordinates p {
+  margin: 6px 0 12px;
+}
+.diagram {
+  background: #f4f9ff;
+  border-radius: 14px;
+  margin: 10px 0 18px;
+  padding: 4px;
+}
+.diagram svg {
+  width: 100%;
+  max-height: 296px;
+  display: block;
+}
+.drawingTabs {
+  display: none;
+}
+@media (max-width: 559px) {
+  .drawingTabs {
+    display: flex;
+  }
+  .diagram svg {
+    max-height: 242px;
+    overflow: hidden;
+  }
+}
+#measurement {
+  padding-top: 14px;
+}
+#measurement svg {
+  max-height: calc(100cqh - 92px);
+  width: 100%;
+  overflow: visible;
+}
+.coords {
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+  text-align: center;
+}
+.coords button {
+  padding: 4px 8px;
+}
+.coords .chosen td,
+.coords .chosen th {
+  background: #e2f0ff;
+  color: #0052a1;
+  font-weight: bold;
+}
+.coords .chosen button {
+  background: #0064cc;
+  color: white;
+}
+.editionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.editionGrid > section {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.editionGrid .current {
+  background: #eff6ff;
+  border-color: #a5c3e7;
+}
+.editionGrid p {
+  flex: 1;
+}
+.editionGrid button {
+  display: block;
+  color: #065ba4;
+  font-size: 14px;
+  margin-top: 5px;
+}
+#menu svg {
+  flex-shrink: 0;
+}
+#sheet p {
+  margin: 8px 0 12px;
+}
+#sheet h2 {
+  font-size: 21px;
+  padding-right: 52px;
+}
+#sheet .scrollTable th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+#sheet .reading input {
+  min-width: 72px;
+}
+#sheet .supplement {
+  margin-top: 0;
+}
+#sheet summary {
+  cursor: pointer;
+}
+#sheet form {
+  z-index: 3;
+}
+#sheet .fields label {
+  font-size: 13px;
+}
+.sheetHint {
+  background: #edf6ff;
+  color: #18517c;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+:lang(en) #parts button {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+:lang(en) .choices button {
+  font-size: 13px;
+}
+:lang(en) #menu button {
+  padding-inline: 6px;
+}
+:lang(en) .toolbar b {
+  text-align: center;
+}
+:lang(en) .bar {
+  padding-inline: 1.6vw;
+}
+:lang(en) #menu .meta {
+  letter-spacing: 0.03em;
+  font-size: 11px;
+}
+@media (max-width: 1150px) {
+  #options select,
+  #lang {
+    font-size: 13px;
+    padding: 6px;
+  }
+  header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    font-size: 15px;
+    padding-inline: 9px;
+  }
+  #options {
+    gap: 5px;
+  }
+  #options select {
+    max-width: 146px;
+  }
+  strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 950px) {
+  #plot.isMeasurement {
+    min-height: 0;
+    padding: 9px 13px 12px;
+  }
+  .datumPanel {
+    gap: 5px;
+  }
+  .editionGrid {
+    grid-template-columns: 1fr;
+  }
+  #reader .positionBox {
+    padding: 10px;
+  }
+  .points button {
+    min-width: 28px;
+    max-width: 70px;
+  }
+  .points:has(button:nth-child(7)) button {
+    max-width: none;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px;
+    justify-content: space-between;
+    padding: 7px 10px 3px;
+  }
+  header strong {
+    font-size: 19px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  header nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-evenly;
+  }
+  header nav button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  #options select,
+  #lang {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #depth {
+    top: 81px;
+  }
+}
+@media (max-width: 520px) {
+  #pins .pin.number {
+    min-width: 29px;
+    padding-inline: 3px;
+  }
+  #coordinates {
+    padding: 14px;
+  }
+  #coordinates h2 {
+    font-size: 17px;
+  }
+  #coordinates form button {
+    padding: 6px;
+  }
+  .spanLine {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .spanLine .floor {
+    padding-left: 6px;
+    margin-left: 0;
+  }
+  .spanLine .measured {
+    gap: 4px;
+  }
+  .datumLine {
+    font-size: 13px;
+  }
+  .datumLine button {
+    font-size: 12px;
+  }
+  .smallPrint {
+    font-size: 11px;
+  }
+  #notes > .row {
+    font-size: 15px;
+  }
+  #sheet h2 {
+    font-size: 17px;
+  }
+  #sheet .scrollTable th:first-child {
+    font-size: 12px;
+  }
+  :lang(en) .bar button,
+  :lang(en) .bar select {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  :lang(en) .bar {
+    gap: 3px;
+  }
+  .coords td,
+  .coords th {
+    padding: 4px 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  header {
+    padding-inline: 5px;
+  }
+  header strong {
+    font-size: 17px;
+    gap: 3px;
+  }
+  header strong svg {
+    width: 24px;
+  }
+  header nav button,
+  #options select,
+  #lang {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .spanLine {
+    font-size: 11px;
+  }
+  .spanLine .cross {
+    max-width: 88px;
+  }
+  .bar {
+    gap: 2px;
+  }
+}
+@container (max-width:540px) {
+  #stage #sceneTools #home {
+    font-size: 0;
+  }
+  #stage #sceneTools #home::after {
+    content: '复位';
+    font-size: 11px;
+  }
+  #stage:lang(en) #sceneTools #home::after {
+    content: 'Home';
+  }
+  #stage #room {
+    max-width: calc(100% - 156px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #stage #sceneTools,
+  #stage #method {
+    gap: 2px;
+  }
+  #stage #sceneTools button,
+  #stage #method button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+@container (max-width:390px) {
+  #stage #method button,
+  #stage #sceneTools button {
+    font-size: 11px;
+    padding: 4px 4px;
+  }
+  #stage #method {
+    left: 3px;
+  }
+  #stage #sceneTools {
+    right: 3px;
+  }
+  #stage #modelTools button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  #stage #room {
+    max-width: calc(100% - 137px);
+  }
+}
+@container (max-width:340px) {
+  #stage:lang(en) #method button,
+  #stage:lang(en) #sceneTools button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  #stage:lang(en) #method [data-key='kind'][data-value='1'] {
+    font-size: 0;
+  }
+  #stage:lang(en) #method [data-key='kind'][data-value='1']::after {
+    content: 'Port.';
+    font-size: 10px;
+  }
+}

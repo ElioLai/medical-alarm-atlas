@@ -74,14 +74,9 @@ def verify(page, width, filename):
     page.keyboard.press('Escape')
     assert not page.locator('.expanded').count()
     click('nav button:last-child')
-    if filename=='Alarm-Atlas.html':
-        assert not page.evaluate('Boolean(window.sources)')
-        page.fill('#query','示波器')
-        assert page.locator('[data-lab="1"]').count()==1
-    elif page.evaluate('Boolean(window.sources)'):
-        page.select_option('#scope','2')
-        page.fill('#query','频率计权')
-        assert '讲者备注' in page.inner_text('#results')
+    assert not page.evaluate('Boolean(window.sources)')
+    page.fill('#query','示波器')
+    assert page.locator('[data-lab="1"]').count()==1
 
 
 with sync_playwright() as pw:

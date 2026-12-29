@@ -4,20 +4,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-PRIVATE_INDEX = ROOT / '资料' / 'search.js'
-
 
 def record_console_error(message, failures):
-    if message.type != 'error':
-        return
-    # A source-only checkout deliberately omits the private full-text index.
-    missing_index = (
-        message.location.get('url') == PRIVATE_INDEX.as_uri()
-        and not PRIVATE_INDEX.exists()
-        and 'ERR_FILE_NOT_FOUND' in message.text
-    )
-    if not missing_index:
+    if message.type == 'error':
         failures.append(message.text)
+
 
 # Inspect the public Three objects only in the test page. Nothing is exposed
 # by the shipped viewer, and the cameras still run through the actual UI.

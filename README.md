@@ -7,15 +7,15 @@
 >
 > Free to use, modify and share, including for internal business use. **No direct resale or rebranding for sale.** You may integrate this software into commercial products, but you may not charge for products or services whose value derives entirely or substantially from its functionality. Include the copyright and full license notices, including the Commons Clause, in copies or substantial portions.
 
-医用报警系统互动学习工具。以 YY 9706.108—2021 为主线，提供 IEC 60601-1-8 Ed 2.1 对应主题的查阅入口。
+中英双语医用报警系统实验室。页头可独立选择语言和试验依据。初次打开使用 YY 9706.108—2021，切换 English 保留当前设备、方法、点号和本页练习。
 
-[在线打开 Alarm Atlas](https://eliolai.github.io/medical-alarm-atlas/) · [查看使用方法](#从现场布置开始)
+[中文首页](https://eliolai.github.io/medical-alarm-atlas/) · [English · IEC 2.2](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22) · [声压级测点](https://eliolai.github.io/medical-alarm-atlas/?spl=cart) · [使用方法](#从现场布置开始)
 
-在线版包含七项互动实验、四层教学、记录练习与课程检索。需要在本机查阅标准和课件时，下载仓库并解压，用 Edge 或 Chrome 打开 `index.html`，无需安装依赖或启动服务。
+Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
 
 - 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁，听觉信号用时序、包络和示意线谱表示，无声。
 - 规则对照支持按关键词和条款号查找学习摘要。标准全景提供版本关系和主题导航。
-- 资料检索依赖本地私有资料。仓库不包含标准、课件或原文索引。使用有权查阅的副本，按 `index_sources.py` 中的文件名放入 `资料` 文件夹，安装 PyMuPDF 后运行 `python -B index_sources.py` 即可在本地建立索引。课件页码对应 67 页版本。
+- 资料检索可查中英文课程、仪器、记录字段和条款。源码和单文件均不含标准原件、课件、客户记录或其全文索引。
 
 示例仅供培训。实际检验须核对标准原文、适用专用标准和产品风险管理文件。
 
@@ -23,16 +23,34 @@
 
 1. 在「视觉报警」中选择「观察视角」，切换 1 m 和 4 m。观察镜头沿显示面法线移动，窗口不变时视场角固定。点「返回全景」后，分别聚焦光电探测器和示波器，看感光面、线缆和 CH1 波形。观察距离与光电探头间距分别表示。
 2. 在「听觉脉冲群」左上方切换驱动法与声学法。驱动法展示差分采集和示波器，声学法展示消声室、测量话筒和波形输出。声学采集图中的 1 m 为布置示例。接线、仪器和工装仅帮助理解采集路径。
-3. 在「声压级测点」对比[台车式超声仪的水平圆周](https://eliolai.github.io/medical-alarm-atlas/?spl=cart)和[便携监护仪的半球](https://eliolai.github.io/medical-alarm-atlas/?spl=portable)。非移动和移动设备组用一台移动式超声仪举例，四个脚轮落地，测量圆周位于距地 1.5 m 处。可携带设备组以设备几何中心为球心。点编号移动声级计，点「阵列示意」查看多话筒工装，黄色套环对应所选位置。俯视对照点号，斜视查看高度，也能在 L2 点选编号。点号方向参照课件插图，架设时核对适用标准的尺寸和原坐标表。
+3. 在「声压级测点」切换设备和版本，点测点编号移动声级计。选择「阵列示意」查看多话筒工装，黄色套环标出当前测点。用「俯视」查看方向，用「全部测点与起算依据」核对坐标与剖面。点号随依据变化。
 4. 「记录练习」提供逐脉冲、逐间隔和逐点输入。声压级页按优先级与音量分组。等权演算没有环境和背景等修正，不能作为正式结果。数据只在当前页面内保留，导出 CSV 会标记为教学练习。
 
 L1 介绍组件作用，L2 讲布置与记录，L3 用图形解释原理，L4 根据现象选择排查方向并查看复测步骤。点击模型、标注或组件名称可以选择组件。场景右下角的「聚焦」在四层教学和放大场景内都可使用。
 
 拖动旋转，右键或按住 Shift 拖动平移，滚轮和双指捏合缩放。「标注」控制引线与尺寸。「俯视」使用正交投影。键盘焦点在画布内时，方向键旋转，+ 和 − 缩放，Home 复位。固定观察视角下先返回全景再自由调整。
 
-以 YY 9706.108—2021 第 6 章为主线，IEC 60601-1-8 Ed 2.1 为英文对照。课件第 18–24、25–32、33–37 页分别用于视觉、时域与频谱、声级测量。录入字段参考中文过程模板、英文测量表和实际记录的表头。2020 年 IEC TRF 仅作为字段及版本差异提示，未据此推定新版标准要求。原始样品信息和实测值不进入程序。
+## 测量依据与模型假设
 
-三维场景使用随附的 Three.js 0.160.1（见 vendor/three.LICENSE.txt）。没有 WebGL 时可用面板和测面简图。运行 `python -B build_offline.py` 生成独立的 `Alarm-Atlas.html`，只包含课程和教学检索，不携带本地资料。演讲者备注按幻灯片关联关系加入本地检索。
+培训课件第 33–36 页用于理解场地、设备及方位。记录字段以对应版次的英文 TRF 为依据。课程为教学摘要，未覆盖并列标准和专用标准的全部要求。
+
+| 依据 | 非移动 / 移动设备 | 可携带设备 |
+| --- | --- | --- |
+| [YY 9706.108—2021](https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=BFEAFC933D045285E05397BE0A0A7BFB) 6.3.3.2 | 1、3、5、7。话筒离地 1.5 m，从设备几何中心的垂直轴水平量 1 m | 2、4、6、8、10、12。以设备几何中心为球心，空间半径 1 m |
+| [IEC 60601-1-8 Ed. 2.1](https://webstore.iec.ch/en/publication/2597) 6.3.3.2 | 同四点和高度，圆半径按距设备表面平均 1 m 确定 | 同六点和 1 m 球面半径 |
+| [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 6.3.3.2 与 [TRF H](https://webstore.iec.ch/en/publication/68242) | 含传达部件的设备落地。B.1 至少 1–10 号，按传达部件的几何中心定位。大型部件需检查净距并选半径 | 同样核对十点、传达部件、半径和 A 计权、F 时间计权的最大声级 |
+
+- **F.1 便携设备。** [GB/T 3767—2016](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=222720EC99E89B1D613B25594D6AB0E5) 和 [ISO 3744:2010](https://www.iso.org/standard/52055.html) 的测量面背景见各自的附录 F。ISO 表 F.2 不列 r = 1 m 的系数。示例将低四点放在离地 1.5 m 处，10、12 号相对球心上升约 0.71 m，以球面关系推算水平距离。球心默认离地 1.5 m，可切换 1.00 m 或 0.82 m 观察变化。此处是几何演算，不能作为标准给定的固定支架高度或原表坐标。
+- **IEC 2.1 台车。** 本模型用矩形外廓的四个轴向间隙估算均值。圆半径为 1 m 加上宽深之和的四分之一。实物需核对真实表面。
+- **IEC 2.2。** 教学示例将整机视为传达部件。单反射面下 d₀ 按 ISO 3744:2010 图 1 a) 从地面投影中心计算。d₀ 大于 0.5 m 时，本例用传达部件几何中心到外廓角的距离估算净距，按规定系列选择能保证至少 0.5 m 净距的半径。台车示例 2 m，监护仪示例 1 m。先界定实物边界再定半径。B.1 系数有舍入，模型保留方位和高度比，将水平投影调整到名义球面。
+- 点 P 对应话筒参考点，O 为圆心或球心，S 为矩形外廓的表面示意。俯视图向右 +X、向上 +Y，设备正面朝 −Y。H 是离地高度，ρ 是水平投影长度。CSV 的演示坐标与手填读数分开。
+- 2020 版的听觉信号实验区分表 3、4 路径和附录 G 的听觉指针。声学频谱验证的 1 m 或预期操作者位置与声压级测面分开解释。
+
+## 离线运行与本机查阅
+
+三维场景使用随附的 Three.js 0.160.1（见 vendor/three.LICENSE.txt）。没有 WebGL 时可用面板和测面简图。运行 `python -B build_offline.py` 生成独立的 `Alarm-Atlas.html`，只包含课程和教学检索，不携带本地资料。直接打开 `index.html` 可运行源码版。
+
+另需全文检索时，在项目目录以外保管授权副本。默认资料路径为项目的同级目录“项目名 本机资料”下的“资料”。安装 PyMuPDF，运行 `python -B index_sources.py` 生成外部索引和 `Alarm-Atlas-local.html`。已有索引可加 `--reuse`。仅本机资料版的中文检索页读取本机原件及讲者备注。
 
 GitHub Pages 使用 `gh-pages` 分支根目录。更新线上版本时，从 `main` 重新打包并验证，将生成的单文件作为该分支的 `index.html` 发布，保留 `.nojekyll`。原始标准、课件、记录和全文索引只在本机使用。
 
@@ -46,8 +64,10 @@ GitHub Pages 使用 `gh-pages` 分支根目录。更新线上版本时，从 `ma
 
 ## 验证
 
-安装 Python Playwright 并确保本机有 Edge，执行 `python -B verify.py` 检查三个窗口宽度的页面和交互。存在本地索引时还会检查全文检索。
+安装 Python Playwright 并确保本机有 Edge，执行 `python -B verify.py` 检查三个窗口宽度的页面和交互。同时检查常规页面无需本机原件即可使用。
 
 先生成单文件，再用 `python -B verify_study.py` 验证 WebGL、七课四层教学、测点切换、导出和单文件运行。
 
 用 `python -B verify_models.py` 检查两种入口的镜头距离和投影比例、话筒位置、标尺、俯视、标注避让、场景资源释放与无 WebGL 兼容模式。
+
+用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。

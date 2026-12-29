@@ -3,6 +3,14 @@ Alarm-Atlas.html
 检查/
 使用说明.md
 *.pdf
+*.[pP][dD][fF]
 *.pptx
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.xlsm
+search.js
+Alarm-Atlas-local.html
 *.png
 __pycache__/

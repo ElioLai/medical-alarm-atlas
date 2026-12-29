@@ -9,7 +9,6 @@ try {
 }
 let spatial = !!labScene
 const workspace = $('workspace')
-const pointIds = () => (state.kind ? [2, 4, 6, 8, 10, 12] : [1, 3, 5, 7])
 const step = (title, body) => '<div class="step"><b>' + title + '</b><p>' + body + '</p></div>'
 function choosePart(i) {
   activePart = i
@@ -19,25 +18,34 @@ function choosePart(i) {
 }
 function envelope() {
   const s = state
-  const tr = (s.ms * s.rise) / 100,
+  const riseMs = (s.ms * s.rise) / 100,
     tf = s.fall
   const hasGap = pulses.length > 1
-  const scale = 268 / (1.25 * (tr + tf) + s.ms)
-  const start = 24 + tr * 1.125 * scale,
+  const scale = 268 / (1.25 * (riseMs + tf) + s.ms)
+  const start = 24 + riseMs * 1.125 * scale,
     end = start + s.ms * scale
   const pts = [
     [24, 95],
-    [start + tr * 0.125 * scale, 25],
+    [start + riseMs * 0.125 * scale, 25],
     [end - tf * 0.125 * scale, 25],
     [end + tf * 1.125 * scale, 95]
   ]
-  const message = !hasGap
-    ? '单脉冲不展示群内间隔约束。'
-    : tr + tf > s.gap
-      ? 'tr + tf 超过首段 ts，试减小边沿时间。'
-      : '首段 ts 剩余 ' + (s.gap - tr - tf).toFixed(1) + ' ms。'
+  const message = isH()
+    ? tr(
+        '检查起始机械噪声及相邻脉冲重叠。此处边沿设置为示例。',
+        'Check start noise and overlap. Edge settings are illustrative.'
+      )
+    : !hasGap
+      ? tr('单脉冲不展示群内间隔约束。', 'There is no gap in a single pulse.')
+      : riseMs + tf > s.gap
+        ? tr('tr + tf 超过首段 ts，试减小边沿时间。', 'tr + tf exceeds the first gap. Shorten the edges.')
+        : tr('首段 ts 剩余 ', 'First gap remaining ') +
+          (riseMs + tf <= s.gap ? (s.gap - riseMs - tf).toFixed(1) : 0) +
+          ' ms.'
   return (
-    '<b>单脉冲包络 · 读图练习</b><svg viewBox="0 0 320 112" font-size="11">' +
+    '<b>' +
+    tr('单脉冲包络 · 读图练习', 'Reading a pulse envelope') +
+    '</b><svg viewBox="0 0 320 112" font-size="11">' +
     '<path d="M18 32H304 M18 88H304" stroke="#a0b6cb" stroke-dasharray="3 3"/><text y="35">90</text><text y="91">10</text>' +
     '<polyline points="' +
     pts.map((p) => p.join(',')).join(' ') +
@@ -51,15 +59,16 @@ function envelope() {
     '" y="12" text-anchor="middle">td ' +
     s.ms +
     ' ms</text></svg>' +
-    slider('rise', 'tr 占 td', 10, 40, 5, '%') +
+    slider('rise', tr('tr 占 td', 'Rise as % of td'), isH() ? 2 : 10, isH() ? 50 : 40, isH() ? 2 : 5, '%') +
     slider('fall', 'tf', 5, 100, 5, ' ms') +
-    '<p>上升 10%→90% 为 ' +
-    tr.toFixed(1) +
-    ' ms，下降 90%→10% 为 ' +
+    '<p>' +
+    tr('上升 10%→90% 为 ', 'Rise 10%→90% ') +
+    riseMs.toFixed(1) +
+    tr(' ms，下降 90%→10% 为 ', ' ms. Fall 90%→10% ') +
     tf +
-    ' ms。两个 90% 交点之间为 td。' +
+    tr(' ms。两个 90% 交点之间为 td。', ' ms. td spans the two 90% crossings. ') +
     message +
-    ' 另查脉冲不得重叠。</p>'
+    '</p>'
   )
 }
 function spectrum() {
@@ -83,31 +92,72 @@ function spectrum() {
             '</text>'
     })
     .join('')
+  const n = pulseSpec(state.level).peaks
+  const audible = peaks.filter((hz) => hz <= 4000)
+  const inBand = audible.filter((hz) => hz >= 300).length
+  const detail = isH()
+    ? tr(
+        '150–4000 Hz 内 ' +
+          audible.length +
+          ' 个峰，目标至少 ' +
+          n +
+          ' 个。检查最强 ' +
+          n +
+          ' 个中是否有 150–1000 Hz 的分量。',
+        audible.length +
+          ' peaks in 150–4,000 Hz. Look for at least ' +
+          n +
+          '. Check for a 150–1,000 Hz component among the strongest ' +
+          n +
+          '.'
+      )
+    : tr(
+        '300–4000 Hz 内 ' + inBand + ' 个分量。150–4000 Hz 内另有 ' + (audible.length - 1) + ' 个附加峰。',
+        inBand + ' components in 300–4,000 Hz. ' + (audible.length - 1) + ' additional peaks in 150–4,000 Hz.'
+      )
   return (
-    '<div class="formula"><b>模拟线谱 · Hz</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
+    '<div class="formula"><b>' +
+    tr('模拟线谱 · Hz', 'Example spectrum · Hz') +
+    '</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
     bars +
     '<text x="12" y="112">0</text><text x="282" y="112">4000</text></svg>' +
-    slider('base', '基频', 150, 1000, 50, ' Hz') +
-    slider('harmonics', '模拟分量数（含基频）', 1, 7, 1, '') +
-    '<p>300–4000 Hz 内 ' +
-    peaks.filter((x) => x >= 300 && x <= 4000).length +
-    ' 个分量。150–4000 Hz 内另有 ' +
-    peaks.slice(1).filter((x) => x <= 4000).length +
-    ' 个附加峰。示意峰高，无实测幅值。</p></div>'
+    slider('base', tr('模拟基频', 'Example fundamental'), 150, 1000, 50, ' Hz') +
+    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), 1, 7, 1, '') +
+    '<p>' +
+    detail +
+    tr('峰高为示意。', ' Illustrative amplitudes.') +
+    '</p></div>'
   )
 }
 function principle() {
   const s = state
   const examples = [
     s.level === 2
-      ? '常亮，亮占比 100%。'
-      : 'T = ' + (1000 / s.hz).toFixed(1) + ' ms　亮 ' + ((10 * s.duty) / s.hz).toFixed(1) + ' ms',
-    'td = ' + s.ms + ' ms　tr 范围 ' + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms。',
-    '当前选择：' + ['立即', '即时', '延迟'][s.time] + '。' + $('summary').textContent,
-    s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s。' + $('summary').textContent,
-    '当前观察' + (s.event ? '新发 B' : '已有 A') + '，' + $('output').textContent + '。',
+      ? tr('常亮，亮占比 100%。', 'Steady, 100% on.')
+      : 'T = ' +
+        (1000 / s.hz).toFixed(1) +
+        ' ms · ' +
+        tr('亮 ', 'On ') +
+        ((10 * s.duty) / s.hz).toFixed(1) +
+        ' ms',
+    'td = ' +
+      s.ms +
+      ' ms · ' +
+      (isH()
+        ? pulseSpec(s.level).table
+        : tr('tr 范围 ', 'tr range ') + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms'),
+    timeWords()[s.time] + ' · ' + $('summary').textContent,
+    s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s. ' + $('summary').textContent,
+    (s.event ? tr('新发 B', 'New B') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
     $('summary').textContent,
-    'ΔL = ' + s.a + ' − ' + s.b + ' = ' + (s.a - s.b) + ' dB。等权平均示例见记录练习。'
+    'ΔL = ' +
+      s.a +
+      ' − ' +
+      s.b +
+      ' = ' +
+      (s.a - s.b) +
+      ' dB. ' +
+      tr('等权平均见记录练习。', 'See the worksheet for an energy mean.')
   ]
   return (
     '<div class="formula">' +
@@ -118,8 +168,11 @@ function principle() {
         envelope() +
         '</div>' +
         step(
-          '从时域到频域',
-          '取同一脉冲的稳定段做 FFT，频率分辨率约为采样率除以采样点数。截取太短会让相邻峰难以分辨。移动基频，观察整数倍频率如何进出两个统计区间。'
+          tr('从时域到频域', 'From time to frequency'),
+          tr(
+            '选取同一脉冲的稳定段做 FFT。频率分辨率约为采样率除以采样点数。截取太短会让相邻峰难以分辨。',
+            'Take an FFT of a stable segment. Bin spacing equals sample rate divided by sample count. Short samples can hide adjacent peaks.'
+          )
         ) +
         '<div id="spectrum">' +
         spectrum() +
@@ -128,38 +181,39 @@ function principle() {
   )
 }
 function scenePart(i) {
-  if (lesson === 1 && i === 1) {
+  if (lesson === 1 && i === 1)
     return state.route
       ? [
-          '测量话筒',
-          '将话筒对准出声口，利用仪表的波形输出送入示波器。图中 1 m 为本次布置示例，实际距离按试验方案确定。'
+          tr('测量话筒', 'Microphone'),
+          tr(
+            '话筒采集声压波形，示波器接仪表波形输出。图中从出声口量出的 1 m 为采集示例，声压级测面另看 6.3.3.2。',
+            'Feed the microphone waveform into the scope. The 1 m from the outlet illustrates capture. For the sound level surface see 6.3.3.2.'
+          )
         ]
       : [
-          '差分采集',
-          '红黑两线接到示意测试接口，差分采集端的输出进入示波器 CH1。实际连接前须核实设备电路和测量方案。'
+          tr('差分采集', 'Differential input'),
+          tr(
+            '差分输出进入示波器 CH1。实际连接前须核实设备电路和测量方案。',
+            'Feed the differential output to CH1. Verify the actual circuit and approved measurement method first.'
+          )
         ]
-  }
-  if (lesson === 6 && i === 0) {
-    return state.kind
-      ? [
-          '便携监护仪',
-          '可携带设备采用半球测量面。以设备几何中心为球心，在半径 1 m 的半球上选择测点，注意上方的 10、12 号点。'
-        ]
-      : [
-          '台车式超声仪',
-          '非移动和移动设备采用水平圆周测量面。这里以移动式超声台车为例，围绕整机几何中心的垂直轴布点，话筒中心距地 1.5 m。'
-        ]
-  }
-  if (lesson === 6 && state.array) {
-    if (i === 1)
+  if (lesson === 6) {
+    if (i === 0) return [modelWords()[state.kind], distanceRule(layoutNow())]
+    if (state.array && i === 1)
       return [
-        '阵列话筒',
-        '点选测点编号，黄色套环标出当前话筒。编号对应的位置在防风罩中心，支架圆环位于测量面外侧。'
+        tr('阵列话筒', 'Array microphone'),
+        tr(
+          '黄色套环标出所选话筒。测点在话筒参考点 P，支架位于测面之外。',
+          'A yellow collar marks the selected microphone. P is its reference point. The frame lies outside the measurement surface.'
+        )
       ]
-    if (i === 2)
+    if (state.array && i === 2)
       return [
-        '阵列支架',
-        '圆环、弧杆和夹具是一种示例工装。点“返回单点”可换成一台声级计逐点移动，比较两种布置。'
+        tr('阵列支架', 'Array frame'),
+        tr(
+          '圆环和弧杆是示例工装。切回单点可比较逐点移动的声级计。',
+          'The hoop and ribs illustrate a possible fixture. Return to single mode to move one meter from point to point.'
+        )
       ]
   }
   return courses[lesson].parts[i]
@@ -171,57 +225,84 @@ function updateFocusLabel() {
   $('plus').disabled = $('minus').disabled = !!observing
   $('world').classList.toggle('fixed-eye', !!observing)
   const name = scenePart(activePart)[0]
-  const action = focused ? '返回全景' : lesson === 0 && activePart === 3 ? '观察视角' : '聚焦'
+  const action = focused
+    ? tr('返回全景', 'Back')
+    : lesson === 0 && activePart === 3
+      ? tr('观察视角', 'Observer')
+      : tr('聚焦', 'Focus')
   $('focusAction').textContent = action
-  $('focusName').textContent = action === '聚焦' ? name : ''
+  $('focusName').textContent = action === tr('聚焦', 'Focus') ? name : ''
   const showCloseUp = spatial && focused && !(lesson === 6 && activePart === 2)
   $('room').textContent = observing
-    ? (state.dist ? '4 m' : '1 m') + ' 观察视角　/　固定镜头'
+    ? (state.dist ? '4 m' : '1 m') + tr(' 观察视角　/　固定镜头', ' · Fixed observer')
     : showCloseUp
-      ? name + (lesson === 6 && activePart === 1 ? ' · ' + state.point + ' 号点' : '') + '　/　局部特写'
+      ? name +
+        (lesson === 6 && activePart === 1 ? ' · ' + pointName(state.point) : '') +
+        tr('　/　局部特写', ' · Detail')
       : $('room').dataset.overview
   $('focusModel').setAttribute('aria-pressed', String(!!focused))
   $('focusModel').setAttribute('aria-label', focused ? action : action + name)
   if ($('focus')) $('focus').textContent = action
 }
 function renderReader() {
-  const c = courses[lesson],
-    part = scenePart(activePart),
-    s = state
+  const c = currentCourse(),
+    part = scenePart(activePart)
+  const g = lesson === 6 ? layoutNow() : null
+  const hint = recordHint(lesson)
   let html = ''
   if (depth === 0) {
     html =
       '<div class="row"><h3>' +
       part[0] +
       '</h3>' +
-      (spatial ? '<button id="focus">聚焦</button>' : '') +
+      (spatial ? '<button id="focus">' + tr('聚焦', 'Focus') + '</button>' : '') +
       '</div><p>' +
       part[1] +
       '</p>'
+    if (g)
+      html +=
+        pointReadout(g) + step(tr('测距起点', 'Datum'), activePart === 0 ? sizeNote(g) : distanceRule(g))
   } else if (depth === 1) {
     html = '<b>' + part[0] + '</b><p>' + part[1] + '</p>'
-    if (lesson === 6)
+    if (g)
       html +=
-        '<div class="points">' +
-        pointIds()
-          .map(
-            (i) =>
-              '<button data-point="' + i + '" class="' + (s.point === i ? 'on' : '') + '">' + i + '</button>'
-          )
-          .join('') +
-        '</div>'
-    html += c.setup.map((v, i) => step('0' + (i + 1), v)).join('') + step('记录字段', c.fields.join('、'))
+        pointReadout(g) +
+        step(tr('坐标约定', 'Axes'), angleNote(g)) +
+        step(tr('布置假设', 'Assumptions'), sizeNote(g))
+    html +=
+      c.setup.map((v, i) => step('0' + (i + 1), v)).join('') +
+      step(tr('记录字段', 'Record'), c.fields.join(tr('、', ', ')))
+    if (hint) html += step(tr('英文记录对照', 'TRF notes'), hint)
   } else if (depth === 2) {
     html =
       step(part[0], part[1]) +
-      step('通俗理解', c.why[0]) +
+      step(tr('通俗理解', 'Intuition'), c.why[0]) +
       principle() +
-      step('机制与推导', c.why[1]) +
-      step('标准依据', c.why[2])
+      step(tr('机制与推导', 'How it works'), c.why[1]) +
+      step(tr('标准依据', 'Test basis'), c.why[2])
+    if (g)
+      html +=
+        step(tr('测距与高度', 'Range and height'), sizeNote(g)) +
+        pointReadout(g) +
+        step(
+          tr('三种不同的处理', 'Three different operations'),
+          tr(
+            'A 计权调整频率响应，时间计权影响短脉冲读数。测面平均把不同空间位置的结果合成。',
+            'A weighting changes the frequency response. Time weighting affects short pulses. Surface averaging combines results across positions.'
+          )
+        )
+    if (lesson === 3)
+      html += step(
+        tr('远端是否收到？', 'Was it delivered?'),
+        tr(
+          '传达确认关注接收方是否收到消息。操作者确认当前报警是另一动作。查 6.11，按系统类型模拟链路中断，观察源端和远端。',
+          'Delivery confirmation concerns receipt by the recipient. Operator acknowledgement concerns an active alarm. Review 6.11 and simulate communication loss as applicable.'
+        )
+      )
   } else {
     const [caseName, q, answers, correct, reason, retest] = c.fault
     html =
-      step('故障现象', caseName) +
+      step(tr('故障现象', 'Observation'), caseName) +
       '<b>' +
       q +
       '</b>' +
@@ -239,29 +320,20 @@ function renderReader() {
         .join('')
     if (verdict !== null)
       html +=
-        step(verdict === correct ? '判断正确' : '再想一想', reason) +
-        (verdict === correct ? step('整改与复测', retest) : '')
+        step(verdict === correct ? tr('判断正确', 'Correct') : tr('再想一想', 'Try again'), reason) +
+        (verdict === correct ? step(tr('整改与复测', 'Action and retest'), retest) : '')
   }
   $('reader').innerHTML = html
-  if (depth === 1 && enHints[lesson]) $('reader').innerHTML += step('英文记录对照', enHints[lesson])
-  if (depth === 2 && lesson === 6)
-    $('reader').innerHTML += step(
-      '三种不同的处理',
-      'A 计权改变不同频率的权重。时间计权影响仪表对短脉冲的响应。测面平均再把空间上各点结果合成。课件第 33 页备注可辅助理解前两项，测面平均另依条款计算。'
-    )
-  if (depth === 2 && lesson === 3)
-    $('reader').innerHTML += step(
-      '远端是否收到？',
-      '传达确认关注另一端是否收到消息。操作者对当前报警执行“已确认”则是另一种动作。预期确认传达的系统还要断开链路，检查受影响源端和产生报警信号的受影响远端的技术报警。见 6.11.2.2。'
-    )
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
 }
 function refreshStudy() {
-  const c = courses[lesson]
-  const quick = { 0: ['dist', '1 m', '4 m'], 1: ['route', '驱动法', '声学法'], 6: ['kind', '圆周', '半球'] }[
-    lesson
-  ]
+  const c = currentCourse()
+  const quick = {
+    0: ['dist', '1 m', '4 m'],
+    1: ['route', ...tr(['驱动法', '声学法'], ['Drive', 'Mic'])],
+    6: ['kind', ...tr(['台车', '便携'], ['Cart', 'Portable'])]
+  }[lesson]
   $('method').innerHTML = quick
     ? quick
         .slice(1)
@@ -291,33 +363,41 @@ function refreshStudy() {
         '</button>'
     )
     .join('')
+  const spl = lesson === 6
+  $('plot').classList.toggle('isMeasurement', spl)
+  if (spl) {
+    const g = layoutNow()
+    $('plot').innerHTML = datumPanel(g)
+    $('measurement').innerHTML = planDrawing(g)
+  }
+  syncAddress()
   $('room').dataset.overview =
-    (lesson === 1
+    lesson === 1
       ? state.route
-        ? '消声室 · 声学采集'
-        : '台架 · 驱动信号'
-      : lesson === 6
-        ? (state.kind ? '半球测量面' : '水平圆周') + ' · ' + state.point + ' 号点'
-        : c.room) + '　/　教学示意 · 无声'
+        ? tr('消声室 · 声学采集', 'Anechoic · acoustic')
+        : tr('台架 · 驱动信号', 'Bench · drive')
+      : spl
+        ? surfaceName(layoutNow()) + ' · ' + pointName(state.point)
+        : c.room + tr('　/　教学示意 · 无声', ' · Silent demo')
   $('view').textContent = !labScene
-    ? '二维示意'
+    ? tr('二维示意', '2D')
     : spatial
-      ? lesson === 6
-        ? '测面简图'
-        : '面板特写'
-      : '3D 布置'
+      ? spl
+        ? tr('测面简图', 'Plan')
+        : tr('面板特写', 'Panel')
+      : tr('3D 布置', '3D')
   $('view').disabled = !labScene
   $('world').hidden = !spatial
   $('pins').hidden = !spatial || $('labels').getAttribute('aria-pressed') === 'false'
-  $('array').hidden = lesson !== 6 || !spatial
+  $('array').hidden = !spl || !spatial
   $('array').setAttribute('aria-pressed', String(!!state.array))
-  $('array').textContent = state.array ? '返回单点' : '阵列示意'
-  $('unit').hidden = spatial || lesson === 6
-  $('measurement').hidden = spatial || lesson !== 6
+  $('array').textContent = state.array ? tr('返回单点', 'Single') : tr('阵列示意', 'Array')
+  $('unit').hidden = spatial || spl
+  $('measurement').hidden = spatial || !spl
   for (const id of ['home', 'top', 'minus', 'plus', 'labels', 'focusModel']) $(id).hidden = !spatial
   $('speed').hidden = lesson === 2 || lesson > 3
-  renderReader()
   if (spatial) labScene.sync()
+  renderReader()
 }
 $('method').onclick = (e) => {
   if (e.target.matches('button')) change(e.target.dataset.key, +e.target.dataset.value)
@@ -360,10 +440,9 @@ $('reader').onclick = (e) => {
     verdict = +el.dataset.answer
     renderReader()
   }
+  if (el.hasAttribute('data-coordinates')) return showCoordinates()
   if (el.dataset.point) {
-    state.point = +el.dataset.point
-    activePart = 1
-    refreshStudy()
+    choosePosition(+el.dataset.point)
     revealStage()
   }
 }
@@ -397,7 +476,7 @@ $('toggleNotes').onclick = () => {
 }
 $('expand').onclick = () => $('lab').classList.toggle('expanded')
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || $('sheet').open || $('lab').hidden) return
+  if (e.key !== 'Escape' || document.querySelector('dialog[open]') || $('lab').hidden) return
   if (!$('lab').classList.contains('expanded')) workspace.classList.add('closed', 'quiet')
   $('lab').classList.remove('expanded')
 })
