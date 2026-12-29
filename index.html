@@ -1282,7 +1282,486 @@ td input {
 }
 
 </style>
-<meta name="alarm-release" content="d3a02516c808e6b7f902">
+<style>
+.labActions,
+#listen,
+.soundHeader,
+#soundSource > div:first-child,
+#soundImport.loaded,
+.fileActions,
+#soundGroups,
+#soundOptions,
+#soundLevels,
+.soundTransport,
+.trackLabel,
+.fileLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#listen {
+  gap: 6px;
+  border: 1px solid #d2e3f6;
+  color: #075cb6;
+  background: #f2f8ff;
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#listen:hover {
+  background: #e5f1ff;
+  border-color: #85b6ee;
+}
+#soundLab {
+  color: var(--ink);
+  background: white;
+  border: 1px solid #d6e1ef;
+  padding: 21px 26px 18px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  width: min(620px, 94vw);
+  max-width: none;
+  border-radius: 20px;
+  box-shadow: 0 24px 85px #0b254638;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#soundLab::backdrop {
+  background: #0d23436b;
+}
+#soundLab p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#soundLab button {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 9px 12px;
+}
+#soundLab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#soundLab :is(button, input, select, a):focus-visible {
+  outline: 3px solid #2f86ef;
+  outline-offset: 2px;
+}
+.soundHeader,
+.trackLabel,
+.fileLabel,
+#soundImport.loaded {
+  justify-content: space-between;
+}
+.soundHeader small {
+  font-size: 13px;
+  letter-spacing: 0.1px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.soundHeader h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 2px 0 0;
+}
+#soundLab #soundClose {
+  font-size: 25px;
+  font-weight: 400;
+  border: 0;
+  align-self: flex-start;
+  line-height: 1;
+  padding: 5px 9px;
+  color: #47617b;
+}
+#soundSource {
+  border-left: 3px solid #4386d1;
+  background: #f3f8ff;
+  padding: 10px 14px;
+  margin-top: 14px;
+  border-radius: 0 10px 10px 0;
+}
+#soundSource > div:first-child {
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#soundSource a {
+  font-weight: 600;
+  color: #005bb8;
+}
+#soundSource a:hover {
+  text-decoration: underline;
+}
+#soundSource .sourceName {
+  color: #173b64;
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#soundLab small,
+.soundFooter {
+  color: #52657a;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+#soundImport:not(.loaded) {
+  border: 1.5px dashed #afc9e6;
+  border-radius: 14px;
+  background: #fbfdff;
+  margin: 17px 0;
+  padding: 23px 14px;
+  text-align: center;
+}
+#soundEmpty svg {
+  display: block;
+  margin: 0 auto 10px;
+  color: #176ec5;
+}
+#soundEmpty b {
+  font-size: 17px;
+}
+#soundLab #soundEmpty p {
+  margin: 6px auto 14px;
+  font-size: 13px;
+  color: #4f6279;
+}
+.fileActions {
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+}
+#soundLab #chooseSounds.primary {
+  padding: 11px 18px;
+}
+#soundImport.loaded {
+  margin: 14px 0;
+}
+#soundImport.loaded button {
+  padding: 6px 10px;
+  color: #075bb2;
+}
+#soundImport.loaded #clearSounds {
+  color: #506076;
+  border: 0;
+}
+#soundLoaded small {
+  display: block;
+}
+#soundError {
+  color: #923b05;
+  background: #fff4e4;
+  padding: 9px 13px;
+  border-radius: 9px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+#soundGroups {
+  border-radius: 11px;
+  gap: 3px;
+  padding: 4px;
+  background: #eef2f7;
+}
+#soundGroups button {
+  flex: 1;
+  padding: 8px 3px;
+  background: transparent;
+  border: 0;
+  color: #4d6076;
+}
+#soundGroups [aria-pressed='true'] {
+  background: white;
+  color: #065fb9;
+  box-shadow: 0 1px 4px #34455e22;
+  border-radius: 8px;
+}
+#soundOptions {
+  margin: 11px 0;
+  flex-wrap: wrap;
+}
+#soundLevels {
+  flex: 1 0 auto;
+  gap: 7px;
+}
+#soundLevels button {
+  flex: 1;
+  min-width: 80px;
+  color: #455870;
+  padding: 8px 9px;
+  font-size: 13px;
+}
+#soundLevels button[aria-pressed='true'] {
+  background: var(--soft);
+  color: #005ebf;
+  border-color: #8bbbee;
+}
+#soundCategory {
+  flex: 1 1 192px;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.soundPlayer {
+  border: 1px solid #d7e4f2;
+  background: #f6faff;
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+#soundName {
+  font-size: 15px;
+  color: #163d66;
+}
+#soundTime {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.trackWave {
+  position: relative;
+  margin: 7px 0 11px;
+  height: 78px;
+}
+.trackWave svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#soundSeek {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+}
+#soundSeek::-webkit-slider-thumb {
+  appearance: none;
+  height: 78px;
+  width: 2px;
+  background: #0064cc;
+  border: 0;
+  border-radius: 4px;
+}
+#soundSeek::-moz-range-thumb {
+  height: 78px;
+  width: 2px;
+  background: #0064cc;
+  border: 0;
+  border-radius: 4px;
+}
+#soundSeek::-moz-range-track {
+  background: transparent;
+}
+.soundTransport label {
+  font-weight: 500;
+  font-size: 13px;
+  margin: 0 0 0 auto;
+  color: #3e536e;
+}
+.soundTransport button,
+.soundTransport label {
+  white-space: nowrap;
+}
+#soundVolume {
+  width: 25%;
+  max-width: 121px;
+  min-width: 48px;
+  margin: 0;
+  cursor: pointer;
+}
+#volumeValue {
+  text-align: right;
+  width: 33px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fileLabel {
+  font-size: 12px;
+  color: #50677d;
+  margin-top: 11px;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+#soundFilename {
+  overflow-wrap: anywhere;
+}
+#soundLab #soundTip {
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: #3e566f;
+}
+.soundFooter {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+  padding-top: 12px;
+}
+@media (max-width: 850px) {
+  .labActions {
+    gap: 6px;
+  }
+  #listen {
+    padding: 6px 9px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #listen svg {
+    height: 16px;
+    width: 16px;
+  }
+}
+@media (max-width: 550px) {
+  .toolbar #reset {
+    font-size: 0;
+    line-height: 0;
+    padding: 7px;
+    color: #1a62ac;
+  }
+  .toolbar #reset::after {
+    content: '↺';
+    font-size: 21px;
+    line-height: 1;
+  }
+  #listenText:lang(zh-CN) {
+    font-size: 0;
+  }
+  #listenText:lang(zh-CN)::after {
+    content: '试听';
+    font-size: 13px;
+  }
+  #soundLab {
+    padding: 17px 15px 14px;
+    border-radius: 16px;
+    max-height: 94dvh;
+  }
+  .soundHeader h2 {
+    font-size: 21px;
+  }
+  #soundLab p,
+  #soundSource .sourceName {
+    font-size: 13px;
+  }
+  #soundSource {
+    margin-top: 11px;
+    padding: 9px 10px;
+  }
+  #soundSource > div:first-child {
+    gap: 2px 6px;
+  }
+  #soundLab small,
+  .soundFooter {
+    font-size: 12px;
+  }
+  #soundImport.loaded {
+    gap: 5px;
+    margin: 12px 0;
+  }
+  #soundImport.loaded button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  #soundGroups button {
+    font-size: 12px;
+  }
+  #soundGroups:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #soundOptions {
+    gap: 7px;
+  }
+  #soundLevels button {
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .soundPlayer {
+    padding: 12px;
+  }
+  .soundTransport {
+    gap: 6px;
+  }
+  #soundLab .soundTransport button {
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  #soundName {
+    font-size: 14px;
+  }
+  .trackWave {
+    height: 63px;
+  }
+  #soundSeek::-webkit-slider-thumb {
+    height: 63px;
+  }
+  #soundSeek::-moz-range-thumb {
+    height: 63px;
+  }
+  .soundTransport label {
+    font-size: 12px;
+  }
+  #soundVolume {
+    width: 21%;
+  }
+  .fileLabel {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 380px) {
+  .labActions {
+    gap: 2px;
+  }
+  #listen {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .toolbar b:lang(en) {
+    font-size: 13px;
+  }
+  #soundLab {
+    padding: 15px 12px;
+  }
+  .soundPlayer {
+    padding: 10px;
+  }
+  .soundTransport label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #soundVolume {
+    margin-left: auto;
+  }
+  #soundLab .soundTransport button {
+    padding: 9px 8px;
+  }
+  #soundLab .trackLabel {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  #soundLevels {
+    gap: 4px;
+  }
+  #soundLevels button {
+    font-size: 12px;
+  }
+  #soundImport.loaded button {
+    padding: 6px;
+  }
+  #soundGroups button {
+    font-size: 11.5px;
+  }
+}
+
+</style>
+<meta name="alarm-release" content="30c7215f181ae084244a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1598,7 +2077,16 @@ td input {
  </div>
 </header>
 <main id="lab">
- <section class="toolbar"><button id="catalog">☰ 实验目录</button><b id="heading"></b><button id="reset">↺ 重置实验</button></section>
+ <section class="toolbar">
+  <button id="catalog">☰ 实验目录</button><b id="heading"></b>
+  <div class="labActions">
+   <button id="listen" aria-controls="soundLab" aria-haspopup="dialog">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-15v10M21 10v4"/></svg>
+    <span id="listenText"></span>
+   </button>
+   <button id="reset">↺ 重置实验</button>
+  </div>
+ </section>
  <section id="workspace">
   <aside id="menu"></aside>
   <article>
@@ -1645,6 +2133,7 @@ td input {
 </main>
 <dialog id="sheet"><form method="dialog"><button id="closeSheet">关闭 ×</button></form><div id="rows"></div></dialog>
 <dialog id="coordinates" aria-labelledby="coordinateTitle"></dialog>
+<dialog id="soundLab" aria-labelledby="soundTitle"></dialog>
 <main id="reference" hidden></main>
 <script>
 /* Only finite choices and bounded demonstration settings belong here.
@@ -1833,6 +2322,7 @@ function localizeFrame() {
   const text = {
     catalog: ['☰ 实验目录', '☰ Labs'],
     reset: ['↺ 重置实验', '↺ Reset'],
+    listenText: ['报警试听', 'Sounds'],
     labels: ['标注', 'Labels'],
     top: ['俯视', 'Top'],
     home: ['复位视角', 'Home'],
@@ -1853,10 +2343,14 @@ function localizeFrame() {
     dismiss: ['收起组件解说', 'Hide lab guide'],
     minus: ['缩小', 'Zoom out'],
     plus: ['放大', 'Zoom in'],
-    speed: ['演示速度', 'Playback speed']
+    speed: ['演示速度', 'Playback speed'],
+    listen: ['报警声试听', 'Listen to alarm sounds'],
+    reset: ['重置实验', 'Reset lab']
   }
   for (const [id, labels] of Object.entries(attrs)) $(id).setAttribute('aria-label', tr(...labels))
   $('expand').title = tr('放大场景', 'Expand scene')
+  $('listen').title = $('listen').getAttribute('aria-label')
+  $('reset').title = $('reset').getAttribute('aria-label')
   $('std').value = edition
   $('std').title = editionName()
   const headings = tr(
@@ -7683,7 +8177,7 @@ function renderTime() {
       '',
       '从左至右，允许响应的时间逐渐增加',
       '',
-      '听觉状态由文字模拟，不播放实际声音',
+      '此处显示听觉状态，点“报警试听”可单独听样音',
       '切换操作步骤，观察信号变化',
       '蓝色为测试声级，绿色为背景（含信息信号）'
     ],
@@ -7692,7 +8186,7 @@ function renderTime() {
       '',
       'More response time from left to right',
       '',
-      'Silent demonstration of audio status',
+      'Audio status only. Select Sounds to listen to samples.',
       'Change steps to compare outputs',
       'Blue · test level. Green · background including information signals.'
     ]
@@ -8168,7 +8662,7 @@ function refreshStudy() {
         : tr('台架 · 驱动信号', 'Bench · drive')
       : spl
         ? surfaceName(layoutNow()) + ' · ' + pointName(state.point)
-        : c.room + tr('　/　教学示意 · 无声', ' · Silent demo')
+        : c.room + tr('　/　教学示意', ' · Training view')
   $('view').textContent = !labScene
     ? tr('二维示意', '2D')
     : spatial
@@ -8559,6 +9053,703 @@ $('record').onclick = showSheet
 
 </script>
 <script>
+// An in-memory reader for the small WAV archive. Never extract paths or use the network.
+const signalFiles = (() => {
+  const MiB = 1024 * 1024
+  const maxFile = 8 * MiB
+  const maxTotal = 32 * MiB
+  const categories = {
+    cardiovascular: ['心血管', 'Cardiovascular'],
+    oxygenation: ['氧合', 'Oxygenation'],
+    ventilation: ['通气', 'Ventilation'],
+    temperature: ['温度 / 能量传递', 'Temperature / energy delivery'],
+    drug_delivery: ['药物输送', 'Drug delivery'],
+    perfusion: ['人工灌注', 'Artificial perfusion'],
+    failure: ['设备 / 供给故障', 'Equipment / supply failure']
+  }
+  const levels = ['high', 'medium', 'low']
+  function describe(name) {
+    // A distributed medium-priority sample spells ventilation with a transposition.
+    const stem = name.slice(0, -4).toLowerCase().replace('ventliation', 'ventilation')
+    if (levels.includes(stem)) return { group: 'pointer', level: levels.indexOf(stem) }
+    const prefix = /^(hp|mp)[-_]/.exec(stem)
+    const category = prefix ? stem.slice(prefix[0].length) : stem
+    if (!Object.hasOwn(categories, category)) return { group: 'local' }
+    if (!prefix) return { group: 'icon', category }
+    return { group: 'combined', category, level: prefix[1] === 'hp' ? 0 : 1 }
+  }
+
+  const requireValid = (ok, reason = 'invalid') => {
+    if (!ok) throw new Error(reason)
+  }
+  const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+    for (let i = 0; i < 8; i++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0)
+    return value
+  })
+  function crc32(bytes) {
+    let crc = 0xffffffff
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255]
+    return (crc ^ 0xffffffff) >>> 0
+  }
+
+  async function expand(bytes, size) {
+    let stream
+    try {
+      stream = new DecompressionStream('deflate-raw')
+    } catch {
+      throw new Error('unzip')
+    }
+    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader()
+    const result = new Uint8Array(size)
+    let offset = 0
+    try {
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        requireValid(value.length <= size - offset, 'limits')
+        result.set(value, offset)
+        offset += value.length
+      }
+      requireValid(offset === size)
+      return result
+    } finally {
+      await reader.cancel().catch(() => {})
+    }
+  }
+
+  // Standard ZIP central directory, single volume, stored or deflated members only.
+  async function unpack(buffer) {
+    const data = new DataView(buffer)
+    const u16 = (pos) => data.getUint16(pos, true)
+    const u32 = (pos) => data.getUint32(pos, true)
+    let end = buffer.byteLength - 22
+    const min = Math.max(0, end - 65535)
+    while (end >= min && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== buffer.byteLength)) end--
+    requireValid(end >= min && !u32(end + 4) && u16(end + 8) === u16(end + 10))
+    const count = u16(end + 10)
+    let offset = u32(end + 16)
+    const start = offset
+    requireValid(count <= 128 && offset + u32(end + 12) === end, 'limits')
+    const files = []
+    let total = 0
+    for (let i = 0; i < count; i++) {
+      requireValid(offset + 46 <= end && u32(offset) === 0x02014b50)
+      const info = offset
+      const length = u16(info + 28)
+      offset += 46 + length + u16(info + 30) + u16(info + 32)
+      requireValid(offset <= end)
+      const path = new TextDecoder().decode(new Uint8Array(buffer, info + 46, length))
+      const name = path.split(/[\\/]/).pop()
+      if (!/\.wav$/i.test(name) || name.startsWith('.') || describe(name).group === 'local') continue
+      const method = u16(info + 10)
+      const compressed = u32(info + 20)
+      const size = u32(info + 24)
+      const header = u32(info + 42)
+      total += size
+      requireValid(size > 0 && size <= maxFile && total <= maxTotal && files.length < 24, 'limits')
+      requireValid(!(u16(info + 8) & 1) && (method === 0 || method === 8), 'unzip')
+      requireValid(header + 30 <= start && u32(header) === 0x04034b50 && u16(header + 8) === method)
+      const body = header + 30 + u16(header + 26) + u16(header + 28)
+      requireValid(body + compressed <= start)
+      const bytes = new Uint8Array(buffer, body, compressed)
+      const decoded = method === 0 ? bytes : await expand(bytes, size)
+      requireValid(decoded.length === size && crc32(decoded) === u32(info + 16))
+      files.push({ name, bytes: decoded })
+    }
+    requireValid(files.length, 'empty')
+    return files
+  }
+
+  function readWave({ name, bytes }) {
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    requireValid(
+      data.byteLength >= 44 && data.getUint32(0) === 0x52494646 && data.getUint32(8) === 0x57415645,
+      'wav'
+    )
+    let format, sound, length
+    const limit = data.getUint32(4, true) + 8
+    requireValid(limit <= bytes.length, 'wav')
+    for (let at = 12; at + 8 <= limit; ) {
+      const tag = data.getUint32(at)
+      const size = data.getUint32(at + 4, true)
+      const start = at + 8
+      requireValid(start + size <= limit, 'wav')
+      if (tag === 0x666d7420 && size >= 16) format = start // fmt
+      if (tag === 0x64617461) {
+        sound = start
+        length = size
+      } // data
+      at = start + size + (size % 2)
+    }
+    requireValid(format && sound && length, 'wav')
+    const channels = data.getUint16(format + 2, true)
+    const rate = data.getUint32(format + 4, true)
+    const frames = length / (channels * 2)
+    requireValid(
+      data.getUint16(format, true) === 1 &&
+        data.getUint16(format + 14, true) === 16 &&
+        (channels === 1 || channels === 2) &&
+        rate >= 8000 &&
+        rate <= 96000 &&
+        Number.isInteger(frames),
+      'wav'
+    )
+    requireValid(frames <= rate * 30, 'limits')
+    const audio = new AudioBuffer({ length: frames, numberOfChannels: channels, sampleRate: rate })
+    const peaks = new Float32Array(320)
+    for (let ch = 0; ch < channels; ch++) {
+      const samples = audio.getChannelData(ch)
+      for (let i = 0; i < frames; i++) {
+        const value = data.getInt16(sound + 2 * (i * channels + ch), true) / 32768
+        samples[i] = value
+        const bin = Math.floor((i * peaks.length) / frames)
+        peaks[bin] = Math.max(peaks[bin], Math.abs(value))
+      }
+    }
+    return { name, ...describe(name), audio, peaks }
+  }
+
+  async function load(selection) {
+    requireValid(typeof AudioBuffer === 'function' && typeof AudioContext === 'function', 'unsupported')
+    const files = Array.from(selection)
+    const extension = (file) => file.name.split('.').pop().toLowerCase()
+    requireValid(
+      files.length && files.length <= 32 && files.reduce((n, f) => n + f.size, 0) <= maxTotal,
+      'limits'
+    )
+    let entries = []
+    if (files.length === 1 && (files[0].type === 'application/zip' || extension(files[0]) === 'zip')) {
+      entries = await unpack(await files[0].arrayBuffer())
+    } else {
+      for (const file of files) {
+        requireValid(extension(file) === 'wav', 'type')
+        requireValid(file.size <= maxFile, 'limits')
+        entries.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })
+      }
+    }
+    const signals = entries.map(readWave)
+    const keys = signals.map((v) =>
+      [v.group, v.level, v.category, v.group === 'local' ? v.name : ''].join('/')
+    )
+    requireValid(new Set(keys).size === keys.length, 'duplicate')
+    return signals
+  }
+  return { load, categories }
+})()
+
+</script>
+<script>
+// Only a deliberate Play gesture creates a live audio context. No file URLs or network requests.
+function createSoundTransport(report) {
+  let context, gain, node, track, frame
+  let offset = 0
+  let origin = 0
+  let volume = 15
+  let attempt = 0
+
+  function position() {
+    return node ? Math.min(track.duration, context.currentTime - origin) : offset
+  }
+
+  function draw() {
+    if (!track) return
+    const t = position()
+    const fraction = t / track.duration
+    $('waveProgress').setAttribute('width', String(640 * fraction))
+    $('soundSeek').value = String(fraction * 1000)
+    $('soundSeek').setAttribute('aria-valuetext', t.toFixed(2) + ' s')
+    $('soundTime').textContent = t.toFixed(2) + ' / ' + track.duration.toFixed(2) + ' s'
+    if (node) frame = requestAnimationFrame(draw)
+  }
+
+  function display() {
+    $('soundPlay').textContent = node ? tr('Ⅱ  暂停', 'Ⅱ  Pause') : tr('▶  播放', '▶  Play')
+    $('soundPlay').setAttribute('aria-pressed', String(!!node))
+    $('soundStop').disabled = !node && !offset
+    cancelAnimationFrame(frame)
+    draw()
+  }
+
+  function stop(at = 0) {
+    attempt++
+    if (node) {
+      node.onended = null
+      node.stop()
+      node.disconnect()
+      node = null
+    }
+    offset = at
+    display()
+  }
+
+  async function play() {
+    const ticket = ++attempt
+    try {
+      if (!context || context.state === 'closed') {
+        context = new AudioContext()
+        gain = context.createGain()
+        gain.connect(context.destination)
+      }
+      if (context.state !== 'running') await context.resume()
+      if (attempt !== ticket || !$('soundLab').open || document.hidden) return
+      if (offset >= track.duration) offset = 0
+      gain.gain.cancelScheduledValues(context.currentTime)
+      gain.gain.value = volume / 100
+      const next = context.createBufferSource()
+      next.buffer = track
+      next.connect(gain)
+      next.onended = () => {
+        if (node !== next) return
+        next.disconnect()
+        node = null
+        offset = track.duration
+        display()
+      }
+      origin = context.currentTime - offset
+      next.start(0, offset)
+      node = next
+      report('')
+      display()
+    } catch {
+      if (attempt !== ticket) return
+      stop()
+      report(tr('未能播放，请检查浏览器的声音权限。', 'Playback failed. Check browser audio permissions.'))
+    }
+  }
+
+  function select(signal) {
+    stop()
+    track = signal?.audio
+    if (!signal) {
+      $('soundBars').removeAttribute('d')
+      for (const id of ['soundName', 'soundFilename', 'soundFormat', 'soundTime', 'soundTip'])
+        $(id).textContent = ''
+      return
+    }
+    // Draw the peak envelope of the chosen WAV. The horizontal scale is its own duration.
+    const bars = Array.from(signal.peaks, (amplitude, i) => {
+      const h = Math.max(0.6, 42 * amplitude)
+      return 'M' + (2 * i + 1) + ' ' + (44 - h).toFixed(1) + 'v' + (2 * h).toFixed(1)
+    })
+    $('soundBars').setAttribute('d', bars.join(''))
+    $('soundVolume').value = String(volume)
+    $('volumeValue').textContent = volume + '%'
+    display()
+  }
+
+  function bind() {
+    $('soundPlay').onclick = () => (node ? stop(position()) : play())
+    $('soundStop').onclick = () => stop()
+    $('soundSeek').oninput = (event) => {
+      const resume = !!node
+      stop((Number(event.target.value) * track.duration) / 1000)
+      if (resume && offset < track.duration) void play()
+    }
+    $('soundVolume').oninput = (event) => {
+      volume = Number(event.target.value)
+      $('volumeValue').textContent = volume + '%'
+      if (gain) gain.gain.setTargetAtTime(volume / 100, context.currentTime, 0.012)
+    }
+  }
+
+  function close() {
+    stop()
+    if (context) {
+      void context.close().catch(() => {})
+      context = gain = null
+    }
+    volume = 15
+  }
+  return { bind, select, stop, close }
+}
+
+const alarmSounds = (() => {
+  const catalogue = 'https://www.iso.org/committee/52012.html?view=documents'
+  const title = 'IEC 60601-1-8 auditory alarm signal files'
+  const dialog = $('soundLab')
+  const player = createSoundTransport(report)
+  const groups = {
+    pointer: ['听觉指针', 'Pointers'],
+    icon: ['听觉图标', 'Icons'],
+    combined: ['组合音', 'Combined'],
+    local: ['其他 WAV', 'Other WAV']
+  }
+  const priorities = () => tr(['高优先级', '中优先级', '低优先级'], ['High', 'Medium', 'Low'])
+  let sounds = []
+  let current
+  let level = 0
+  let category = 'cardiovascular'
+  let fromLibrary = false
+  let revision = 0
+
+  function contents() {
+    const close = tr('关闭', 'Close')
+    return `<div class="soundHeader">
+      <div><small>IEC 60601-1-8 Ed. 2.2  ·  ${tr('附录 G', 'Annex G')}</small>
+        <h2 id="soundTitle" tabindex="-1" autofocus>${tr('报警声试听', 'Alarm sounds')}</h2></div>
+      <button id="soundClose" aria-label="${close}" title="${close}">×</button>
+    </div>
+    <p class="soundIntro">${tr(
+      '听觉指针提示紧迫程度，听觉图标提示报警类别。请在非临床环境低音量试听。',
+      'Pointers convey urgency. Icons identify the category. Listen at low volume outside clinical areas.'
+    )}</p>
+    <div id="soundSource">
+      <div><b>${tr('资料出处', 'Source')}</b> <a href="${catalogue}" rel="noreferrer noopener" target="_blank">ISO/TC 121/SC 3 · ${tr('公开资料', 'Public material')} ↗</a></div>
+      <div class="sourceName">${title}</div>
+      <small>${tr('在 ISO 目录中选择同名条目，遵循页面使用条件。', 'Find this title in the ISO catalogue and follow the terms on that page.')}</small>
+    </div>
+    <div id="soundImport">
+      <input hidden id="soundFiles" type="file" multiple accept="application/zip,application/x-zip-compressed,audio/wav,audio/x-wav,.wav">
+      <div id="soundEmpty">
+        <svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12V8a4 4 0 0 1 4-4h11l9 9v4M23 4v9h9M7 31v1a4 4 0 0 0 4 4h17a4 4 0 0 0 4-4v-3M4 22v3m5-6v9m5-13v16m5-12v9m5-7v5m5-4v2m5-3v2"/></svg>
+        <b>${tr('从本机载入报警声', 'Open sounds from your device')}</b>
+        <p>${tr('选择或拖入 ZIP 声音包，也可以多选 16 位 PCM WAV。', 'Choose or drop the ZIP archive or one or more 16-bit PCM WAV files.')}</p>
+      </div>
+      <div id="soundLoaded" hidden><b id="soundCount"></b><small id="soundOrigin"></small></div>
+      <div class="fileActions"><button id="chooseSounds"></button><button id="clearSounds" hidden>${tr('清空', 'Clear')}</button></div>
+    </div>
+    <div id="soundError" role="alert" hidden></div>
+    <div id="soundControls" hidden>
+      <div id="soundGroups" role="group" aria-label="${tr('声音类型', 'Sound type')}"></div>
+      <div id="soundOptions">
+        <div id="soundLevels" role="group" aria-label="${tr('报警优先级', 'Alarm priority')}"></div>
+        <select id="soundCategory" aria-label="${tr('报警类别', 'Alarm category')}"></select>
+      </div>
+      <div class="soundPlayer">
+        <div class="trackLabel"><b id="soundName"></b><small id="soundTime"></small></div>
+        <div class="trackWave">
+          <svg viewBox="0 0 640 88" preserveAspectRatio="none" aria-hidden="true">
+            <defs><path id="soundBars" fill="none" stroke-width="1.5"/><clipPath id="soundClip"><rect id="waveProgress" width="0" height="88"/></clipPath></defs>
+            <path d="M0 44H640" stroke="#c6dcef"/>
+            <use href="#soundBars" stroke="#82acd4"/>
+            <use href="#soundBars" stroke="#0064cc" clip-path="url(#soundClip)"/>
+          </svg>
+          <input id="soundSeek" type="range" min="0" max="1000" value="0" aria-label="${tr('试听进度', 'Playback position')}">
+        </div>
+        <div class="soundTransport">
+          <button class="primary" id="soundPlay"></button>
+          <button id="soundStop">${tr('■  停止', '■  Stop')}</button>
+          <label for="soundVolume">${tr('音量', 'Volume')}</label>
+          <input type="range" id="soundVolume" min="0" max="100" value="15">
+          <output id="volumeValue" for="soundVolume">15%</output>
+        </div>
+        <div class="fileLabel"><span id="soundFilename"></span><span id="soundFormat"></span></div>
+      </div>
+      <p id="soundTip"></p>
+    </div>
+    <div class="soundFooter">
+      <span id="soundPrivacy"></span>
+      <span>${tr(
+        '试听不改变当前实验的测试依据，播放音量不能用于声压级判定。',
+        'Your test edition stays unchanged. Playback cannot establish sound pressure level.'
+      )}</span>
+    </div>`
+  }
+
+  function report(text) {
+    $('soundError').hidden = !text
+    $('soundError').textContent = text
+  }
+
+  function button(text, active, action) {
+    const item = document.createElement('button')
+    item.textContent = text
+    item.setAttribute('aria-pressed', String(active))
+    item.onclick = () => {
+      const restoreFocus = document.activeElement === item
+      const row = item.parentElement
+      action()
+      if (restoreFocus) row.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    }
+    return item
+  }
+
+  function choose(group) {
+    const candidates = sounds.filter((s) => s.group === group)
+    if (!candidates.length) return
+    const match =
+      candidates.find((s) => s.level === level && s.category === category) ||
+      candidates.find((s) => s.category === category) ||
+      candidates.find((s) => s.level === level) ||
+      candidates[0]
+    select(match)
+  }
+
+  function select(item) {
+    current = item
+    const { group, audio } = item
+    if (item.level != null) level = item.level
+    if (item.category) category = item.category
+    report('')
+    const groupButtons = $('soundGroups')
+    groupButtons.replaceChildren()
+    for (const [key, label] of Object.entries(groups)) {
+      const count = sounds.filter((s) => s.group === key).length
+      if (!count) continue
+      const btn = button(tr(...label) + ' · ' + count, key === group, () => choose(key))
+      btn.dataset.group = key
+      groupButtons.append(btn)
+    }
+
+    const levels = $('soundLevels')
+    levels.replaceChildren()
+    levels.hidden = item.level == null
+    if (!levels.hidden) {
+      for (const [i, label] of priorities().entries()) {
+        if (group === 'combined' && i === 2) continue
+        const next = sounds.find((s) => s.group === group && s.level === i && s.category === item.category)
+        const btn = button(label, level === i, () => select(next))
+        btn.dataset.priority = String(i)
+        btn.disabled = !next
+        levels.append(btn)
+      }
+    }
+
+    const picker = $('soundCategory')
+    picker.replaceChildren()
+    picker.hidden = group === 'pointer'
+    if (group === 'local') {
+      for (const s of sounds.filter((s) => s.group === group)) picker.add(new Option(s.name, s.name))
+      picker.setAttribute('aria-label', tr('本机文件', 'Local file'))
+      picker.value = item.name
+      picker.onchange = () => select(sounds.find((s) => s.group === group && s.name === picker.value))
+    } else if (!picker.hidden) {
+      for (const [id, label] of Object.entries(signalFiles.categories)) {
+        if (sounds.some((s) => s.group === group && s.category === id))
+          picker.add(new Option(tr(...label), id))
+      }
+      picker.setAttribute('aria-label', tr('报警类别', 'Alarm category'))
+      picker.value = category
+      picker.onchange = () => {
+        category = picker.value
+        choose(group)
+      }
+    }
+
+    const label =
+      group === 'local'
+        ? tr('本机录音', 'Local recording')
+        : [
+            priorities()[item.level],
+            item.category ? tr(...signalFiles.categories[category]) : tr('听觉指针', 'pointer')
+          ]
+            .filter(Boolean)
+            .join(' · ')
+    $('soundName').textContent = label
+    $('soundFilename').textContent = item.name
+    $('soundFormat').textContent =
+      audio.sampleRate / 1000 +
+      ' kHz · 16 bit · ' +
+      (audio.numberOfChannels === 1 ? tr('单声道', 'Mono') : tr('立体声', 'Stereo'))
+    const tips = {
+      pointer: tr(
+        '比较高、中、低优先级的节奏。这里显示的是所选文件的波形，时长包含文件内的静音。',
+        'Compare the pulse rhythms. The waveform and duration include any silence in the file.'
+      ),
+      icon: tr(
+        '先听类别的声音特征，再切换到组合音，比较加入优先级指针后的变化。',
+        'Listen for the category cue, then switch to Combined to hear it with a priority pointer.'
+      ),
+      combined: tr(
+        '保持类别不变，比较高、中优先级。这里直接播放组合文件，低优先级请听单独的指针。',
+        'Compare high and medium priority in the same category. These are pre-mixed files. For low priority, select Pointers.'
+      ),
+      local: tr(
+        '文件名不属于上述声音包的已知类别。仅按本机录音播放。',
+        'This filename has no recognized category in the referenced set. It is played as a local recording.'
+      )
+    }
+    $('soundTip').textContent = tips[group]
+    player.select(item)
+  }
+
+  function render() {
+    const ready = !!sounds.length
+    $('soundImport').classList.toggle('loaded', ready)
+    $('soundEmpty').hidden = ready
+    $('soundLoaded').hidden = !ready
+    $('clearSounds').hidden = !ready
+    $('soundControls').hidden = !ready
+    $('chooseSounds').classList.toggle('primary', !ready)
+    $('chooseSounds').textContent = ready ? tr('更换', 'Replace') : tr('选择 ZIP 或 WAV', 'Choose ZIP or WAV')
+    $('soundCount').textContent =
+      (fromLibrary ? tr('本机资料库', 'Local library') : tr('本机选择', 'Local selection')) +
+      ' · ' +
+      sounds.length +
+      tr(' 段', sounds.length === 1 ? ' clip' : ' clips')
+    $('soundOrigin').textContent = tr(
+      '按文件名分组，来源以所选文件为准。',
+      'Groups use filenames. Check the source.'
+    )
+    $('soundPrivacy').textContent = fromLibrary
+      ? tr('录音来自本机资料版，不会上传。', 'Audio is read from your private copy and never uploaded.')
+      : tr(
+          '文件仅在本页读取，不上传、不缓存，刷新后需重选。',
+          'Files stay in this tab. No uploads or saved copies. Choose them again after reloading.'
+        )
+    if (ready) {
+      if (current) select(current)
+      else choose(Object.keys(groups).find((key) => sounds.some((s) => s.group === key)))
+    } else {
+      // Release per-track button closures, filenames and derived waveform data on Clear.
+      for (const id of ['soundGroups', 'soundLevels', 'soundCategory']) $(id).replaceChildren()
+      $('soundCategory').onchange = null
+      player.select(null)
+    }
+  }
+
+  function busy(loading) {
+    $('chooseSounds').disabled = loading
+    $('clearSounds').disabled = loading
+    $('soundControls').inert = loading
+    if (loading) $('chooseSounds').textContent = tr('正在读取…', 'Reading…')
+  }
+
+  async function loadFiles(files, privateCopy = false) {
+    if (!files.length) return
+    const ticket = ++revision
+    player.stop()
+    report('')
+    busy(true)
+    try {
+      const next = await signalFiles.load(files)
+      if (ticket !== revision) return
+      sounds = next
+      current = null
+      fromLibrary = privateCopy
+      category = 'cardiovascular'
+      level = lesson < 2 ? state.level : 0
+      render()
+    } catch (error) {
+      if (ticket !== revision) return
+      render()
+      const errors = {
+        limits: tr(
+          '文件过大。请选择原始声音包或时长不超过 30 秒的短 WAV。',
+          'Choose the original sound archive or short WAV files up to 30 seconds.'
+        ),
+        unzip: tr(
+          '请先在本机解压，再多选其中的 WAV 文件。',
+          'Extract the archive on your device, then select the WAV files.'
+        ),
+        empty: tr(
+          '压缩包内没有识别到这套报警声。可解压后直接选择 WAV。',
+          'No recognized alarm samples in this archive. Extract it and select WAV files instead.'
+        ),
+        type: tr('请单选一个 ZIP，或多选 WAV 文件。', 'Choose one ZIP or one or more WAV files.'),
+        duplicate: tr('有重复的声音，请只选择一套文件。', 'Duplicate sounds found. Choose just one set.'),
+        wav: tr('请使用完整的 16 位 PCM WAV 文件。', 'Choose intact 16-bit PCM WAV files.'),
+        unsupported: tr('当前浏览器不支持所需的音频功能。', 'This browser lacks the required audio features.')
+      }
+      report(
+        errors[error.message] ||
+          tr(
+            '不能读取该文件。请检查文件是否完整，或解压后选择 WAV。',
+            'Unable to read the file. Check it or select extracted WAV files.'
+          )
+      )
+    } finally {
+      if (ticket === revision) busy(false)
+    }
+  }
+
+  let privateOpened = false
+  function open() {
+    if (dialog.open) return
+    running = false
+    renderTime()
+    dialog.innerHTML = contents()
+    player.bind()
+    const input = $('soundFiles')
+    $('chooseSounds').onclick = () => {
+      player.stop()
+      input.click()
+    }
+    input.onchange = () => {
+      const selected = Array.from(input.files)
+      input.value = ''
+      void loadFiles(selected)
+    }
+    $('clearSounds').onclick = () => {
+      revision++
+      player.close()
+      sounds = []
+      current = null
+      fromLibrary = false
+      report('')
+      render()
+      $('chooseSounds').focus()
+    }
+    $('soundClose').onclick = () => dialog.close()
+    render()
+    dialog.showModal()
+    dialog.scrollTop = 0
+    // Only the private viewer, built outside the repository, can supply this optional payload.
+    const archive = $('localAlarmArchive')
+    if (archive && location.protocol === 'file:' && !privateOpened) {
+      privateOpened = true
+      try {
+        const bytes = Uint8Array.from(atob(archive.textContent.trim()), (c) => c.charCodeAt(0))
+        void loadFiles([new File([bytes], title, { type: 'application/zip' })], true)
+      } catch {
+        report(
+          tr('本机资料库读取失败，请手动选择文件。', 'Local library unavailable. Choose a file instead.')
+        )
+      }
+    }
+  }
+
+  function init() {
+    $('listen').onclick = open
+    dialog.onclose = () => {
+      if (dialog.open) return
+      revision++
+      player.close()
+      if (!sounds.length) privateOpened = false
+    }
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return
+      const bounds = dialog.getBoundingClientRect()
+      if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      )
+        dialog.close()
+    })
+    dialog.addEventListener('dragover', (event) => {
+      if (event.dataTransfer.types.includes('Files')) {
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'copy'
+      }
+    })
+    dialog.addEventListener('drop', (event) => {
+      event.preventDefault()
+      void loadFiles(event.dataTransfer.files)
+    })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && dialog.open) player.stop()
+    })
+    window.addEventListener('pagehide', () => {
+      if (dialog.open) player.close()
+    })
+    if (query.get('listen') === '1' && query.get('install') !== '1') {
+      const url = new URL(location.href)
+      url.searchParams.delete('listen')
+      try {
+        history.replaceState(history.state, '', url)
+      } catch {
+        /* File URLs can block history changes. */
+      }
+      open()
+    }
+  }
+  return { init, catalogue }
+})()
+
+</script>
+<script>
 const ref = $('reference')
 const norm = (s) => s.toLowerCase().replace(/\s/g, '')
 const escapeText = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -8666,6 +9857,7 @@ function sourceCatalogue() {
     ['ISO 3744:2010', 'https://www.iso.org/standard/52055.html'],
     ['IEC AMD1:2012', 'https://webstore.iec.ch/en/publication/2597'],
     ['IEC Ed. 2.2', 'https://webstore.iec.ch/en/publication/67388'],
+    [tr('ISO/TC 121/SC 3 · 报警声文件', 'ISO/TC 121/SC 3 · Alarm sound files'), alarmSounds.catalogue],
     ['TRF 60601-1-8H:2020', 'https://webstore.iec.ch/en/publication/68242']
   ]
   return items
@@ -8856,6 +10048,7 @@ buildMonitor()
 progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
+alarmSounds.init()
 
 </script>
 <!--
