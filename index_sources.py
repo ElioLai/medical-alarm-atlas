@@ -12,7 +12,10 @@ import fitz
 project = Path(__file__).resolve().parent
 parser = ArgumentParser(description=__doc__)
 parser.add_argument('--library', type=Path, default=project.with_name(project.name + ' 本机资料'))
-parser.add_argument('--reuse', action='store_true', help='Keep the existing private index')
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--reuse', action='store_true', help='Keep the existing private index')
+mode.add_argument('--sources', nargs=4, metavar=('YY', 'IEC21', 'SLIDES', 'IEC2006'),
+                  help='Four file names in the private library, in link order')
 args = parser.parse_args()
 library = args.library.resolve()
 root = (library / '资料').resolve()
@@ -55,7 +58,7 @@ def slides(path):
 
 
 def pages(path):
-    if path.suffix == '.pptx':
+    if path.suffix.lower() == '.pptx':
         yield from slides(path)
     else:
         with fitz.open(path) as doc:
@@ -65,16 +68,36 @@ def pages(path):
                 yield re.sub(r'\s+', ' ', text).strip()
 
 
-files = ['YY 9706.108-2021清晰可搜索.pdf', 'IEC60601-1-8Y2012(EF).pdf',
-         '9706.108培训20241022.pptx', 'IEC 60601-1-8 2006.pdf']
+def source_names():
+    """Keep names and page mappings exclusively in the external library."""
+    names = args.sources
+    if not names and index.is_file():
+        try:
+            previous = index.read_text('utf8').strip().removeprefix('window.sources=').rstrip(';')
+            names = [item['name'] for item in json.loads(previous)[:4]]
+        except (ValueError, TypeError, KeyError):
+            parser.error('Cannot read the previous source order. Supply --sources to rebuild it.')
+    if not names or len(names) != 4:
+        parser.error('For first use, supply --sources with the four private file names.')
+    for name, suffix in zip(names, ('.pdf', '.pdf', '.pptx', '.pdf'), strict=True):
+        if not isinstance(name, str) or Path(name).name != name or Path(name).suffix.lower() != suffix:
+            parser.error('Expected file names in YY, IEC 2.1, training slides, IEC 2006 order.')
+        path = root / name
+        if path.resolve().parent != root or not path.is_file():
+            parser.error('Each selected file must be in the external library.')
+    return names
+
+
 if not args.reuse:
+    files = source_names()
     data = []
     for name in files:
         content = list(pages(root / name))
         print(name, len(content))
         data.append(dict(name=name, pages=content))
     for path in sorted(root.glob('*')):
-        if path.suffix in ('.pdf', '.pptx') and path.name not in files:
+        if (path.suffix.lower() in ('.pdf', '.pptx') and path.name not in files
+                and path.is_file() and path.resolve().parent == root):
             data.append(dict(name=path.name, pages=[], count=len(list(pages(path)))))
     index.write_text('window.sources=' + json.dumps(data, ensure_ascii=False), encoding='utf8')
 if not index.is_file():

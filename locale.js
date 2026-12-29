@@ -1,28 +1,8 @@
 /* The interface language and the test method are independent choices. */
 const query = new URLSearchParams(location.search)
-const preferenceKey = 'alarm-atlas:display'
-const appLaunch =
-  query.get('launch') === 'app' || navigator.standalone || matchMedia('(display-mode: standalone)').matches
-function displayPreferences() {
-  if (!appLaunch) return {}
-  try {
-    return JSON.parse(localStorage.getItem(preferenceKey)) || {}
-  } catch {
-    return {}
-  }
-}
-function saveDisplayPreferences() {
-  if (!/^https?:$/.test(location.protocol)) return
-  try {
-    localStorage.setItem(preferenceKey, JSON.stringify({ lang: tr('zh', 'en'), std: edition }))
-  } catch {
-    // A storage restriction must not prevent installation or changing language.
-  }
-}
-const previousDisplay = displayPreferences()
-let isEn = (query.get('lang') || previousDisplay.lang) === 'en'
-const initialEdition = query.get('std') || previousDisplay.std
-let edition = ['yy', 'iec21', 'iec22'].includes(initialEdition) ? initialEdition : 'yy'
+let isEn = ['zh', 'en'].includes(query.get('lang')) ? query.get('lang') === 'en' : progress.last.lang === 'en'
+const editions = ['yy', 'iec21', 'iec22']
+let edition = [query.get('std'), progress.last.std].find((value) => editions.includes(value)) || 'yy'
 const tr = (zh, en) => (isEn ? en : zh)
 const isH = () => edition === 'iec22'
 const editionName = () =>

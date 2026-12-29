@@ -217,8 +217,12 @@ def verify(target):
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
-        page.on('request',lambda req:errors.append('Unexpected resource '+req.url)
-                if any(s in req.url.lower() for s in ['.pdf','.ppt','search.js','.doc','file:///d:/emc64']) else None)
+        def check_request(req):
+            url = req.url.split('?', 1)[0]
+            if ((url.startswith('file:') and url != target)
+                    or any(s in url.lower() for s in ['.pdf','.ppt','search.js','.doc','.xls'])):
+                errors.append('Unexpected resource '+req.url)
+        page.on('request',check_request)
         response=page.goto(target+'?lang=en&std=iec22&spl=portable&point=10',timeout=30000)
         if target.startswith('https://'):
             assert response.status==200

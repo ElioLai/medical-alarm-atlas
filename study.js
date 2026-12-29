@@ -2,6 +2,7 @@ let activePart = 0,
   depth = 0,
   verdict = null,
   labScene = null
+$('labels').setAttribute('aria-pressed', String(progress.last.labels !== false))
 try {
   labScene = createLabScene()
 } catch (error) {
@@ -59,8 +60,8 @@ function envelope() {
     '" y="12" text-anchor="middle">td ' +
     s.ms +
     ' ms</text></svg>' +
-    slider('rise', tr('tr 占 td', 'Rise as % of td'), isH() ? 2 : 10, isH() ? 50 : 40, isH() ? 2 : 5, '%') +
-    slider('fall', 'tf', 5, 100, 5, ' ms') +
+    slider('rise', tr('tr 占 td', 'Rise as % of td'), '%') +
+    slider('fall', 'tf', ' ms') +
     '<p>' +
     tr('上升 10%→90% 为 ', 'Rise 10%→90% ') +
     riseMs.toFixed(1) +
@@ -121,8 +122,8 @@ function spectrum() {
     '</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
     bars +
     '<text x="12" y="112">0</text><text x="282" y="112">4000</text></svg>' +
-    slider('base', tr('模拟基频', 'Example fundamental'), 150, 1000, 50, ' Hz') +
-    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), 1, 7, 1, '') +
+    slider('base', tr('模拟基频', 'Example fundamental'), ' Hz') +
+    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), '') +
     '<p>' +
     detail +
     tr('峰高为示意。', ' Illustrative amplitudes.') +
@@ -326,6 +327,7 @@ function renderReader() {
   $('reader').innerHTML = html
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
+  progress.remember()
 }
 function refreshStudy() {
   const c = currentCourse()
@@ -406,7 +408,11 @@ $('view').onclick = () => {
   spatial = !spatial
   refreshStudy()
 }
-$('labels').onclick = () => $('labels').setAttribute('aria-pressed', String(labScene.labels()))
+$('labels').onclick = () => {
+  $('labels').setAttribute('aria-pressed', String(labScene.labels()))
+  progress.remember()
+}
+$('speed').onchange = progress.remember
 $('array').onclick = () => {
   state.array = !state.array
   activePart = state.array ? 2 : 1
@@ -455,6 +461,7 @@ $('reader').oninput = (e) => {
   box.querySelector('svg').innerHTML = template.content.querySelector('svg').innerHTML
   box.querySelector('p').textContent = template.content.querySelector('p').textContent
   $(el.dataset.key + 'Value').textContent = el.value + el.dataset.unit
+  progress.remember()
 }
 $('top').onclick = () => labScene.top()
 $('observer').onclick = () => {

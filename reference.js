@@ -21,8 +21,9 @@ function matrix(q) {
   ref.innerHTML = `<h2>${tr('规则对照', 'Clause guide')}</h2>
   <p>${editionName()} · ${tr('本页为教学摘要。切换版本查看对应的声级布置、听觉信号路径与条款索引。', 'These learning notes cover selected clauses. Change edition to compare measurement methods, signal sets and clause references.')}</p>
   <input id="query" placeholder="${tr('输入条款号或关键词，如 6.3.3.2、报警复位', 'Clause or keyword, e.g. 6.3.3.2, reset')}"><div id="results"></div>`
-  $('query').value = q
-  $('query').oninput = () => {
+  $('query').value = q ?? progress.clause()
+  $('query').oninput = (event) => {
+    if (event) progress.clause('')
     const key = norm($('query').value)
     const matches = rules.filter((r) =>
       /^6\.\d/.test(key)
@@ -187,7 +188,7 @@ function library() {
     '<input id="query" placeholder="搜索中文或英文原文，如 已确认、ALARM RESET"><p><select id="scope" aria-label="检索范围"><option value="-1">全部索引</option>' +
     docs
       .slice(0, 4)
-      .map((d, i) => '<option value="' + i + '">' + d.name + '</option>')
+      .map((d, i) => '<option value="' + i + '">' + escapeText(d.name) + '</option>')
       .join('') +
     '</select></p><div id="results"></div>'
   function search() {
@@ -237,13 +238,16 @@ function library() {
   $('scope').onchange = $('query').oninput = search
   search()
 }
-function show(tab, q = '') {
+function show(tab, q) {
   running = false
   tabs.forEach((b, i) => b.classList.toggle('on', i === tab))
   $('lab').hidden = tab !== 0
   ref.hidden = tab === 0
   if (!tab) renderTime()
-  if (tab === 1) matrix(q)
+  if (tab === 1) {
+    if (q !== undefined) progress.clause(q)
+    matrix(q)
+  }
   if (tab === 2) network()
   if (tab === 3) library()
   scrollTo(0, 0)
@@ -255,19 +259,14 @@ function applyOptions(nextEdition, nextEnglish) {
   const changed = edition !== nextEdition
   edition = nextEdition
   isEn = nextEnglish
-  saveDisplayPreferences()
   refreshLabels()
   if (changed) {
-    verdict = null
-    if (lesson === 6 && !pointIds().includes(state.point)) state.point = pointIds()[0]
-    if (lesson === 1) {
-      state.program = 0
-      resetPulse()
-    }
+    start(lesson, { device: state.kind ? 'portable' : 'cart' })
+  } else {
+    running = false
+    menuContent()
+    controls()
   }
-  running = false
-  menuContent()
-  controls()
   if (tab > 0) {
     show(tab, tab === 1 ? text : '')
     if (tab === 3 && $('query')) {
@@ -281,7 +280,7 @@ ref.onclick = (e) => {
   if (data.edition) {
     applyOptions(data.edition, isEn)
     show(0)
-    start(6, data.device === '1' ? 'portable' : 'cart')
+    start(6, { device: data.device === '1' ? 'portable' : 'cart' })
   } else if (data.lab !== undefined) {
     show(0)
     start(+data.lab)
@@ -293,8 +292,6 @@ $('jump').onclick = () => show(1, rules[lessons[lesson][1]][0])
 installPositionControls()
 refreshLabels()
 buildMonitor()
-const initialDevice = query.get('spl')
-if (initialDevice === 'cart' || initialDevice === 'portable') start(6, initialDevice, query)
-else start(/^[0-6]$/.test(query.get('lab')) ? +query.get('lab') : 0)
+progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)

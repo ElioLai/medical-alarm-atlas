@@ -21,7 +21,7 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 
 ## 安装与离线使用
 
-打开[安装页](https://eliolai.github.io/medical-alarm-atlas/?install=1)，或在网页右上角选择「安装应用」。小屏幕显示向下箭头。使用普通浏览窗口，在首次联网时等候离线课程准备完成。安装后从系统应用列表、主屏幕或程序坞打开，可在独立窗口使用七个实验。
+打开[应用与离线管理](https://eliolai.github.io/medical-alarm-atlas/?install=1)，或点右上角「安装应用」。从主屏幕或应用列表打开后，同一位置显示「应用」。小屏幕可能只显示图标。首次安装后，在应用内联网打开一次，等面板显示「离线可用」再去没有网络的场地。
 
 | 平台 | 安装入口 |
 | --- | --- |
@@ -30,9 +30,19 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 | iPhone、iPad | 建议在 Safari 中点「共享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启后点「添加」。 |
 | macOS | Safari 在 macOS Sonoma 或更新版本可通过「文件」→「添加到程序坞」安装，也可使用 Chrome 或 Edge。 |
 
-应用启动时优先使用链接中指定的语言和标准。无显式设置时，应用会读取此浏览器曾保存的选择。浏览器或设备间不会自动同步。练习数据只在本页保留，离开前请导出 CSV。初次安装后请在应用内联网打开一次，特别是使用独立存储的系统。清理网站数据后需重新联网加载。外部标准链接需要网络。
+### 断网与更新
 
-Use the [install page](https://eliolai.github.io/medical-alarm-atlas/?lang=en&install=1) in a regular browser window. Install from Chrome or Edge, use **Share → Add to Home Screen** on iPhone or iPad, or **File → Add to Dock** in Safari on macOS Sonoma or later. Open the installed app online once to cache all seven labs. Export your worksheet before leaving. Availability and menu wording depend on the browser.
+- 「在线」和「离线」表示当前连接状态。「离线可用」表示七个实验、三维模型及中英文课程已经通过本机校验。缓存不完整时，联网后会自动修复，也可以点「检查并修复」。外部标准网站仍需网络。
+- 启动、恢复联网或距上次检查超过一小时后回到前台，应用会检查更新。面板显示版本标识和本次打开期间的检查时间，也可以手动点「检查更新」。
+- 新版完整下载后，演示可继续。点「启用新版」刷新当前窗口，其他窗口会提示自行刷新。也可以先导出练习，再关闭所有 Alarm Atlas 窗口，重新打开即可使用已下载的新版。若首次从旧版过渡时仍是旧界面，请联网重新打开。
+
+### 继续上次的学习
+
+- 从普通首页或应用图标进入可继续上次实验。按标准和实验分别记住 L1–L4、当前组件、演示参数及答题选择。声压级实验还会区分台车与便携设备的测点，保留适用的中心高度。重新进入时演示暂停。
+- 有效的链接参数优先，方便分享指定的语言、标准、实验、设备、测点和高度。点「重置实验」可恢复本次实验的默认设置。切换浏览器、设备或独立存储空间时进度不会自动同步。清除网站数据会移除进度和离线文件。存储受限时仅在本页保留选择。
+- 手填读数、备注和检索词不写入学习进度。关闭或刷新页面前请导出练习 CSV。主动启用新版时若有未导出的练习，可点「先查看练习」返回原表单。
+
+Open the [app panel](https://eliolai.github.io/medical-alarm-atlas/?lang=en&install=1) and wait for **Ready offline** before disconnecting. **Check for updates** checks the release and repairs missing files when online. Select **Update now** when the lesson is finished. Other windows remain open. Your last lab, level and setup are saved in this browser, with separate choices for each edition. Shared links override saved settings. Export worksheets as CSV before you close or reload the page.
 
 ## 从现场布置开始
 
@@ -65,13 +75,13 @@ L1 介绍组件作用，L2 讲布置与记录，L3 用图形解释原理，L4 �
 
 三维场景使用随附的 Three.js 0.160.1（见 vendor/three.LICENSE.txt）。没有 WebGL 时可用面板和测面简图。运行 `python -B build_offline.py` 生成独立的 `Alarm-Atlas.html`，只包含课程和教学检索，不携带本地资料。直接打开 `index.html` 可运行源码版。
 
-另需全文检索时，在项目目录以外保管授权副本。默认资料路径为项目的同级目录“项目名 本机资料”下的“资料”。安装 PyMuPDF，运行 `python -B index_sources.py` 生成外部索引和 `Alarm-Atlas-local.html`。已有索引可加 `--reuse`。仅本机资料版的中文检索页读取本机原件及讲者备注。
+另需全文检索时，请在项目目录以外保管授权副本。默认资料目录为项目的同级目录“项目名 本机资料”下的“资料”。本地安装 PyMuPDF 后，首次运行 `python -B index_sources.py --sources <YY文件名> <IEC2.1文件名> <培训课件文件名> <IEC2006文件名>`，按顺序传入目录内的文件名。已有索引时，直接运行 `python -B index_sources.py` 沿用本机文件顺序重新索引，或加 `--reuse` 只更新查阅页面。原件、索引和 `Alarm-Atlas-local.html` 都留在项目外。
 
 GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline.py` 同时生成单文件和 `dist/` 发布目录。只将 `dist/` 的内容完整发布到该分支根目录，包含安装清单、图标、安装截图、`sw.js` 和 `.nojekyll`。原始标准、课件、记录和全文索引只在项目外的本机资料目录使用。
 
 本机预览安装流程可运行 `python -B -m http.server 8080 --bind 127.0.0.1 --directory dist`，再访问 `http://127.0.0.1:8080/?install=1`。直接打开本地 HTML 只运行课程。修改白底矢量图标后，使用装有 ImageMagick 7 的 PowerShell 执行 `.\tools\export-icons.ps1`，再重新打包。
 
-离线缓存仅覆盖当前应用目录清单中的公开文件。安装预览图无需预缓存。更新会保留打开的练习页面，新版本在下次打开时加载。深链接的测点、设备、标准与语言均由页面地址解析。
+发布前先暂存要提交的源码与安装预览，再执行 `python -B verify_public.py`。它检查暂存区的实际内容、14 个公开文件和 9 个离线文件的校验值。安装预览不占用课程缓存。离线缓存和清理操作仅限本应用目录。
 
 ## 模型与资产
 
@@ -91,4 +101,6 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 
 用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。
 
-用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装清单、白底图标、缓存范围与离线重启。加 `--online` 可对照当前 `dist/` 核验线上版本。测试不会在系统安装应用。
+用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装条件、离线重启、损坏修复、下载失败与重试，以及两个窗口切换版本时的练习保护。测试不会在系统安装应用。
+
+用 `python -B verify_progress.py` 验证七个实验、标准切换、链接优先级、练习隐私及存储受限时的恢复。两个脚本均支持 `--online`，仅对本地测试站模拟发布故障和版本切换。

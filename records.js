@@ -1,5 +1,21 @@
 /* Practice only. Keys distinguish methods and mounting, never display language. */
 const drafts = new Map()
+// Keep worksheets in memory only. A saved lesson never contains a measurement or note.
+const pendingSheets = new Map()
+let worksheetChanges = 0
+
+function openPendingSheet() {
+  if (!pendingSheets.size) return
+  show(0)
+  if (!pendingSheets.has(draft())) {
+    const target = pendingSheets.values().next().value
+    if (target.edition !== edition) applyOptions(target.edition, isEn)
+    start(target.lesson)
+    Object.assign(state, target.settings)
+    controls()
+  }
+  showSheet()
+}
 function commonFields() {
   return tr(
     [
@@ -226,6 +242,7 @@ function exportPractice() {
     '.csv'
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
   a.click()
+  pendingSheets.delete(draft())
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 function showSheet() {
@@ -250,7 +267,12 @@ function showSheet() {
   $('sheet').scrollTop = 0
 }
 $('rows').oninput = (e) => {
-  draft().set(e.target.dataset.key, e.target.value)
+  const page = draft()
+  worksheetChanges++
+  if (e.target.value) page.set(e.target.dataset.key, e.target.value)
+  else page.delete(e.target.dataset.key)
+  if (page.size) pendingSheets.set(page, { lesson, edition, settings: { ...state } })
+  else pendingSheets.delete(page)
   computeMeans()
 }
 $('record').onclick = showSheet

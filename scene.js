@@ -36,7 +36,7 @@ function createLabScene() {
     focused = null
   let width = 0,
     height = 0,
-    showLabels = true,
+    showLabels = $('labels').getAttribute('aria-pressed') !== 'false',
     requested = 0
   const pointers = new Map()
   let hand = null

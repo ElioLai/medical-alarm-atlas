@@ -1,5 +1,7 @@
 """Verify install metadata, scope isolation and actual offline navigation using Edge."""
+from base64 import b64encode
 from contextlib import contextmanager
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -113,50 +115,161 @@ def verify_assets(page, manifest):
     print('PASS white icons, true dimensions and maskable safe zone', flush=True)
 
 
+def panel(page, phase):
+    if not page.is_visible('#installGuide[open]'):
+        page.click('#installApp')
+    page.wait_for_selector(f'#updateRow[data-phase="{phase}"]', timeout=25000)
+
+
+def verify_repair(page, base):
+    """A complete shell alone does not mean the app is offline-ready."""
+    panel(page, 'current')
+    page.wait_for_selector('#offlineStatus[data-state="ready"]')
+    page.evaluate("""async base => {
+      const name = (await caches.keys()).find(n=>n.startsWith('alarm-atlas:'+base+':'))
+      const cache = await caches.open(name)
+      await cache.delete(new URL('icons/alarm-192.png', base))
+      await cache.put(new URL('icons/alarm-512.png', base), new Response('invalid content'))
+    }""", base)
+    page.context.set_offline(True)
+    panel(page, 'offline')
+    page.wait_for_selector('#offlineStatus[data-state="failed"]')
+    assert '2' in page.inner_text('#cacheNote')
+    page.context.set_offline(False)
+    panel(page, 'current')
+    page.wait_for_selector('#offlineStatus[data-state="ready"]')
+    assert page.evaluate("""async base => {
+      const name = (await caches.keys()).find(n=>n.startsWith('alarm-atlas:'+base+':'))
+      const cache = await caches.open(name)
+      const sizes = []
+      for (const pixels of [192,512]) {
+        const res = await cache.match(new URL('icons/alarm-'+pixels+'.png',base))
+        sizes.push((await res.blob()).size)
+      }
+      return sizes
+    }""", base) == [(DIST/f'icons/alarm-{n}.png').stat().st_size for n in (192,512)]
+    page.keyboard.press('Escape')
+    print('PASS missing and corrupt assets detected offline and repaired on reconnect', flush=True)
+
+
+def offer_release(files):
+    """Serve a new, internally consistent revision from memory. Leave the build on disk alone."""
+    head, body = files[MOUNT+'sw.js'].split(b'\n',1)
+    release = json.loads(head.decode().removeprefix('const release = '))
+    old = release['revision']
+    new = sha256((old + '-test').encode()).hexdigest()[:20]
+    release['revision'] = new
+    html = files[MOUNT+'index.html'].replace(old.encode(), new.encode()) + b'\n<!-- test-upgrade -->'
+    release['integrity']['index.html'] = 'sha256-' + b64encode(sha256(html).digest()).decode('ascii')
+    files[MOUNT+'index.html'] = files[MOUNT] = html
+    files[MOUNT+'sw.js'] = ('const release = ' + json.dumps(release) + '\n').encode() + body
+    return old, new
+
+
+def verify_failed_download(page, base, files):
+    """A partial deployment may return HTTP 200 with the wrong bytes."""
+    previous = files.copy()
+    old, broken = offer_release(files)
+    files[MOUNT+'icons/alarm-192.png'] = b'wrong release'
+    try:
+        page.click('#checkUpdate')
+        panel(page, 'failed')
+        page.wait_for_selector('#offlineStatus[data-state="ready"]')
+        prefix = 'alarm-atlas:' + base + ':'
+        names = page.evaluate('caches.keys()')
+        assert prefix+old in names and prefix+broken not in names, names
+        page.context.set_offline(True)
+        res = page.goto(base + '?lang=en&std=iec22&spl=cart&point=10')
+        assert res.from_service_worker and res.body() == previous[MOUNT]
+        assert page.is_visible('#world canvas') and page.evaluate('isEn && state.point===10')
+
+        fresh = page.context.browser.new_page()
+        try:
+            fresh.goto(base+'?install=1')
+            panel(fresh, 'failed')
+            fresh.wait_for_selector('#offlineStatus[data-state="failed"]')
+            assert fresh.is_visible('#world canvas')
+            icon = MOUNT+'icons/alarm-192.png'
+            files[icon] = previous[icon]
+            fresh.click('#checkUpdate')
+            panel(fresh, 'current')
+            fresh.wait_for_selector('#offlineStatus[data-state="ready"]')
+        finally:
+            fresh.close()
+    finally:
+        files.update(previous)
+        page.context.set_offline(False)
+    print('PASS mixed release rejected, previous cache intact, first-time failure and retry', flush=True)
+
+
 def verify_update(page, base, files):
-    """An upgrade must leave the worksheet and neighbouring sites on this origin alone."""
-    page.goto(base + '?spl=cart')
-    page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"')
+    """One window can upgrade without reloading another window's unfinished practice."""
+    page.goto(base + '?lang=zh&std=yy&spl=portable&point=12&hc=1')
+    verify_repair(page, base)
     page.click('#record')
-    first = page.locator('.reading input').first
-    first.fill('64')
+    page.locator('.reading input').first.fill('64')
+    page.locator('[data-key="condition-0-0"]').fill('private note for worksheet')
+    page.keyboard.press('Escape')
+    page.click('#menu [data-lesson="1"]')
+    assert not page.evaluate("JSON.stringify(localStorage).includes('private note')")
     other = 'alarm-atlas:' + urljoin(base, '../other-site/') + ':untouched'
     page.evaluate('async key => { await caches.open(key) }', other)
+    panel(page, 'current')
 
-    # Change only the test server's in-memory release. No files on disk are touched.
-    worker = files[MOUNT + 'sw.js']
-    head, body = worker.split(b'\n', 1)
-    release = json.loads(head.decode().removeprefix('const release = '))
-    before = 'alarm-atlas:' + base + ':' + release['revision']
-    after = before + '-next'
-    release['revision'] += '-next'
-    files[MOUNT + 'index.html'] += b'\n<!-- test-upgrade -->'
-    files[MOUNT + 'sw.js'] = ('const release = ' + json.dumps(release) + '\n').encode() + body
-    page.evaluate("""async () => {
-        window.originalController = navigator.serviceWorker.controller
-        await (await navigator.serviceWorker.ready).update()
-    }""")
-    page.wait_for_function("""navigator.serviceWorker.controller !== window.originalController &&
-                           navigator.serviceWorker.controller?.state === 'activated'""", timeout=25000)
+    second = page.context.new_page()
+    second.set_default_timeout(15000)
+    second.goto(base + '?lang=en&std=iec22&lab=3')
+    second.click('#depth button:nth-child(3)')
+    panel(second, 'current')
+    old, new = offer_release(files)
+    print('Testing explicit upgrade', old, '->', new, flush=True)
+    second.click('#checkUpdate')
+    panel(second, 'waiting')
+    panel(page, 'waiting')
+    prefix = 'alarm-atlas:' + base + ':'
     names = page.evaluate('caches.keys()')
-    assert after in names and before not in names, names
-    assert page.is_visible('#sheet') and first.input_value() == '64'
-    assert other in names
-    assert page.evaluate("""async name => {
-      const index = await (await caches.open(name)).match(new URL('./index.html', location.href))
-      return index && (await index.text()).endsWith('<!-- test-upgrade -->')
-    }""", after), 'New shell not in cache'
+    assert prefix+old in names and prefix+new in names
+    assert page.evaluate("document.querySelector('meta[name=alarm-release]').content")==old
+
+    # The first window has an unsaved sheet in a different lab. Recover it without applying.
+    page.click('#checkUpdate')
+    assert page.is_visible('#draftGuard')
+    page.click('#reviewDraft')
+    assert page.evaluate('lesson===6 && state.kind===1 && state.point===12 && state.hc===1')
+    assert page.locator('.reading input').first.input_value()=='64'
+    assert page.locator('[data-key="condition-0-0"]').input_value()=='private note for worksheet'
+    assert page.evaluate('!!window.navigator.serviceWorker.controller')
+    assert page.evaluate('window.navigator.onLine')
+    with second.expect_navigation(wait_until='domcontentloaded',timeout=24000):
+        second.click('#checkUpdate')
+    second.wait_for_selector('#world canvas')
+    assert second.evaluate('isEn && edition==="iec22" && lesson===3 && depth===2')
+    assert second.evaluate("document.querySelector('meta[name=alarm-release]').content")==new
+    page.wait_for_function("document.querySelector('#installApp').dataset.mode==='update'")
+    assert page.is_visible('#sheet') and page.locator('.reading input').first.input_value()=='64'
+    assert page.evaluate("document.querySelector('meta[name=alarm-release]').content")==old
+    page.keyboard.press('Escape')
+    panel(page, 'reload')
+    page.click('#checkUpdate')
+    assert page.is_visible('#draftGuard')
+    page.click('#reviewDraft')
+    with page.expect_download() as saved:
+        page.click('#exportPractice')
+    assert 'private note for worksheet' in saved.value.path().read_text(encoding='utf-8-sig')
+    page.keyboard.press('Escape')
+    panel(page, 'reload')
+    with page.expect_navigation(wait_until='domcontentloaded',timeout=22000):
+        page.click('#checkUpdate')
+    page.wait_for_selector('#world canvas')
+    assert page.evaluate("document.querySelector('meta[name=alarm-release]').content")==new
+    names = page.evaluate('caches.keys()')
+    assert other in names and prefix+new in names and prefix+old not in names, names
+    second.close()
     page.context.set_offline(True)
-    res = page.goto(base + '?spl=cart&point=5')
-    info = page.evaluate("""async cacheName => {
-      const store = await caches.open(cacheName)
-      const index = await store.match(new URL('./index.html', location.href))
-      return [navigator.onLine, navigator.serviceWorker.controller?.state, await caches.keys(),
-              index ? (await index.text()).slice(-30) : 'no cached index']
-    }""",after)
-    assert res.from_service_worker and res.body().endswith(b'<!-- test-upgrade -->'), (
-        res.status, res.from_service_worker, res.body()[-40:], info)
-    print('PASS cache upgrade, retained worksheet and independent app scope', flush=True)
+    res = page.goto(base + '?launch=app')
+    assert res.from_service_worker and res.body().endswith(b'<!-- test-upgrade -->')
+    assert page.evaluate('lesson===6 && state.kind===1 && state.point===12 && state.hc===1')
+    print('PASS staged upgrade, two windows, worksheet guard, CSV, scoped caches and offline relaunch', flush=True)
 
 
 def verify(base, files=None):
@@ -231,6 +344,8 @@ def verify(base, files=None):
             assert page.is_visible('#world canvas')
         context.set_offline(False)
         if files is not None:
+            panel(page, 'current')
+            verify_failed_download(page, base, files)
             verify_update(page, base, files)
         assert not errors, errors
         print('PASS offline launch, shortcuts, English and Chinese deep links, 3D models and worksheets', flush=True)

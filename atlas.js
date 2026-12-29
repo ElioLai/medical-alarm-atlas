@@ -93,7 +93,7 @@ function sourceLink(i, p, label) {
     encodeURIComponent(docs[i].name) +
     (p && i !== 2 ? '#page=' + p : '') +
     '">' +
-    label +
+    escapeText(label) +
     ' ↗</a>'
   )
 }
@@ -130,7 +130,27 @@ function choice(key, title, values) {
     '</div>'
   )
 }
-function slider(key, title, min, max, step, unit) {
+function labRanges() {
+  if (lesson === 0 && state.level !== 2)
+    return { hz: state.level ? [0.4, 0.8, 0.1] : [1.4, 2.8, 0.1], duty: [20, 60, 5] }
+  if (lesson === 1) {
+    const spec = pulseSpec(state.level)
+    return {
+      ms: [...spec.td, 5],
+      gap: [...spec.gap, isPointer() ? 1 : 5],
+      rise: isH() ? [2, 50, 2] : [10, 40, 5],
+      fall: [5, 100, 5],
+      base: [150, 1000, 50],
+      harmonics: [1, 7, 1]
+    }
+  }
+  if (lesson === 3) return { a: [0, 12, 0.5], b: [0, 12, 0.5] }
+  if (lesson === 6) return { a: [40, 90, 1], b: [30, 85, 1] }
+  return {}
+}
+
+function slider(key, title, unit) {
+  const [min, max, step] = labRanges()[key]
   return (
     '<label>' +
     title +
@@ -173,7 +193,7 @@ function select(key, title, values) {
     '</select>'
   )
 }
-function start(i, initialDevice = 'cart', restore = null) {
+function start(i, options = {}) {
   lesson = i
   activePart = 0
   verdict = null
@@ -205,15 +225,8 @@ function start(i, initialDevice = 'cart', restore = null) {
     program: 0,
     hc: 1.5
   })
-  if (i === 6) {
-    const portable = initialDevice === 'portable'
-    Object.assign(state, { a: 65, b: 59, array: false, kind: portable ? 1 : 0 })
-    state.point = pointIds()[0]
-    if (restore) {
-      if (pointIds().includes(+restore.get('point'))) state.point = +restore.get('point')
-      if ([0.82, 1, 1.5].includes(+restore.get('hc'))) state.hc = +restore.get('hc')
-    }
-  }
+  if (i === 6) Object.assign(state, { a: 65, b: 59, array: false })
+  progress.restore(options)
   clock = 0
   running = false
   menuContent()
@@ -229,8 +242,8 @@ function controls() {
       html += choice('dist', tr('观察位置', 'Viewing distance'), ['1 m', '4 m'])
       if (s.level !== 2)
         html +=
-          slider('hz', tr('闪烁频率', 'Flash rate'), high ? 1.4 : 0.4, high ? 2.8 : 0.8, 0.1, ' Hz') +
-          slider('duty', tr('点亮占比', 'Duty cycle'), 20, 60, 5, '%')
+          slider('hz', tr('闪烁频率', 'Flash rate'), ' Hz') +
+          slider('duty', tr('点亮占比', 'Duty cycle'), '%')
       break
     case 1: {
       if (isH())
@@ -245,16 +258,8 @@ function controls() {
         tr(['驱动信号', '消声室声学'], ['Drive signal', 'Acoustic'])
       )
       if (s.level === 2) html += choice('lowIndex', tr('低优先级脉冲数', 'Low priority pulses'), ['1', '2'])
-      const spec = pulseSpec(s.level)
-      html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ...spec.td, 5, ' ms')
-      if (s.level !== 2 || s.lowIndex)
-        html += slider(
-          'gap',
-          tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'),
-          ...spec.gap,
-          isPointer() ? 1 : 5,
-          ' ms'
-        )
+      html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ' ms')
+      if (s.level !== 2 || s.lowIndex) html += slider('gap', tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'), ' ms')
       break
     }
     case 2:
@@ -271,8 +276,8 @@ function controls() {
     case 3:
       html +=
         choice('kind', tr('统计口径', 'Statistic'), tr(['最大值', '平均值'], ['Maximum', 'Mean'])) +
-        slider('a', tr('报警状态延迟', 'Condition delay'), 0, 12, 0.5, ' s') +
-        slider('b', tr('报警信号产生延迟', 'Signal generation delay'), 0, 12, 0.5, ' s')
+        slider('a', tr('报警状态延迟', 'Condition delay'), ' s') +
+        slider('b', tr('报警信号产生延迟', 'Signal generation delay'), ' s')
       break
     case 4:
       html +=
@@ -323,8 +328,8 @@ function controls() {
             .join('') +
           '</select>'
       html +=
-        slider('a', tr('测试声级示例', 'Test level example'), 40, 90, 1, ' dB(A)') +
-        slider('b', tr('背景声级示例', 'Background example'), 30, 85, 1, ' dB(A)') +
+        slider('a', tr('测试声级示例', 'Test level example'), ' dB(A)') +
+        slider('b', tr('背景声级示例', 'Background example'), ' dB(A)') +
         '<div id="bgPlot"></div>'
       break
   }
@@ -672,7 +677,7 @@ $('catalog').onclick = () => {
   $('workspace').classList.toggle('closed')
 }
 $('reset').onclick = () => {
-  start(lesson, lesson === 6 && state.kind ? 'portable' : 'cart')
+  start(lesson, { device: state.kind ? 'portable' : 'cart', reset: true })
   labScene?.home()
 }
 $('menu').onclick = (e) => {
@@ -684,7 +689,7 @@ $('menu').onclick = (e) => {
 }
 function change(key, value) {
   state[key] = value
-  if (lesson === 6 && key === 'kind') state.point = pointIds()[0]
+  if (lesson === 6 && key === 'kind') progress.restorePoint()
   if (key === 'route') activePart = 1
   if (key === 'level') state.hz = value ? 0.6 : 2
   if (lesson === 1 && ['level', 'program'].includes(key)) resetPulse()
