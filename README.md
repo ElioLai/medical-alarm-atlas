@@ -1,5 +1,10 @@
 # Alarm Atlas
 
+> [!IMPORTANT]
+> **个人和企业内部均可免费使用。** 可以用它开展收费业务，例如检测并交付报告。未经书面授权，禁止出售原版或改版、收取下载或使用费，或将其功能打包进付费产品或服务。免费分享时请保留署名、项目链接和[完整许可](LICENSE)。
+>
+> **Free for personal and internal business use.** You may charge for your own work, such as testing and reports. Without written permission, you may not sell the original or modified versions, charge for downloads or access, or bundle their features into paid products or services. Keep attribution, the project URL and the [full license](LICENSE) when sharing for free.
+
 医用报警系统互动学习工具。以 YY 9706.108—2021 为主线，提供 IEC 60601-1-8 Ed 2.1 对应主题的查阅入口。
 
 [在线打开 Alarm Atlas](https://eliolai.github.io/medical-alarm-atlas/) · [查看使用方法](#从现场布置开始)
