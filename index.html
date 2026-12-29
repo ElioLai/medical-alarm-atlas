@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alarm Atlas · 医用报警系统</title>
+<link rel="stylesheet" href="atlas.css">
+<header>
+ <strong><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0064cc"/><path d="M5 21H12L16 10 22 31 26 17 29 21H35" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>Alarm Atlas</strong>
+ <nav><button>互动实验室</button><button>规则对照</button><button>标准全景</button><button>资料检索</button></nav>
+ <span>YY 9706.108—2021</span>
+</header>
+<main id="lab">
+ <section class="toolbar"><button id="catalog">☰　实验目录</button><b id="heading"></b><button id="reset">↺　重置实验</button></section>
+ <section id="workspace">
+  <aside id="menu"></aside>
+  <article>
+   <div id="stage">
+    <div class="caption">●　教学模拟　 /　无声</div>
+    <div id="measurement" style="width:min(94%,560px)" hidden></div>
+    <div id="unit">
+     <div id="lamp"></div>
+     <div class="shell">
+      <div class="label">ATLAS　 <small>PM–08</small><span>▮▮▮　▰</span></div>
+      <div class="glass">
+       <div id="banner"></div>
+       <svg viewBox="0 0 440 223" id="waves"></svg>
+       <div class="status">成人　　床位 08 <span id="output"></span></div>
+      </div>
+      <div class="base">⏻　 <i></i><i></i><i></i><i></i><em></em></div>
+     </div>
+    </div>
+   </div>
+   <div id="plot"></div>
+  </article>
+  <aside id="settings"></aside>
+ </section>
+ <section class="bar"><button class="primary" id="play"></button><span id="summary"></span><button id="jump">查看条款　→</button></section>
+</main>
+<main id="reference" hidden></main>
+<script src="资料/search.js"></script>
+<script src="rules.js"></script>
+<script src="atlas.js"></script>
+<script src="reference.js"></script>
+</html>
