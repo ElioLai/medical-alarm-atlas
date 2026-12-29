@@ -1564,6 +1564,136 @@ td input {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+#pulseReview:not([hidden]),
+#soundHelp label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+#pulseCurrent,
+#syncValue {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #075cb6;
+  white-space: nowrap;
+}
+#pulseSpacing {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #e5eef9;
+}
+#soundLab #pulseSpacing button {
+  font-size: 13px;
+  background: transparent;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: #405e7c;
+}
+#soundLab #pulseSpacing [aria-pressed='true'] {
+  background: #fff;
+  color: #005dbd;
+  box-shadow: 0 1px 3px #174b7829;
+}
+#pulseNumbers {
+  position: relative;
+  height: 20px;
+  margin: 10px 0 0;
+}
+#pulseNumbers span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  line-height: 20px;
+  width: 20px;
+  border-radius: 6px;
+  color: #466887;
+  background: #e3eef9;
+}
+#pulseNumbers .heard {
+  color: #0156ac;
+  background: #cfe6ff;
+}
+#pulseNumbers .latest {
+  color: white;
+  background: #0064cc;
+}
+#burstSettings:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 12px;
+  color: #335374;
+  font-size: 13px;
+}
+#burstSettings label {
+  font-weight: 600;
+  margin: 0;
+}
+#burstInterval {
+  width: auto;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+#burstRange {
+  color: #536e8b;
+  font-size: 12px;
+}
+#burstBand {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #ffedbf99;
+  color: #815015;
+  border-inline: 1px dashed #b78235;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding-top: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#soundLab #soundHelp,
+#soundLab #tableGuide {
+  padding: 8px 12px;
+}
+#tableGuide a {
+  color: #005ebf;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#soundLab #tableNotes p {
+  font-size: 13px;
+}
+#tableGuide,
+#soundHelp {
+  color: #435c76;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+#tableGuide summary,
+#soundHelp summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #075cb6;
+}
+#soundHelp #syncDelay {
+  flex: 1;
+  min-width: 64px;
+  margin: 0 5px;
+}
+#syncValue {
+  text-align: right;
+  width: 55px;
+}
 .trackWave {
   position: relative;
   margin: 7px 0 11px;
@@ -1636,7 +1766,9 @@ td input {
 #soundFilename {
   overflow-wrap: anywhere;
 }
-#soundLab #soundTip {
+#soundLab #soundTip,
+#soundLab #pulsePractice,
+#soundLab #soundHelp p {
   margin: 10px 0 14px;
   font-size: 13px;
   color: #3e566f;
@@ -1662,6 +1794,36 @@ td input {
   }
 }
 @media (max-width: 550px) {
+  #burstBand {
+    font-size: 11px;
+  }
+  #soundLab #soundModes:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+  }
+  #soundLab #soundModes:has(button:nth-child(4)) button {
+    padding: 7px 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  #pulseNumbers span {
+    font-size: 11px;
+    line-height: 18px;
+    width: clamp(13px, 4.3vw, 17px);
+    border-radius: 4px;
+  }
+  #pulseNumbers {
+    height: 18px;
+  }
+  #soundLab #pulseSpacing button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #pulseCurrent {
+    font-size: 12px;
+  }
   .toolbar #reset {
     font-size: 0;
     line-height: 0;
@@ -1771,6 +1933,25 @@ td input {
   }
 }
 @media (max-width: 380px) {
+  #soundLab #soundModes:lang(en):has(button:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #soundLab #soundModes:lang(zh-CN):has(button:nth-child(4)) button {
+    font-size: 11.5px;
+  }
+  #burstBand {
+    font-size: 10px;
+  }
+  #burstSettings:not([hidden]) {
+    gap: 5px 7px;
+  }
+  #pulseReview:not([hidden]) {
+    flex-wrap: wrap;
+  }
+  #soundLab #pulseSpacing button {
+    font-size: 11px;
+    padding: 6px 5px;
+  }
   .labActions {
     gap: 2px;
   }
@@ -1822,7 +2003,7 @@ td input {
 }
 
 </style>
-<meta name="alarm-release" content="d06995ef85a48789c726">
+<meta name="alarm-release" content="40c6da4bc4e5825d0e33">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4711,7 +4892,11 @@ function pulseSpec(level, pointer = isPointer()) {
     table: tr('表 3、4', 'Tables 3 & 4')
   }
 }
-// One time base for the lab diagram, the Annex G examples and the listening panel.
+// Priority order is high, medium, low. A low-priority example can be non-repeating.
+function interburstRange(level) {
+  return ['2.5–15.0 s', '2.5–30.0 s', tr('大于 15 s 或不重复', '>15 s or no repeat')][level]
+}
+// Shared timing for the lab diagram, custom audio and Table 3 examples.
 function pulseDefaults(level, pointer) {
   return {
     ms: pointer ? [50, 150, 500][level] : 150,
@@ -8069,7 +8254,7 @@ function update() {
       spec.table +
       ' · ' +
       tr('群间期 ', 'Interburst ') +
-      ['2.5–15 s', '2.5–30 s', tr('大于 15 s 或不重复', '>15 s or no repeat')][level]
+      interburstRange(level)
   } else if (lesson === 2) {
     title = tr('表 1 · 同一后果下的时间对照', 'Table 1 · Onset and priority')
     detail = timeWords()[s.time]
@@ -9370,177 +9555,618 @@ const signalSynth = (() => {
     return balance(data)
   }
 
-  // Repeatable physical cues for teaching the seven categories in Annex G.
-  function icon(category) {
+  // Audition presets follow measured characteristics of the example set. They
+  // are independent of the user's experiment (including its 90% crossings).
+  // Starts, widths and clip lengths are rounded teaching values in ms.
+  const presets = [
+    {
+      base: 440,
+      duration: 1134.6,
+      starts: [0, 70, 140, 340, 410, 648.35, 718.35, 788.35, 988.35, 1058.35],
+      widths: [50],
+      rms: 0.248
+    },
+    { base: 216.7, duration: 615.3, starts: [0, 233, 444.8], widths: [157, 149, 149], rms: 0.13 },
+    { base: 220, duration: 500, starts: [0], widths: [500], rms: 0.084 }
+  ]
+
+  // Piecewise linear motion or gain, evaluated in chronological order.
+  function curve(...points) {
+    let i = 0
+    return (t) => {
+      while (i + 1 < points.length && t >= points[i + 1][0]) i++
+      const [start, a] = points[i]
+      if (t < start || i + 1 === points.length) return a
+      const [end, b] = points[i + 1]
+      return a + ((b - a) * (t - start)) / (end - start)
+    }
+  }
+
+  function layer(data, start, duration, sample) {
+    const offset = frame(start)
+    const n = Math.min(data.length - offset, frame(duration))
+    for (let i = 0; i < n; i++) {
+      // Short de-click at either boundary, including truncated tails.
+      const fade = Math.min(1, i / 36, (n - 1 - i) / 48)
+      data[offset + i] += fade * sample(i / rate, i / n)
+    }
+  }
+
+  function setLevel(data, rms) {
+    let sum = 0
+    for (const x of data) sum += x * x
+    if (!(sum > 0)) throw new Error('Empty teaching signal')
+    const gain = rms * Math.sqrt(data.length / sum)
+    for (let i = 0; i < data.length; i++) data[i] *= gain
+    return data
+  }
+
+  function pointer(level) {
+    const p = presets[level]
+    const data = new Float32Array(frame(p.duration / 1000))
+    const low = curve([0, 0], [0.09, 1], [0.18, 0.5], [0.352, 0.5], [0.5, 0])
+    const windows = p.starts.map((at, i) => [at, at + (p.widths[i] ?? p.widths[0])])
+    for (const [start, end] of windows) {
+      const attack = level === 1 ? 0.009 : start === 0 ? 0.002 : 0.005
+      layer(data, start / 1000, (end - start) / 1000, (t) => {
+        const cycles = t * p.base
+        let sample = 0
+        for (let k = 1; k <= 5; k++) sample += sine(k * cycles)
+        return sample * (level === 2 ? low(t) : Math.min(1, t / attack))
+      })
+    }
+    return { data: setLevel(data, p.rms), settings: { base: p.base, harmonics: 5 }, windows }
+  }
+
+  // Noise and resonators provide repeatable textures without any sample library.
+  function texture() {
     let seed = 2137
-    const random = () => {
+    function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
       return seed / 4294967296
     }
-    // Difference of two low-pass filters gives a soft band of turbulent noise.
-    function noise(low, high) {
-      let slow = 0,
-        fast = 0
-      const a = 1 - Math.exp((-tau * low) / rate),
-        b = 1 - Math.exp((-tau * high) / rate)
-      return () => {
-        const x = 2 * random() - 1
-        slow += a * (x - slow)
-        fast += b * (x - fast)
-        return fast - slow
+    const white = () => 2 * random() - 1
+    function band(hz, width) {
+      const omega = (tau * hz) / rate
+      const alpha = (Math.sin(omega) * width) / (2 * hz)
+      const a = (2 * Math.cos(omega)) / (1 + alpha),
+        b = (1 - alpha) / (1 + alpha),
+        g = alpha / (1 + alpha)
+      let x1 = 0,
+        x2 = 0,
+        y1 = 0,
+        y2 = 0
+      return (x) => {
+        const y = g * (x - x2) + a * y1 - b * y2
+        x2 = x1
+        x1 = x
+        y2 = y1
+        y1 = y
+        return y
       }
     }
-    const lengths = {
-      cardiovascular: 1.92,
-      ventilation: 2.94,
-      oxygenation: 2.12,
-      temperature: 2.02,
-      drug_delivery: 1.74,
-      perfusion: 2.32,
-      failure: 1.7
+    function air(hz, width) {
+      const first = band(hz, width),
+        second = band(hz, width)
+      const gain = Math.sqrt(rate / width)
+      return () => gain * second(first(white()))
     }
-    const data = new Float32Array(frame(lengths[category]))
-    function add(start, duration, sample) {
-      const offset = frame(start),
-        n = Math.min(frame(duration), data.length - offset)
-      for (let i = 0; i < n; i++) {
-        const fade = Math.min(1, i / 72, (n - 1 - i) / 168)
-        data[offset + i] += fade * sample(i / rate, i / n)
-      }
-    }
-    function bubble(start, frequency, weight, duration) {
-      const air = noise(300, 3600)
-      add(start, duration, (t, u) => {
-        const p = frequency * t * (1 + 0.44 * u)
-        return (
-          weight *
-          (1 - Math.exp(-1100 * t)) *
-          Math.exp(-6 * u) *
-          (sine(p) + 0.21 * sine(2.13 * p) + 0.5 * air() * Math.exp(-50 * u))
-        )
-      })
-    }
-    switch (category) {
-      case 'cardiovascular':
-        for (let beat = 0; beat < 3; beat++) {
-          for (const second of [false, true]) {
-            const thud = noise(70, 560)
-            add(0.02 + beat * 0.64 + (second ? 0.224 : 0), second ? 0.194 : 0.238, (t, u) => {
-              const p = (second ? 114 : 86) * t + 0.82 * (1 - Math.exp(-65 * t))
-              const body = sine(p) + 0.48 * sine(2.25 * p) + 0.29 * sine(3.6 * p)
-              return (second ? 0.76 : 1) * Math.min(1, t / 0.012) * Math.exp(-5 * u) * (body + 2.1 * thud())
-            })
-          }
-        }
-        break
-      case 'perfusion':
-        for (const start of [0, 1.3]) {
-          const flow = noise(100, 1100)
-          add(start, 1, (t, u) => 0.55 * flow() * sine(0.5 * u))
-          for (let i = 0; i < 40; i++)
-            bubble(
-              start + random() * 0.87,
-              230 + 680 * random(),
-              0.25 + 0.72 * random(),
-              0.085 + random() * 0.045
-            )
-        }
-        break
-      case 'ventilation': {
-        const inhale = noise(580, 5350),
-          exhale = noise(160, 2050)
-        add(0, 1, (t, u) => inhale() * Math.sin(Math.PI * u) ** 0.8 * (0.44 + u))
-        add(1.5, 1.44, (t, u) => exhale() * (1 - Math.exp(-25 * t)) * Math.exp(-2.7 * u) * 1.9 * (1 - u ** 3))
-        break
-      }
-      case 'oxygenation':
-        // Uneven drops with occasional lighter splashes, distinct from continuous bubbling.
-        for (const t of [0.02, 0.29, 0.68, 0.87, 1.21, 1.73]) {
-          const f = 240 + 85 * random()
-          const splash = noise(800, 6300)
-          add(t, 0.32, (x, u) => {
-            const phase = f * x - 0.85 * (1 - Math.exp(-105 * x))
-            const ring = sine(phase) + 0.36 * sine(2.05 * phase) + 0.25 * sine(3.22 * phase)
-            return Math.exp(-5 * u) * ring + 1.2 * Math.exp(-140 * x) * splash()
-          })
-        }
-        for (const t of [0.36, 1.31]) bubble(t, 492 + 110 * random(), 0.7, 0.115)
-        break
-      case 'temperature': {
-        const steam = noise(1200, 5400)
-        add(0, 2, (t, u) => {
-          const p = 638 * t + 80 * t * t + 0.21 * sine(5 * t) + 0.063 * sine(37 * t)
-          const whistle = sine(p) + 0.42 * sine(2 * p) + 0.38 * sine(3 * p) + 0.26 * sine(4 * p)
-          return (
-            Math.min(1, 20 * (1 - u)) * (0.22 + 0.78 * u) * (1.2 * steam() + Math.min(1, 3 * u) * whistle)
-          )
-        })
-        break
-      }
-      case 'drug_delivery':
-        for (const start of [0.01, 0.91]) {
-          for (let shake = 0; shake < 4; shake++) {
-            const at = start + shake * 0.19 + 0.018 * random()
-            for (let hit = 0; hit < 10; hit++) {
-              const clack = noise(1100, 7200),
-                f = 1500 + random() * 880
-              const impact = (0.52 + 0.48 * random()) * (shake % 2 ? 0.77 : 1)
-              add(
-                at + 0.128 * random(),
-                0.066,
-                (t, u) =>
-                  impact *
-                  Math.exp(-6 * u) *
-                  (1.32 * clack() + 0.29 * sine(f * t) + 0.24 * sine(1.92 * f * t) + 0.21 * sine(680 * t))
-              )
-            }
-          }
-        }
-        break
-      case 'failure': {
-        const motor = noise(125, 3000)
-        add(0, 1.7, (t, u) => {
-          const coast = Math.max(0, t - 1.2)
-          const p = 72 * t + 98 * t * t - 335 * coast * coast
-          const rev = sine(p) + 0.7 * sine(3 * p) + 0.44 * sine(4 * p) + 0.24 * sine(7 * p) + 0.65 * motor()
-          return Math.min(1, 12 * t) * (0.36 + u) * Math.exp(-11 * coast) * rev
-        })
-        break
-      }
-    }
-    return balance(data)
+    return { random, white, air }
   }
 
-  function render(item) {
-    const experiment = item.group === 'experiment'
-    let data, settings, windows
-    if (item.group !== 'icon') {
-      const level = item.level
-      // These are training timbres, not mandated pitches. The lab uses its own spectrum.
-      settings = experiment
-        ? state
-        : { level, lowIndex: 0, base: level === 0 ? 500 : 250, harmonics: 5, ...pulseDefaults(level, true) }
-      windows = experiment ? pulses : burstWindows(settings, pulseSpec(level, true))
-      data = burst(settings, windows)
+  function heart(data) {
+    for (const start of [0, 0.69, 1.387]) {
+      const first = curve(
+        [0, 0],
+        [0.009, 0.96],
+        [0.055, 0.66],
+        [0.13, 0.86],
+        [0.18, 0.74],
+        [0.23, 0.38],
+        [0.26, 0.06],
+        [0.3, 0]
+      )
+      const second = curve([0, 0], [0.008, 1], [0.052, 0.75], [0.09, 0.62], [0.142, 0])
+      layer(data, start, 0.3, (t) => first(t) * Math.tanh(14 * sine(150 * t - 250 * t * t)))
+      layer(data, start + 0.3, 0.142, (t) => second(t) * Math.tanh(12 * sine(182 * t - 625 * t * t)))
     }
-    if (item.category) {
-      const cue = icon(item.category)
-      if (!data) data = cue
-      else {
-        const mix = new Float32Array(Math.max(data.length, cue.length))
-        for (let i = 0; i < mix.length; i++) mix[i] = 0.6 * (data[i] || 0) + 0.64 * (cue[i] || 0)
-        data = mix
+  }
+
+  function drops(data) {
+    function drop(start, duration, hz, rise, gain, envelope) {
+      layer(data, start, duration, (t, u) => gain * envelope(u) * sine(t * (hz + 0.5 * rise * u)))
+    }
+    const plop = () => curve([0, 0], [0.042, 1], [0.125, 0.92], [0.5, 0.43], [0.75, 0.18], [1, 0])
+    for (const start of [0, 1.492]) {
+      drop(start + 0.011, 0.068, 355, 29, 1.2, plop())
+      drop(
+        start + 0.075,
+        0.519,
+        200,
+        72,
+        0.96,
+        curve(
+          [0, 0],
+          [0.013, 1.14],
+          [0.116, 1],
+          [0.176, 0.6],
+          [0.21, 1],
+          [0.447, 1],
+          [0.6, 0.55],
+          [0.75, 0.08],
+          [1, 0]
+        )
+      )
+      drop(start + 0.177, 0.082, 530, 76, 0.16, plop())
+    }
+    drop(
+      0.68,
+      0.187,
+      285,
+      46,
+      1.13,
+      curve([0, 0], [0.035, 1], [0.18, 0.78], [0.43, 0.69], [0.76, 0.23], [1, 0])
+    )
+    drop(
+      0.852,
+      0.381,
+      221,
+      66,
+      0.86,
+      curve([0, 0], [0.074, 0.46], [0.113, 0.98], [0.28, 0.82], [0.54, 0.62], [0.75, 0.09], [1, 0])
+    )
+    drop(0.849, 0.125, 323, 47, 1.09, plop())
+    drop(0.984, 0.109, 415, 51, 0.84, plop())
+    drop(1.085, 0.168, 411, 103, 0.9, plop())
+  }
+
+  function breath(data) {
+    const { air } = texture()
+    // The air jet spreads into the upper bands during inspiration. The
+    // resonances move back down as expiration tails off.
+    const throat = air(860, 500),
+      low = air(1340, 880),
+      mid = air(1850, 900),
+      upper = air(2460, 1640)
+    const fine = air(4200, 4600),
+      bright = air(8850, 11000),
+      high = air(16400, 29000)
+    const hiss = () => 0.65 * fine() + 0.9 * bright() + high()
+    const inhale = curve(
+      [0, 0],
+      [0.081, 0.22],
+      [0.16, 1],
+      [0.46, 1.02],
+      [0.61, 0.82],
+      [0.73, 1],
+      [0.89, 0.79],
+      [0.943, 0.02],
+      [1, 0]
+    )
+    const exhale = curve(
+      [0, 0],
+      [0.035, 0.12],
+      [0.102, 0.7],
+      [0.19, 0.98],
+      [0.87, 0.93],
+      [1.09, 1.13],
+      [1.27, 0.59],
+      [1.46, 0.39],
+      [1.66, 0.24],
+      [1.82, 0.05]
+    )
+    layer(data, 0, 1, (t) => {
+      const h = Math.max(0, Math.min(1, (t - 0.1) / 0.35))
+      return (
+        inhale(t) *
+        ((0.64 - 0.17 * h) * low() +
+          (0.95 - 0.61 * h) * mid() +
+          (0.59 - 0.2 * h) * upper() +
+          (0.13 + 0.9 * h) * hiss())
+      )
+    })
+    layer(data, 1.124, 1.82, (t) => {
+      const h = Math.max(0, Math.min(1, 1.92 - 1.32 * t))
+      return (
+        exhale(t) *
+        ((0.54 - 0.22 * h) * throat() +
+          (0.91 - 0.33 * h) * low() +
+          0.32 * mid() +
+          (0.5 - 0.17 * h) * upper() +
+          (0.48 + 0.47 * h) * hiss())
+      )
+    })
+  }
+
+  function kettle(data) {
+    const { white } = texture()
+    const pitch = curve([0, 520], [0.22, 525], [1.1, 608], [1.4, 617], [1.864, 618])
+    const power = curve(
+      [0, 0],
+      [0.019, 0.18],
+      [0.032, 0.94],
+      [0.62, 0.97],
+      [1.05, 0.93],
+      [1.155, 0.59],
+      [1.25, 0.94],
+      [1.61, 1],
+      [1.76, 0.88],
+      [1.864, 0.33]
+    )
+    let phase = 0,
+      flutter = 0
+    layer(data, 0, 1.864, (t) => {
+      flutter = 0.981 * flutter + 3.25 * white()
+      phase += (pitch(t) + flutter + 3 * sine(7 * t)) / rate
+      const pressure = power(t) * (1 + 0.083 * sine(12 * t) + 0.06 * sine(23 * t) + 0.034 * sine(35 * t))
+      return (
+        pressure *
+        (sine(phase) +
+          0.68 * sine(2 * phase + 0.1 * sine(11 * t)) +
+          (1.36 - 0.43 * Math.min(1, t * 2)) * sine(4 * phase + 0.13 * sine(19 * t)))
+      )
+    })
+  }
+
+  function pills(data) {
+    // A short plastic tap leads each series of shakes. Individual pellets
+    // excite both the hollow container and the higher resonances at its rim.
+    for (const start of [0, 0.956]) {
+      const { random, air } = texture()
+      const body = air(1890, 570),
+        shell = air(3670, 1130),
+        rim = air(4930, 1810)
+      const clicks = air(6440, 2700),
+        dust = air(11000, 8200),
+        mid = air(2500, 1100)
+      function impact(at, weight, duration) {
+        const turn = at / 0.76
+        layer(data, start + at, duration, (t, u) => {
+          const rattle =
+            (0.31 + 0.39 * turn) * body() +
+            0.3 * mid() +
+            0.86 * shell() +
+            (0.64 - 0.26 * turn) * rim() +
+            0.65 * clicks() +
+            0.26 * dust()
+          return weight * Math.exp(-4.5 * u) * rattle
+        })
+      }
+      function shake(at, span, gain) {
+        for (let j = 0; j < 24; j++) {
+          const u = (j + random()) / 24
+          impact(
+            at + span * u,
+            gain * (0.16 + 0.84 * sine(0.5 * u)) * (1.46 - 0.82 * u) * (0.63 + 0.58 * random()),
+            0.012
+          )
+        }
+      }
+      for (const tap of [0.02, 0.031, 0.043]) impact(tap, 1.18, 0.011)
+      impact(0.045, 0.32, 0.064)
+      impact(0.122, 1.34, 0.011)
+      impact(0.143, 1.7, 0.017)
+      impact(0.171, 2.39, 0.014)
+      impact(0.183, 1.1, 0.014)
+      impact(0.198, 1.63, 0.015)
+      impact(0.21, 0.96, 0.011)
+      shake(0.306, 0.11, 1.08)
+      impact(0.46, 0.79, 0.012)
+      shake(0.486, 0.085, 1.02)
+      impact(0.625, 1.5, 0.012)
+      impact(0.633, 1.96, 0.014)
+      impact(0.644, 0.78, 0.021)
+      impact(0.671, 1.94, 0.011)
+      impact(0.638, 0.3, 0.122)
+      impact(0.706, 0.16, 0.057)
+      const trail = air(4060, 4300)
+      layer(data, start + 0.674, 0.086, (t) => 0.18 * trail())
+    }
+  }
+
+  function bubbles(data) {
+    // The two surges contain different sizes of air pockets. Smaller ones
+    // start higher and sweep faster. Each event gives onset in ms, resonance in Hz and gain.
+    const pockets = [
+      [22, 1055, 0.5],
+      [43, 850, 1.1],
+      [58, 890, 1.1],
+      [71, 1045, 1.1],
+      [91, 1235, 1.1],
+      [102, 1070, 0.9],
+      [115, 950, 1.2],
+      [147, 945, 1.1],
+      [171, 1010, 0.9],
+      [191, 810, 1.1],
+      [220, 1105, 0.9],
+      [231, 940, 0.9],
+      [264, 885, 1.0],
+      [278, 955, 1.1],
+      [314, 1130, 0.9],
+      [340, 1155, 0.9],
+      [383, 990, 1.2],
+      [419, 1185, 0.9],
+      [450, 940, 1.1],
+      [469, 920, 1.0],
+      [490, 840, 1.2],
+      [530, 990, 1.0],
+      [547, 950, 1.1],
+      [611, 860, 1.1],
+      [651, 885, 1.1],
+      [665, 840, 1.1],
+      [685, 1060, 1.0],
+      [711, 965, 1.1],
+      [753, 1005, 1.1],
+      [798, 875, 1.1],
+      [859, 950, 1.1],
+      [872, 795, 1.1],
+      [912, 960, 1.0],
+      [932, 1075, 0.9],
+      [960, 885, 1.1],
+      [982, 1010, 1.3],
+      [1021, 1015, 0.6],
+      [1050, 820, 1.0],
+      [1065, 880, 1.0]
+    ]
+    for (const start of [0, 1.631]) {
+      const { air, random } = texture()
+      const froth = air(1760, 1040)
+      function bubble(at, hz, gain) {
+        layer(data, start + at, (0.062 * 980) / hz, (t, u) => {
+          const cycles = hz * t
+          const phase = cycles * (1 + 0.00345 * cycles)
+          const env = Math.min(1, t / 0.004) * Math.exp(-3.35 * u)
+          return gain * env * (sine(phase) + 0.14 * sine(2 * phase) + 0.074 * sine(3 * phase))
+        })
+      }
+      for (const [ms, hz, gain] of pockets) {
+        const at = ms / 1000
+        bubble(at, hz, gain)
+        bubble(at + 0.011 * random(), 1150 + random() * 747, 0.31 + 0.265 * random())
+      }
+      const flow = curve([0, 0], [0.06, 1], [1.05, 1], [1.17, 0])
+      layer(data, start, 1.17, (t) => flow(t) * 0.11 * froth())
+    }
+  }
+
+  function motor(data) {
+    const { air, white } = texture()
+    const rotation = curve(
+      [0, 46],
+      [0.08, 73],
+      [0.49, 403],
+      [0.65, 622],
+      [0.79, 769],
+      [0.88, 851],
+      [0.934, 882],
+      [0.962, 863],
+      [0.98, 823],
+      [1.031, 582],
+      [1.113, 188],
+      [1.21, 127],
+      [1.53, 51],
+      [1.7, 28],
+      [1.796, 10]
+    )
+    const power = curve(
+      [0, 0.16],
+      [0.024, 0.84],
+      [0.253, 0.99],
+      [0.99, 1],
+      [1.11, 0.63],
+      [1.186, 0.125],
+      [1.248, 0.85],
+      [1.472, 0.84],
+      [1.64, 0.34],
+      [1.735, 0.09],
+      [1.796, 0]
+    )
+    const friction = air(3550, 4800),
+      hum = air(640, 1700),
+      whine = air(9100, 10700)
+    let phase = 0,
+      jitter = 0
+    const weights = Array.from({ length: 24 }, (_, i) => 1 / (i + 1) ** 0.6)
+    layer(data, 0, 1.796, (t) => {
+      jitter = 0.925 * jitter + 12.5 * white()
+      const freq = rotation(t)
+      phase += (freq + jitter) / rate
+      const speed = freq / 890
+      // A rotating shaft drives a series of resonances. Use the sine
+      // recurrence for higher harmonics and keep them below Nyquist.
+      const step = 2 * Math.cos(tau * phase)
+      let prev = 0,
+        value = sine(phase)
+      let engine = 0.34 * speed * sine(0.5 * phase)
+      for (let i = 0; i < weights.length; i++) {
+        engine += weights[i] * value
+        const next = step * value - prev
+        prev = value
+        value = next
+      }
+      const noise =
+        (0.86 - 0.62 * speed) * hum() + (0.31 + 0.29 * speed) * friction() + 0.73 * speed * whine()
+      return power(t) * (engine + noise)
+    })
+    const crash = air(2170, 2220),
+      clatter = air(535, 860)
+    layer(
+      data,
+      1.12,
+      0.09,
+      (t) => 7.9 * Math.exp(-31 * t) * (crash() + 0.72 * clatter() + 0.24 * sine(50 * t))
+    )
+  }
+
+  // Clip lengths (s), relative RMS targets and physical cues.
+  const models = {
+    cardiovascular: [1.8287, 0.33, heart],
+    oxygenation: [2.0855, 0.339, drops],
+    ventilation: [2.9444, 0.115, breath],
+    temperature: [1.8643, 0.156, kettle],
+    drug_delivery: [1.718, 0.07, pills],
+    perfusion: [2.8081, 0.129, bubbles],
+    failure: [1.7962, 0.13, motor]
+  }
+
+  function icon(category) {
+    const [seconds, rms, model] = models[category]
+    const data = new Float32Array(frame(seconds))
+    model(data)
+    return setLevel(data, rms)
+  }
+
+  function combine(item, pulse, cue) {
+    const { category, level } = item
+    const high = level === 0
+    const shortTail = !high && category === 'drug_delivery'
+    const count = shortTail ? frame(1.7108) : cue.length
+    const mix = new Float32Array(count)
+    // In these examples the category and pointer start together. Several
+    // sources ease back during the burst and recover on the second gesture.
+    for (let i = 0; i < count; i++) {
+      const t = i / rate
+      let a = 1,
+        b = 1
+      if (high) {
+        if (category === 'temperature') {
+          a = t < 0.5 ? 1 : 0.81
+          b = t / 1.864
+        } else if (category === 'oxygenation') {
+          a = 0.6
+          b = t < 0.62 ? 0.47 : t < 1.4 ? 0.5 : 0.6
+        } else if (category === 'perfusion') {
+          a = 0.82
+          b = t < 1.44 ? 0.78 : 1
+        }
+      } else if (category === 'cardiovascular' || category === 'drug_delivery') a = 1.52
+      else if (category === 'oxygenation' && t < 0.62) b = 0.79
+      mix[i] = (a * (pulse[i] || 0) + b * cue[i]) * Math.min(1, (count - 1 - i) / 96)
+    }
+    return mix
+  }
+
+  // Separate the bursts for counting without pitching the sound down.
+  // The larger gaps still distinguish 3+2 from the next set of 3+2.
+  function extraGap(index, total) {
+    if (total === 10 && index === 5) return 530
+    if (total === 10 && (index === 3 || index === 8)) return 330
+    return 220
+  }
+
+  // Table 3 uses a different rhythm from the Annex G listening examples.
+  // Repeat the windows before rendering. tb runs between the last falling
+  // 90% crossing and the next rising 90% crossing (Figure 1). This avoids
+  // adding lead and tail padding twice when playing consecutive bursts.
+  function tableExample({ level, tb }) {
+    const settings = { level, lowIndex: 1, base: 500, harmonics: 5, ...pulseDefaults(level, false) }
+    const first = burstWindows(settings, pulseSpec(level, false))
+    const end = first[first.length - 1][1]
+    const next = end + tb * 1000
+    const windows = tb ? first.concat(first.map(([a, b]) => [next + a, next + b])) : first
+    const lead = (1.125 * settings.ms * settings.rise) / 100
+    return { data: burst(settings, windows), settings, windows, lead, perBurst: first.length }
+  }
+
+  function render(item, spaced = false) {
+    let data, settings, windows, perBurst
+    let lead = 0
+    if (item.group === 'table') {
+      ;({ data, settings, windows, lead, perBurst } = tableExample(item))
+    } else if (item.group === 'experiment') {
+      settings = state
+      lead = (1.125 * settings.ms * settings.rise) / 100
+      // Rebuild from individual pulses. Custom lab ramps may overlap, so
+      // splitting a rendered lab signal could cut through an audible pulse.
+      let shift = 0
+      windows = pulses.map(([start, end], index) => {
+        if (spaced && index) shift += extraGap(index, pulses.length)
+        return [start + shift, end + shift]
+      })
+      data = burst(settings, windows)
+    } else {
+      if (item.level != null) ({ data, settings, windows } = pointer(item.level))
+      if (item.category) {
+        const cue = icon(item.category)
+        data = data ? combine(item, data, cue) : cue
+      }
+      // Preserve pure pointer harmonics. Leave headroom for category transients.
+      if (item.category) {
+        for (let i = 0; i < data.length; i++) {
+          const x = data[i]
+          if (Math.abs(x) > 0.78)
+            data[i] = Math.sign(x) * (0.78 + 0.105 * Math.tanh((Math.abs(x) - 0.78) / 0.105))
+        }
       }
     }
     const audio = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: rate })
     audio.copyToChannel(data, 0)
-    return { audio, settings, windows }
+    return { audio, settings, windows, lead, perBurst }
   }
-  return { library, render }
+  return { library, render, extraGap }
 })()
 
 </script>
 <script>
+// Infer boundaries only for isolated, clearly separated local pointers. A
+// filename alone is no evidence that a user-supplied recording has ten pulses.
+function detectPointer(audio, level) {
+  const envelope = new Float32Array(Math.ceil(audio.duration * 1000))
+  let peak = 0
+  for (let ch = 0; ch < audio.numberOfChannels; ch++) {
+    const samples = audio.getChannelData(ch)
+    for (let i = 0; i < samples.length; i++) {
+      const bin = Math.floor((1000 * i) / audio.sampleRate)
+      const value = Math.abs(samples[i])
+      peak = Math.max(peak, value)
+      envelope[bin] = Math.max(envelope[bin], value)
+    }
+  }
+  const windows = []
+  for (let i = 0; i < envelope.length; i++) {
+    if (envelope[i] <= peak * 0.06) continue
+    const last = windows[windows.length - 1]
+    if (!last || i - last[1] >= 8) windows.push([i, i + 1])
+    else last[1] = i + 1
+  }
+  return windows.length === [10, 3, 1][level] && windows.every(([a, b]) => b - a >= 15) ? windows : []
+}
+
+// Keep every sample at its original rate. Only insert digital silence in
+// the quiet gaps between adjacent pulses, in all channels at the same frame.
+function separatePointer(audio, windows) {
+  const { sampleRate, numberOfChannels } = audio
+  const frame = (ms) => Math.round((ms * sampleRate) / 1000)
+  let shift = 0
+  const sections = []
+  const shifted = windows.map(([start, end], i) => {
+    const from = i ? frame((start + windows[i - 1][1]) / 2) : 0
+    if (i) shift += signalSynth.extraGap(i, windows.length)
+    sections.push({ from, at: from + frame(shift) })
+    return [start + shift, end + shift]
+  })
+  const result = new AudioBuffer({ sampleRate, numberOfChannels, length: audio.length + frame(shift) })
+  for (let ch = 0; ch < numberOfChannels; ch++) {
+    const data = audio.getChannelData(ch)
+    sections.forEach(({ from, at }, i) => {
+      result.copyToChannel(data.subarray(from, sections[i + 1]?.from), ch, at)
+    })
+  }
+  return { audio: result, windows: shifted }
+}
+
+// currentTime belongs to the render graph. Anchor the cursor to the sample
+// estimated to be at the output device instead, including buffered tails.
+function soundOutputTime(context) {
+  const now = context.currentTime
+  const stamp = context.getOutputTimestamp?.()
+  if (stamp?.performanceTime > 0 && Number.isFinite(stamp.contextTime)) {
+    const age = (performance.now() - stamp.performanceTime) / 1000
+    if (age >= -0.5 && age <= 0.5) return Math.min(now, stamp.contextTime + age)
+  }
+  return now - (context.baseLatency || 0) - (context.outputLatency || 0)
+}
+
 // Only a deliberate Play gesture creates a live audio context. No file URLs or network requests.
 function createSoundTransport(report) {
   let context, gain, node, track, frame
@@ -9548,19 +10174,62 @@ function createSoundTransport(report) {
   let origin = 0
   let volume = 15
   let attempt = 0
+  let extraDelay = 0
+  let cursor = 0
+  let endedAt = 0
+  let cues = []
+  let perBurst = 0
+  let count = -1
 
   function position() {
-    return node ? Math.min(track.duration, context.currentTime - origin) : offset
+    if (!node) return offset
+    const elapsed = soundOutputTime(context) - origin - extraDelay
+    cursor = Math.min(track.duration, Math.max(cursor, elapsed))
+    return cursor
+  }
+
+  function markPulses(t) {
+    if (!cues.length) return
+    let passed = 0
+    while (passed < cues.length && t > cues[passed][0]) passed++
+    const two = perBurst > 0 && cues.length > perBurst
+    if (two && t >= cues[perBurst - 1][1] && t < cues[perBurst][0]) {
+      const remaining = (Math.ceil((cues[perBurst][0] - t) * 10) / 10).toFixed(1)
+      $('pulseCurrent').textContent =
+        tr('群间期 tb · 还剩 ', 'Interburst tb · ') + remaining + tr(' 秒', ' s left')
+      count = -1
+      return
+    }
+    if (passed === count) return
+    count = passed
+    const group = passed > perBurst ? 2 : 1
+    const ordinal = two && group === 2 ? passed - perBurst : passed
+    const prefix = two ? tr('第 ' + group + ' 群 · ', 'Burst ' + group + ' · ') : ''
+    $('pulseCurrent').textContent =
+      prefix + tr('脉冲 ', 'Pulse ') + ordinal + ' / ' + (perBurst || cues.length)
+    for (const [index, label] of Array.from($('pulseNumbers').children).entries()) {
+      label.classList.toggle('heard', index < count)
+      label.classList.toggle('latest', index === count - 1)
+    }
   }
 
   function draw() {
     if (!track) return
     const t = position()
+    // The source can finish rendering several frames before audible playback
+    // ends. Keep painting until the device drains, even for a short last pulse.
+    if (node && endedAt && (t >= track.duration || performance.now() - endedAt > 2000)) {
+      node = null
+      offset = track.duration
+      display()
+      return
+    }
     const fraction = t / track.duration
     $('waveProgress').setAttribute('width', String(640 * fraction))
     $('soundSeek').value = String(fraction * 1000)
     $('soundSeek').setAttribute('aria-valuetext', t.toFixed(2) + ' s')
     $('soundTime').textContent = t.toFixed(2) + ' / ' + track.duration.toFixed(2) + ' s'
+    markPulses(t)
     if (node) frame = requestAnimationFrame(draw)
   }
 
@@ -9576,11 +10245,12 @@ function createSoundTransport(report) {
     attempt++
     if (node) {
       node.onended = null
-      node.stop()
+      if (!endedAt) node.stop()
       node.disconnect()
       node = null
     }
-    offset = at
+    endedAt = 0
+    cursor = offset = at
     display()
   }
 
@@ -9603,12 +10273,14 @@ function createSoundTransport(report) {
       next.onended = () => {
         if (node !== next) return
         next.disconnect()
-        node = null
-        offset = track.duration
-        display()
+        endedAt = performance.now()
       }
-      origin = context.currentTime - offset
-      next.start(0, offset)
+      // Queue the first pulse ahead of time so the output can start before it.
+      const when = context.currentTime + (offset ? 0.015 : 0.12)
+      endedAt = 0
+      cursor = offset
+      origin = when - offset
+      next.start(when, offset)
       node = next
       report('')
       display()
@@ -9619,9 +10291,36 @@ function createSoundTransport(report) {
     }
   }
 
-  function select(signal) {
+  function showTrack(signal) {
     stop()
     track = signal?.audio
+    count = -1
+    cues = (signal?.windows || []).map(([start, end]) => [
+      (start + (signal.lead || 0)) / 1000,
+      (end + (signal.lead || 0)) / 1000
+    ])
+    const numbers = $('pulseNumbers')
+    numbers.replaceChildren()
+    perBurst = signal?.perBurst || 0
+    const two = perBurst > 0 && cues.length > perBurst
+    numbers.hidden = !cues.length || two
+    const gap = $('burstBand')
+    gap.hidden = !two
+    const fraction = (seconds) => (seconds / track.duration) * 100
+    if (two) {
+      const left = cues[perBurst - 1][1],
+        right = cues[perBurst][0]
+      gap.style.left = fraction(left) + '%'
+      gap.style.width = fraction(right - left) + '%'
+      gap.textContent = 'tb ' + (right - left).toFixed(1) + ' s'
+    }
+    if (!two)
+      for (const [index, [start, end]] of cues.entries()) {
+        const point = document.createElement('span')
+        point.textContent = index + 1
+        point.style.left = fraction((start + end) / 2) + '%'
+        numbers.append(point)
+      }
     if (!signal) {
       $('soundBars').removeAttribute('d')
       for (const id of ['soundName', 'soundFilename', 'soundFormat', 'soundTime', 'soundTip'])
@@ -9629,7 +10328,8 @@ function createSoundTransport(report) {
       return
     }
     // The waveform is measured from the very same samples sent to the output.
-    const peaks = new Float32Array(320)
+    // Long interburst waits need enough bins to keep individual pulses distinct.
+    const peaks = new Float32Array(two ? 960 : 320)
     for (let ch = 0; ch < track.numberOfChannels; ch++) {
       const samples = track.getChannelData(ch)
       for (let i = 0; i < samples.length; i++) {
@@ -9640,15 +10340,66 @@ function createSoundTransport(report) {
     const scale = 40 / (Math.max(...peaks) || 1)
     const bars = Array.from(peaks, (amplitude, i) => {
       const h = Math.max(0.6, scale * amplitude)
-      return 'M' + (2 * i + 1) + ' ' + (44 - h).toFixed(1) + 'v' + (2 * h).toFixed(1)
+      return (
+        'M' +
+        ((640 * (i + 0.5)) / peaks.length).toFixed(2) +
+        ' ' +
+        (44 - h).toFixed(1) +
+        'v' +
+        (2 * h).toFixed(1)
+      )
     })
+    $('soundBars').setAttribute('stroke-width', two ? '0.72' : '1.5')
     $('soundBars').setAttribute('d', bars.join(''))
     $('soundVolume').value = String(volume)
     $('volumeValue').textContent = volume + '%'
     display()
   }
 
+  function select(signal, group, level) {
+    const header = $('pulseReview')
+    const toggles = $('pulseSpacing')
+    const note = $('pulsePractice')
+    header.hidden = note.hidden = true
+    $('soundTip').hidden = false
+    for (const btn of toggles.children) btn.onclick = null
+    toggles.hidden = group === 'table'
+    if (signal && group === 'table') {
+      header.hidden = false
+      showTrack(signal)
+      return
+    }
+    if (!signal || (group !== 'pointer' && group !== 'experiment')) {
+      showTrack(signal && { audio: signal.audio })
+      return
+    }
+    const windows = signal.windows || detectPointer(signal.audio, level)
+    const original = { ...signal, windows }
+    if (windows.length < 2) {
+      showTrack({ audio: signal.audio })
+      return
+    }
+    header.hidden = false
+    function chooseSpacing(spaced) {
+      for (const btn of toggles.children)
+        btn.setAttribute('aria-pressed', String((btn.dataset.spacing === 'slow') === spaced))
+      note.hidden = !spaced
+      $('soundTip').hidden = spaced
+      if (!spaced) showTrack(original)
+      else if (group === 'experiment') showTrack(signalSynth.render({ group, level }, true))
+      else showTrack(separatePointer(signal.audio, windows))
+    }
+    for (const btn of toggles.children) btn.onclick = () => chooseSpacing(btn.dataset.spacing === 'slow')
+    chooseSpacing(false)
+  }
+
   function bind() {
+    $('syncDelay').value = String(Math.round(extraDelay * 1000))
+    $('syncValue').textContent = $('syncDelay').value + ' ms'
+    $('syncDelay').oninput = (e) => {
+      extraDelay = Number(e.target.value) / 1000
+      $('syncValue').textContent = e.target.value + ' ms'
+    }
     $('soundPlay').onclick = () => (node ? stop(position()) : play())
     $('soundStop').onclick = () => stop()
     $('soundSeek').oninput = (event) => {
@@ -9687,6 +10438,7 @@ const alarmSounds = (() => {
   }
   const priorities = () => tr(['高优先级', '中优先级', '低优先级'], ['High', 'Medium', 'Low'])
   const archive = location.protocol === 'file:' ? $('localAlarmArchive') : null
+  const tableSignals = [2.5, 5, 0].map((tb, level) => ({ group: 'table', level, tb }))
   let mode = 'synth'
   let files = []
   let sounds = signalSynth.library
@@ -9706,6 +10458,7 @@ const alarmSounds = (() => {
     </div>
     <div id="soundModes" role="group" aria-label="${tr('声音来源', 'Sound source')}">
       <button data-mode="synth">${tr('教学合成', 'Synthesized')}</button>
+      <button data-mode="table">${tr('表 3 演示', 'Table 3')}</button>
       ${lesson === 1 ? '<button data-mode="experiment">' + tr('实验参数', 'Lab settings') + '</button>' : ''}
       <button data-mode="files">${archive ? tr('本机原音', 'Local library') : tr('文件对照', 'Your files')}</button>
     </div>
@@ -9727,8 +10480,20 @@ const alarmSounds = (() => {
         <div id="soundLevels" role="group" aria-label="${tr('报警优先级', 'Alarm priority')}"></div>
         <select id="soundCategory" aria-label="${tr('报警类别', 'Alarm category')}"></select>
       </div>
+      <div id="burstSettings" hidden>
+        <label for="burstInterval">${tr('群间期 tb', 'Interburst tb')}</label>
+        <select id="burstInterval"></select><span id="burstRange"></span>
+      </div>
       <div class="soundPlayer">
         <div class="trackLabel"><b id="soundName"></b><small id="soundTime"></small></div>
+        <div id="pulseReview" hidden>
+          <span id="pulseCurrent"></span>
+          <div id="pulseSpacing" role="group" aria-label="${tr('听辨节奏', 'Listening tempo')}">
+            <button data-spacing="normal">${tr('原速', 'Original')}</button>
+            <button data-spacing="slow">${tr('逐声慢听', 'Space pulses')}</button>
+          </div>
+        </div>
+        <div id="pulseNumbers" hidden aria-hidden="true"></div>
         <div class="trackWave">
           <svg viewBox="0 0 640 88" preserveAspectRatio="none" aria-hidden="true">
             <defs><path id="soundBars" fill="none" stroke-width="1.5"/><clipPath id="soundClip"><rect id="waveProgress" width="0" height="88"/></clipPath></defs>
@@ -9736,6 +10501,7 @@ const alarmSounds = (() => {
             <use href="#soundBars" stroke="#82acd4"/>
             <use href="#soundBars" stroke="#0064cc" clip-path="url(#soundClip)"/>
           </svg>
+          <span id="burstBand" hidden></span>
           <input id="soundSeek" type="range" min="0" max="1000" value="0" aria-label="${tr('试听进度', 'Playback position')}">
         </div>
         <div class="soundTransport">
@@ -9748,6 +10514,17 @@ const alarmSounds = (() => {
         <div class="fileLabel"><span id="soundFilename"></span><span id="soundFormat"></span></div>
       </div>
       <p id="soundTip"></p>
+      <p id="pulsePractice" hidden>${tr('数一数亮起的编号。仅拉长脉冲之间的停顿，音高和每声时长不变。切回原速可核对时序。', 'Count the highlighted pulses. Only the pauses are longer. Pitch and pulse lengths stay the same. Use Original to check the timing.')}</p>
+      <details id="tableGuide" hidden>
+        <summary>${tr('原表导读 · 表 3、表 4 与图 1', 'Timing guide · Tables 3, 4 and Figure 1')}</summary>
+        <div id="tableNotes"></div>
+      </details>
+      <details id="soundHelp">
+        <summary>${tr('耳机与音画同步', 'Headphones and sync')}</summary>
+        <p>${tr('无需麦克风。若进度在走却无声，请检查系统选中的耳机、媒体音量和网页静音。', 'No microphone needed. If the cursor moves but you hear nothing, check your output device, media volume and tab mute settings.')}</p>
+        <label for="syncDelay">${tr('画面延后', 'Delay cursor')}<input type="range" id="syncDelay" min="0" max="500" step="10" value="0"><output id="syncValue" for="syncDelay">0 ms</output></label>
+        <small>${tr('若蓝牙耳机出声仍晚于光标，逐步增加延时再重播。只调整显示。', 'If Bluetooth audio still lags, increase the delay and replay. Only the display changes.')}</small>
+      </details>
     </div>
     <div class="soundFooter">
       <span id="soundPrivacy"></span>
@@ -9792,10 +10569,91 @@ const alarmSounds = (() => {
     select(match)
   }
 
+  function originalTables() {
+    const url = {
+      yy: 'https://std.samr.gov.cn/hb/search/stdHBDetailed?id=BFEAFC933D045285E05397BE0A0A7BFB',
+      iec21: 'https://webstore.iec.ch/en/publication/2599',
+      iec22: 'https://webstore.iec.ch/en/publication/67388'
+    }[edition]
+    const book =
+      edition === 'yy'
+        ? tr('正文第 10 页表 3，第 11 页表 4、图 1。', 'Printed pp. 10–11, Tables 3, 4 and Figure 1.')
+        : edition === 'iec21'
+          ? tr('英文正文第 20 页表 3、4，第 21 页图 1。', 'English pp. 20–21, Tables 3, 4 and Figure 1.')
+          : tr(
+              '参见 6.3.3.1 表 3、4 及图 1。TRF H 中表 3 与附录 G 分开记录。',
+              'See 6.3.3.1, Tables 3 and 4 and Figure 1. TRF H records Annex G separately.'
+            )
+    const localPages =
+      edition === 'yy'
+        ? sourceLink(0, 14, tr('查看表 3', 'Table 3')) +
+          ' ' +
+          sourceLink(0, 15, tr('查看表 4 和图 1', 'Table 4 and Figure 1'))
+        : edition === 'iec21'
+          ? sourceLink(1, 22, 'Tables 3 & 4') + ' ' + sourceLink(1, 23, 'Figure 1')
+          : ''
+    return `<p><b>${tr('表 3 · 听觉报警信号的脉冲群的特征', 'Table 3 · Burst timing')}</b><br>
+        ${tr('每群高优先级 10 声、中优先级 3 声、低优先级 1 或 2 声。群间期 tb 分别为 ', 'Pulses per burst are 10, 3 and 1 or 2 for high, medium and low. The respective interburst intervals are ')}
+        ${[0, 1, 2].map(interburstRange).join(tr('、', ', '))}${tr('。高、中、低的 tb 依次不减。', ' in nondecreasing order.')}</p>
+      <p>${tr('高优先级群内短间隔 x 为 50–125 ms。第 3、8 声后为 2x + td，第 5 声后为 0.35–1.30 s。中、低优先级用 y，范围是 125–250 ms。', 'Within a high burst, x is 50–125 ms. Allow 2x + td after pulses 3 and 8 and 0.35–1.30 s after pulse 5. For medium and low, y is 125–250 ms.')}</p>
+      <p><b>${tr('表 4 · 单脉冲与图 1 · 时间边界', 'Table 4 · Pulse shape and Figure 1 · Timing')}</b><br>
+        ${tr('有效时长 td 在 90% 幅值处读数，高优先级为 75–200 ms，中、低为 125–250 ms。tb 从上一群末声下降到 90% 算至下一群首声上升到 90%。还需核对频率、谐波、起落沿及适用专用标准。', 'Read td at 90% amplitude. High uses 75–200 ms and medium or low uses 125–250 ms. Measure tb from the final falling 90% crossing to the next burst’s first rising 90% crossing. Also check frequency, harmonics, ramps and particular standards.')}</p>
+      <p>${book} <a href="${url}" target="_blank" rel="noopener noreferrer">${editionName()} ↗</a> ${localPages}</p>`
+  }
+
+  function tableSettings(item) {
+    const picker = $('burstInterval')
+    picker.replaceChildren()
+    const values = [[2.5, 5, 10, 15], [2.5, 5, 10, 15, 20, 30], [0]][item.level]
+    for (const n of values) picker.add(new Option(n ? n.toFixed(1) + ' s' : tr('不重复', 'No repeat'), n))
+    picker.value = String(item.tb)
+    picker.disabled = !item.tb
+    $('burstRange').textContent = tr('表 3 规定 ', 'Table 3 · ') + interburstRange(item.level)
+    picker.onchange = () => {
+      item.tb = Number(picker.value)
+      // Preserve high <= medium across selections.
+      tableSignals[0].tb = Math.min(tableSignals[0].tb, item.tb)
+      tableSignals[1].tb = Math.max(tableSignals[1].tb, item.tb)
+      present(item)
+    }
+  }
+
+  function tableTip({ level, tb }, { windows, perBurst }) {
+    const gap = (i) => windows[i][0] - windows[i - 1][1]
+    const span = (windows[perBurst - 1][1] / 1000).toFixed(2)
+    const within =
+      level === 0
+        ? tr(
+            '第 3、8 声后停 ' + gap(3) + ' ms，第 5 声后停 ' + gap(5) + ' ms。',
+            'Gaps after pulses 3 and 8 are ' + gap(3) + ' ms. After pulse 5 the gap is ' + gap(5) + ' ms.'
+          )
+        : tr('群内间隔 y 为 ' + gap(1) + ' ms。', 'The within-burst gap y is ' + gap(1) + ' ms.')
+    const between = tb
+      ? tr(
+          ' 每群 ' +
+            span +
+            ' s。第 ' +
+            perBurst +
+            ' 声结束才开始算 tb，等 ' +
+            tb.toFixed(1) +
+            ' s 后再播一群。',
+          ' Each burst spans ' +
+            span +
+            ' s. After pulse ' +
+            perBurst +
+            ', wait ' +
+            tb.toFixed(1) +
+            ' s for the next burst.'
+        )
+      : tr(' 本例选择低优先级不重复，只播一群。', ' This low-priority example plays once.')
+    return within + between
+  }
+
   function select(item) {
     current = item
     const { group } = item
-    if (group !== 'local') preferredGroup = group
+    if (group !== 'local' && group !== 'table') preferredGroup = group
+    if (group === 'table') tableSettings(item)
     if (item.level != null) level = item.level
     if (item.category) category = item.category
     report('')
@@ -9825,7 +10683,7 @@ const alarmSounds = (() => {
 
     const picker = $('soundCategory')
     picker.replaceChildren()
-    picker.hidden = group === 'pointer'
+    picker.hidden = group === 'pointer' || group === 'table'
     if (group === 'local') {
       for (const s of sounds.filter((s) => s.group === group)) picker.add(new Option(s.name, s.name))
       picker.setAttribute('aria-label', tr('本机文件', 'Local file'))
@@ -9867,7 +10725,7 @@ const alarmSounds = (() => {
             priorities()[item.level],
             item.category
               ? tr(...signalFiles.categories[item.category])
-              : lab && !isPointer()
+              : group === 'table' || (lab && !isPointer())
                 ? tr('脉冲群', 'burst')
                 : tr('听觉指针', 'pointer')
           ]
@@ -9879,10 +10737,15 @@ const alarmSounds = (() => {
       audio.sampleRate / 1000 +
       (generated ? ' kHz · ' : ' kHz · 16 bit · ') +
       (audio.numberOfChannels === 1 ? tr('单声道', 'Mono') : tr('立体声', 'Stereo'))
+    if (group === 'table') {
+      $('soundFormat').textContent = item.tb
+        ? tr('两群 · tb ', 'Two bursts · tb ') + item.tb.toFixed(1) + ' s'
+        : tr('单群 · 不重复', 'One burst · no repeat')
+    }
     if (mode === 'synth' && signal.settings) {
       const { base, harmonics } = signal.settings
       $('soundFormat').textContent =
-        tr('基频 ', 'Base ') + base + ' Hz · ' + harmonics + tr(' 个分量', ' components')
+        tr('指针 ', 'Pointer ') + base + ' Hz · ' + harmonics + tr(' 个分量', ' components')
     }
     const tips = {
       pointer: tr(
@@ -9903,18 +10766,28 @@ const alarmSounds = (() => {
       )
     }
     $('soundTip').textContent = generated ? signalTip(item, signal) : tips[group]
-    player.select(signal)
+    player.select(signal, group, item.level)
   }
 
-  function signalLabel(item, { settings, windows }) {
+  function signalLabel(item, { settings, windows, perBurst }) {
+    if (item.group === 'table') {
+      const gap = (item.level === 0 ? 'x ' : 'y ') + settings.gap + ' ms'
+      return perBurst + tr(' 声/群', ' pulses/burst') + ' · td ' + settings.ms + ' ms · ' + gap
+    }
     if (!settings) return tr('类别音 · 独立合成', 'Category cue · synthesized')
     const n = windows.length
-    const values = [n + tr(' 个脉冲', n === 1 ? ' pulse' : ' pulses'), 'td ' + settings.ms + ' ms']
+    const count = n + tr(' 个脉冲', n === 1 ? ' pulse' : ' pulses')
+    if (item.group !== 'experiment') {
+      const rhythm = ['3 + 2 / 3 + 2', tr('间隔略有不同', 'uneven spacing'), tr('先强后弱', 'soft decay')]
+      return count + ' · ' + rhythm[item.level]
+    }
+    const values = [count, 'td ' + settings.ms + ' ms']
     if (n > 1) values.push((item.level === 0 ? 'x ' : 'y ') + settings.gap + ' ms')
     return values.join(' · ')
   }
 
-  function signalTip(item, { settings, windows }) {
+  function signalTip(item, { settings, windows, perBurst }) {
+    if (item.group === 'table') return tableTip(item, { windows, perBurst })
     if (item.group === 'experiment') {
       const rise = (settings.rise * settings.ms) / 100
       const detail =
@@ -9940,46 +10813,59 @@ const alarmSounds = (() => {
     }
     if (item.group === 'pointer') {
       if (item.level === 0) {
-        const gapAfter = (i) => windows[i][0] - windows[i - 1][1] + ' ms'
+        const gapAfter = (i) => Math.round(windows[i][0] - windows[i - 1][1]) + ' ms'
         return tr(
-          '听两轮「三短、两短」。第 3、8 个脉冲后间隔 ' +
+          '每轮先三声再两声。短间隙约 ' +
+            gapAfter(1) +
+            '，第 3、8 声后停约 ' +
             gapAfter(3) +
-            '，两轮之间间隔 ' +
+            '，两轮之间停约 ' +
             gapAfter(5) +
             '。',
-          'Listen for two sets of three plus two pulses. After pulses 3 and 8 the gap is ' +
+          'Listen for 3 + 2, twice. The short gaps are about ' +
+            gapAfter(1) +
+            ', with ' +
             gapAfter(3) +
-            '. Between sets it is ' +
+            ' after pulses 3 and 8 and ' +
             gapAfter(5) +
-            '.'
+            ' between sets.'
         )
       }
-      return item.level === 1
-        ? tr(
-            '三个等长脉冲，间隔相同。切到高优先级，比较节奏和脉宽。',
-            'Three equal pulses with even spacing. Switch to High to compare pace and pulse width.'
-          )
-        : tr(
-            '这里用一个较长的脉冲。可在听觉实验中切换到两个脉冲，比较差别。',
-            'This example uses one long pulse. Try two in the pulse lab to hear the difference.'
-          )
+      if (item.level === 1) {
+        const starts = windows.slice(1).map(([start], i) => Math.round(start - windows[i][0]) + ' ms')
+        return tr(
+          '听三声的起点。本例相邻起点相差约 ' + starts[0] + ' 和 ' + starts[1] + '，包含脉冲本身的时长。',
+          'The onsets are about ' +
+            starts[0] +
+            ' and ' +
+            starts[1] +
+            ' apart. These times include the pulse itself.'
+        )
+      }
+      return tr(
+        '听一个长脉冲的音量变化。声音先增强，再减弱并短暂维持，最后淡出。',
+        'Listen to one long pulse. The level rises, falls to a short sustain and then fades.'
+      )
     }
     const cue = {
       cardiovascular: ['三组双声，模拟心跳。', 'Three pairs of thumps suggest a heartbeat.'],
       oxygenation: ['疏密不一的滴落声，夹着两处轻响。', 'Uneven droplets with two lighter splashes.'],
       ventilation: [
-        '先吸气，停顿半秒，再慢慢呼气。',
-        'An intake of air, a half-second pause, then a long exhalation.'
+        '吸气后短暂停顿，再慢慢呼气，尾音逐渐减弱。',
+        'An intake of air, a brief pause and a long, fading exhalation.'
       ],
       temperature: ['哨音逐渐升高，模拟水壶沸腾。', 'A rising whistle suggests a boiling kettle.'],
-      drug_delivery: ['听两轮药瓶摇动，每轮四次。', 'Listen for two sets of four pill-bottle shakes.'],
+      drug_delivery: [
+        '听两轮药瓶摇动中的轻响和密集碰撞。',
+        'Hear the light taps and clusters of impacts in two pill-bottle shakes.'
+      ],
       perfusion: [
         '两段连续翻涌的气泡声，中间有短暂停顿。',
         'Two bubbling surges with a short pause between them.'
       ],
       failure: [
-        '电机加速后突然断电，转动声迅速衰减。',
-        'A motor accelerates, cuts out and quickly spins down.'
+        '电机加速后突然断电，一声撞击后还有低沉余振。',
+        'A rising motor whine cuts off with a clunk and a low rumble.'
       ]
     }
     return (
@@ -9987,8 +10873,8 @@ const alarmSounds = (() => {
       (item.group === 'icon'
         ? tr('切到组合音，听同一类别加上优先级指针。', ' Select Combined to add an urgency cue.')
         : tr(
-            '切换高、中优先级，听叠加的脉冲节奏。',
-            ' Compare High and Medium to hear the change in rhythm.'
+            '切换高、中优先级比较节奏。要分开数脉冲，请选「听觉指针」再点「逐声慢听」。',
+            ' Compare High and Medium. To count the pulses separately, choose Pointers and then Space pulses.'
           ))
     )
   }
@@ -9996,37 +10882,59 @@ const alarmSounds = (() => {
   function render() {
     const lab = mode === 'experiment'
     const local = mode === 'files'
-    sounds = local ? files : signalSynth.library
+    const table = mode === 'table'
+    const tableLab = lab && !isPointer()
+    sounds = local ? files : table ? tableSignals : signalSynth.library
     for (const btn of $('soundModes').children)
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
-    $('soundReference').textContent = lab
-      ? editionName() + ' · ' + pulseSpec(state.level).table
-      : 'IEC 60601-1-8 Ed. 2.2  ·  ' + tr('附录 G', 'Annex G')
-    $('soundIntro').textContent = lab
+    $('soundReference').textContent = table
+      ? editionName() + ' · 6.3.3.1 · ' + tr('表 3、4', 'Tables 3 & 4')
+      : lab
+        ? editionName() + ' · ' + pulseSpec(state.level).table
+        : 'IEC 60601-1-8 Ed. 2.2  ·  ' + tr('附录 G', 'Annex G')
+    $('soundIntro').textContent = table
       ? tr(
-          '按听觉实验当前设置合成一组脉冲。关闭试听后可调整参数。',
-          'Hear one burst using your current lab settings. Close this panel to adjust them.'
+          '表 3 看群内节奏和群间期 tb，表 4 看单个脉冲。按图 1 计时，以下为一组教学选值。',
+          'Table 3 covers burst timing and tb. Table 4 covers individual pulses. These example settings use the boundaries in Figure 1.'
         )
-      : local
+      : lab
         ? tr(
-            '可选对照。选择与教学合成相同的类别和优先级，比较听感。',
-            'Compare your recording with the same category and priority in Synthesized.'
+            '按当前实验参数只播一群，不含群间期 tb。切到「表 3 演示」可听两群之间的停顿。',
+            'One burst from the lab settings, without the interburst interval. Select Table 3 to hear the pause between bursts.'
           )
-        : tr(
-            '听指针辨紧迫程度，听图标辨报警类别。',
-            'Pointers convey urgency. Icons identify the alarm category.'
-          )
+        : local
+          ? tr(
+              '可选对照。选择与教学合成相同的类别和优先级，比较听感。',
+              'Compare your recording with the same category and priority in Synthesized.'
+            )
+          : tr(
+              '附录 G 单段听辨。原速按样音节奏播放，不含群间期 tb。要听两群之间的停顿，请选「表 3 演示」。',
+              'Annex G examples play once at the reference tempo, without an interburst interval. Choose Table 3 to hear the pause between bursts.'
+            )
     $('soundImport').hidden = !local
     $('soundTerms').hidden = !local
-    $('soundGroups').hidden = lab
+    $('burstSettings').hidden = !table
+    $('tableGuide').hidden = !table && !tableLab
+    $('tableGuide').open = false
+    $('tableNotes').innerHTML = table || tableLab ? originalTables() : ''
+    $('soundSource').hidden = table || tableLab
+    $('soundGroups').hidden = lab || table
     $('soundOptions').hidden = lab
     $('soundControls').hidden = false
     if (!local) {
-      $('soundPrivacy').textContent = tr(
-        '音色和参数为教学示例，由浏览器实时合成。',
-        'The browser synthesizes these examples for training. Tones and settings are illustrative.'
-      )
-      if (lab) present({ group: 'experiment', level: state.level })
+      $('soundPrivacy').textContent = table
+        ? tr(
+            '表 3 演示采用独立示例参数。切换到实验参数可听自定义脉冲。',
+            'Table 3 uses example values. Open the pulse lab to change the pulse settings.'
+          )
+        : lab
+          ? tr('按当前实验参数合成，音色仅供教学。', 'Synthesized from your lab settings for training.')
+          : tr(
+              '根据样音特征独立合成。所示数值供听辨练习，试验请核对适用条款。',
+              'Synthesized examples for listening practice. Check the applicable requirements for testing.'
+            )
+      if (table) select(tableSignals[level])
+      else if (lab) present({ group: 'experiment', level: state.level })
       else choose(preferredGroup)
       return
     }
@@ -10213,12 +11121,21 @@ const alarmSounds = (() => {
     if (query.get('listen') === '1' && query.get('install') !== '1') {
       const url = new URL(location.href)
       url.searchParams.delete('listen')
+      url.searchParams.delete('count')
+      url.searchParams.delete('burst')
       try {
         history.replaceState(history.state, '', url)
       } catch {
         /* File URLs can block history changes. */
       }
       open()
+      if (query.get('burst') === '2') {
+        level = 0
+        switchMode('table')
+      } else if (query.get('count') === '1') {
+        select(signalSynth.library.find((item) => item.group === 'pointer' && item.level === 0))
+        dialog.querySelector('[data-spacing="slow"]').click()
+      }
     }
   }
   function playBurst() {
