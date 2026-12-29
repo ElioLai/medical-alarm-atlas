@@ -494,8 +494,9 @@
     font-size: 17px;
     gap: 3px;
   }
-  header strong svg {
-    width: 24px;
+  header strong .appLogo {
+    width: 28px;
+    height: 28px;
   }
   header nav button,
   #options select,

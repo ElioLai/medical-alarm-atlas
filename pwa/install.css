@@ -1,0 +1,172 @@
+#installApp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #0758b2;
+  border-color: #c9dfff;
+  background: #f1f7ff;
+  padding: 7px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#installApp[hidden] {
+  display: none;
+}
+#installApp:hover {
+  border-color: #8ebffa;
+  background: #e4f0ff;
+}
+#installApp span {
+  color: inherit;
+  font-size: inherit;
+}
+#installGuide {
+  padding: 26px;
+  width: min(434px, 94vw);
+  max-height: 90dvh;
+  color: var(--ink);
+  border: 1px solid #dfe7f1;
+  border-radius: 19px;
+  box-shadow: 0 20px 88px #102a4938;
+  line-height: 1.55;
+}
+#installGuide::backdrop {
+  background: #08204066;
+}
+#installGuide form {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+#installGuide form button {
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 9px;
+  color: #3a526b;
+}
+.installBrand {
+  display: flex;
+  gap: 13px;
+  padding-right: 20px;
+  align-items: center;
+}
+#installTitle {
+  margin: 0 0 2px;
+  letter-spacing: -0.5px;
+  font-size: 21px;
+}
+.installSubtitle,
+#installGuide p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grey);
+}
+#offlineStatus {
+  margin: 19px 0;
+  font-size: 14px;
+  background: #eff5fc;
+  color: #23588e;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+#offlineStatus[data-state='ready'] {
+  background: #e8f8f3;
+  color: #006753;
+}
+#offlineStatus[data-state='ready']::before {
+  content: '✓ ';
+  font-weight: bold;
+}
+#offlineStatus[data-state='failed'] {
+  background: #fff3de;
+  color: #8c4707;
+}
+#installGuide h3 {
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+#installGuide ol {
+  margin: 0;
+  padding: 0 0 0 23px;
+  font-size: 15px;
+}
+#installGuide li {
+  padding-left: 3px;
+  margin: 9px 0;
+}
+#installGuide li::marker {
+  color: var(--blue);
+  font-weight: bold;
+}
+#installGuide p {
+  padding-top: 14px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#confirmInstall {
+  width: 100%;
+}
+@media (min-width: 851px) and (max-width: 999px), (max-width: 499px) {
+  #installApp {
+    width: 36px;
+    height: 35px;
+    padding: 0;
+  }
+  #installApp span {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  #installApp {
+    height: 32px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 390px) and (max-width: 499px) {
+  #installApp {
+    width: auto;
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  header:has(#installApp:not([hidden])) strong {
+    font-size: 18px;
+    gap: 4px;
+  }
+  #installApp::after {
+    content: attr(data-short);
+  }
+}
+@media (max-width: 389px) {
+  #installApp {
+    width: 32px;
+  }
+}
+@media (max-width: 390px) {
+  #installGuide {
+    padding: 20px 17px;
+  }
+  .installBrand {
+    gap: 8px;
+  }
+  .installBrand img {
+    height: 47px;
+    width: 47px;
+  }
+  #installTitle {
+    font-size: 18px;
+  }
+  #options {
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  header:has(#installApp:not([hidden])) strong {
+    font-size: 15px;
+  }
+  #installApp {
+    width: 31px;
+  }
+}

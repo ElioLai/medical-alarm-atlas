@@ -9,6 +9,8 @@ button.primary{background:var(--blue);color:white;border:0;min-width:100px}
 header,nav,strong,.toolbar,.bar,.row,.base{display:flex;align-items:center;gap:12px}
 header,.toolbar,.bar{justify-content:space-between;padding:0 2.4vw;border-bottom:1px solid var(--line);background:white}
 header{height:72px;position:sticky;top:0;z-index:5}
+header strong{gap:8px;white-space:nowrap}
+.appLogo{display:block;flex:none;width:44px;height:44px;background:#fff}
 strong{font-size:25px;letter-spacing:-1px;color:#101219}
 nav button{font-size:17px;border:none;border-radius:40px}
 nav button.on{background:white}
@@ -78,7 +80,7 @@ mark{background:#ffeda6}
 }
 @media(max-width:850px){
  header{height:auto;flex-direction:column;padding:10px 0 4px;gap:4px}
- strong{font-size:21px}strong svg{width:30px;height:30px}
+ strong{font-size:21px}.appLogo{width:34px;height:34px}
  nav{gap:0}nav button{font-size:14px;padding:9px}
  #workspace,#workspace.closed{display:flex;flex-direction:column;min-height:0}
  #menu{display:grid;grid-template-columns:1fr 1fr;padding:8px}

@@ -255,6 +255,7 @@ function applyOptions(nextEdition, nextEnglish) {
   const changed = edition !== nextEdition
   edition = nextEdition
   isEn = nextEnglish
+  saveDisplayPreferences()
   refreshLabels()
   if (changed) {
     verdict = null

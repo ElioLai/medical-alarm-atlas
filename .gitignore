@@ -13,4 +13,10 @@ Alarm-Atlas.html
 search.js
 Alarm-Atlas-local.html
 *.png
+!/icons/alarm-192.png
+!/icons/alarm-512.png
+!/icons/apple-touch-icon.png
+!/icons/favicon-32.png
+!/icons/maskable-512.png
+/dist/
 __pycache__/

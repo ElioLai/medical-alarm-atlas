@@ -1,4 +1,4 @@
-# Alarm Atlas
+# <img alt="" src="icons/alarm.svg" width="42" height="42" align="absmiddle"> Alarm Atlas
 
 > [!IMPORTANT]
 > **[MIT + Commons Clause 1.0](LICENSE)**
@@ -9,7 +9,7 @@
 
 中英双语医用报警系统实验室。页头可独立选择语言和试验依据。初次打开使用 YY 9706.108—2021，切换 English 保留当前设备、方法、点号和本页练习。
 
-[中文首页](https://eliolai.github.io/medical-alarm-atlas/) · [English · IEC 2.2](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22) · [声压级测点](https://eliolai.github.io/medical-alarm-atlas/?spl=cart) · [使用方法](#从现场布置开始)
+[安装应用](https://eliolai.github.io/medical-alarm-atlas/?install=1) · [Install the app](https://eliolai.github.io/medical-alarm-atlas/?lang=en&install=1) · [中文首页](https://eliolai.github.io/medical-alarm-atlas/) · [English · IEC 2.2](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22) · [声压级测点](https://eliolai.github.io/medical-alarm-atlas/?spl=cart) · [使用方法](#从现场布置开始)
 
 Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
 
@@ -18,6 +18,21 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 - 资料检索可查中英文课程、仪器、记录字段和条款。源码和单文件均不含标准原件、课件、客户记录或其全文索引。
 
 示例仅供培训。实际检验须核对标准原文、适用专用标准和产品风险管理文件。
+
+## 安装与离线使用
+
+打开[安装页](https://eliolai.github.io/medical-alarm-atlas/?install=1)，或在网页右上角选择「安装应用」。小屏幕显示向下箭头。使用普通浏览窗口，在首次联网时等候离线课程准备完成。安装后从系统应用列表、主屏幕或程序坞打开，可在独立窗口使用七个实验。
+
+| 平台 | 安装入口 |
+| --- | --- |
+| Windows、Linux、ChromeOS 等桌面系统 | 在支持安装的 Chrome 或 Edge 中点击「安装应用」，也可用地址栏安装图标或浏览器菜单。 |
+| Android | Chrome 菜单中的「安装应用」或「添加到主屏幕」。 |
+| iPhone、iPad | 建议在 Safari 中点「共享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启后点「添加」。 |
+| macOS | Safari 在 macOS Sonoma 或更新版本可通过「文件」→「添加到程序坞」安装，也可使用 Chrome 或 Edge。 |
+
+应用启动时优先使用链接中指定的语言和标准。无显式设置时，应用会读取此浏览器曾保存的选择。浏览器或设备间不会自动同步。练习数据只在本页保留，离开前请导出 CSV。初次安装后请在应用内联网打开一次，特别是使用独立存储的系统。清理网站数据后需重新联网加载。外部标准链接需要网络。
+
+Use the [install page](https://eliolai.github.io/medical-alarm-atlas/?lang=en&install=1) in a regular browser window. Install from Chrome or Edge, use **Share → Add to Home Screen** on iPhone or iPad, or **File → Add to Dock** in Safari on macOS Sonoma or later. Open the installed app online once to cache all seven labs. Export your worksheet before leaving. Availability and menu wording depend on the browser.
 
 ## 从现场布置开始
 
@@ -52,7 +67,11 @@ L1 介绍组件作用，L2 讲布置与记录，L3 用图形解释原理，L4 �
 
 另需全文检索时，在项目目录以外保管授权副本。默认资料路径为项目的同级目录“项目名 本机资料”下的“资料”。安装 PyMuPDF，运行 `python -B index_sources.py` 生成外部索引和 `Alarm-Atlas-local.html`。已有索引可加 `--reuse`。仅本机资料版的中文检索页读取本机原件及讲者备注。
 
-GitHub Pages 使用 `gh-pages` 分支根目录。更新线上版本时，从 `main` 重新打包并验证，将生成的单文件作为该分支的 `index.html` 发布，保留 `.nojekyll`。原始标准、课件、记录和全文索引只在本机使用。
+GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline.py` 同时生成单文件和 `dist/` 发布目录。只将 `dist/` 的内容完整发布到该分支根目录，包含安装清单、图标、安装截图、`sw.js` 和 `.nojekyll`。原始标准、课件、记录和全文索引只在项目外的本机资料目录使用。
+
+本机预览安装流程可运行 `python -B -m http.server 8080 --bind 127.0.0.1 --directory dist`，再访问 `http://127.0.0.1:8080/?install=1`。直接打开本地 HTML 只运行课程。修改白底矢量图标后，使用装有 ImageMagick 7 的 PowerShell 执行 `.\tools\export-icons.ps1`，再重新打包。
+
+离线缓存仅覆盖当前应用目录清单中的公开文件。安装预览图无需预缓存。更新会保留打开的练习页面，新版本在下次打开时加载。深链接的测点、设备、标准与语言均由页面地址解析。
 
 ## 模型与资产
 
@@ -71,3 +90,5 @@ GitHub Pages 使用 `gh-pages` 分支根目录。更新线上版本时，从 `ma
 用 `python -B verify_models.py` 检查两种入口的镜头距离和投影比例、话筒位置、标尺、俯视、标注避让、场景资源释放与无 WebGL 兼容模式。
 
 用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。
+
+用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装清单、白底图标、缓存范围与离线重启。加 `--online` 可对照当前 `dist/` 核验线上版本。测试不会在系统安装应用。

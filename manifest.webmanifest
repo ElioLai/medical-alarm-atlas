@@ -1,0 +1,58 @@
+{
+  "id": "./",
+  "name": "Alarm Atlas · 医用报警测试",
+  "short_name": "Alarm Atlas",
+  "description": "医用报警测试的双语交互实验室。学习 YY 9706.108 与 IEC 60601-1-8 的三维布置、测量与记录。",
+  "lang": "zh-CN",
+  "start_url": "./?launch=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/alarm-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/alarm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/sound-levels.jpg",
+      "sizes": "1366x840",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "IEC 60601-1-8 台车式超声仪十点测量与坐标讲解"
+    },
+    {
+      "src": "screenshots/cart.jpg",
+      "sizes": "430x880",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "YY 9706.108 水平测距与话筒离地高度"
+    },
+    {
+      "src": "screenshots/acoustics.jpg",
+      "sizes": "430x880",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Acoustic measurement of auditory alarm bursts"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "声压级测点 · Sound levels",
+      "short_name": "声压级测点",
+      "url": "./?launch=app&spl=cart"
+    },
+    {
+      "name": "听觉脉冲群 · Audible bursts",
+      "short_name": "听觉脉冲群",
+      "url": "./?launch=app&lab=1"
+    },
+    {
+      "name": "视觉报警 · Visual signals",
+      "short_name": "视觉报警",
+      "url": "./?launch=app&lab=0"
+    }
+  ]
+}

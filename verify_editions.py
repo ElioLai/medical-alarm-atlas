@@ -222,7 +222,7 @@ def verify(target):
         response=page.goto(target+'?lang=en&std=iec22&spl=portable&point=10',timeout=30000)
         if target.startswith('https://'):
             assert response.status==200
-            assert response.body().decode('utf8').replace('\r\n','\n')==(ROOT/'Alarm-Atlas.html').read_text('utf8')
+            assert response.body().decode('utf8').replace('\r\n','\n')==(ROOT/'dist'/'index.html').read_text('utf8')
         assert page.evaluate("isEn && edition==='iec22' && state.kind===1 && state.point===10")
         page.evaluate(PROBE)
         select_lab(page,0)
