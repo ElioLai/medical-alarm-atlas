@@ -4,18 +4,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alarm Atlas · 医用报警系统</title>
 <link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="study.css">
 <header>
  <strong><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0064cc"/><path d="M5 21H12L16 10 22 31 26 17 29 21H35" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>Alarm Atlas</strong>
  <nav><button>互动实验室</button><button>规则对照</button><button>标准全景</button><button>资料检索</button></nav>
  <span>YY 9706.108—2021</span>
 </header>
 <main id="lab">
- <section class="toolbar"><button id="catalog">☰　实验目录</button><b id="heading"></b><button id="reset">↺　重置实验</button></section>
+ <section class="toolbar"><button id="catalog">☰ 实验目录</button><b id="heading"></b><button id="reset">↺ 重置实验</button></section>
  <section id="workspace">
   <aside id="menu"></aside>
   <article>
    <div id="stage">
-    <div class="caption">●　教学模拟　 /　无声</div>
+    <div id="world"></div><div id="pins"></div>
+    <div id="method"></div>
+    <div id="sceneTools">
+     <button id="view"></button><button id="labels" aria-pressed="true">标注</button><button id="top">俯视</button><button id="home">复位视角</button><button id="expand" title="放大场景" aria-label="切换放大场景">⛶</button>
+    </div>
+    <div id="modelTools">
+     <button id="observer" hidden>观察视角</button>
+     <button id="array" hidden aria-pressed="false">阵列示意</button>
+     <button id="focusModel" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4V9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/><circle cx="12" cy="12" r="4"/></svg>
+      <span id="focusAction">聚焦</span><span id="focusName"></span>
+     </button>
+    </div>
+    <div id="room"></div>
     <div id="measurement" style="width:min(94%,560px)" hidden></div>
     <div id="unit">
      <div id="lamp"></div>
@@ -30,15 +44,34 @@
      </div>
     </div>
    </div>
-   <div id="plot"></div>
+   <div id="parts"></div><div id="plot"></div>
   </article>
-  <aside id="settings"></aside>
+  <aside id="notes">
+   <div class="row"><b>组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
+   <div id="depth" class="choices"><button>L1 入门</button><button>L2 布置</button><button>L3 原理</button><button>L4 整改</button></div>
+   <div id="reader"></div>
+   <div id="settings"></div>
+   <div id="citations"></div>
+  </aside>
  </section>
- <section class="bar"><button class="primary" id="play"></button><span id="summary"></span><button id="jump">查看条款　→</button></section>
+ <section class="bar"><button class="primary" id="play"></button><select id="speed" aria-label="演示速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><span id="summary"></span><button id="record">记录练习</button><button id="jump">查看条款</button><button id="toggleNotes">组件解说</button></section>
 </main>
+<dialog id="sheet"><form method="dialog"><button>关闭 ×</button></form><div id="rows"></div></dialog>
 <main id="reference" hidden></main>
 <script src="资料/search.js"></script>
 <script src="rules.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/emc-atlas.js"></script>
+<script src="courses.js"></script>
+<script src="models/kit.js"></script>
+<script src="models/instruments.js"></script>
+<script src="models/bench.js"></script>
+<script src="models/chamber.js"></script>
+<script src="models/acoustics.js"></script>
+<script src="models/markers.js"></script>
+<script src="scene.js"></script>
 <script src="atlas.js"></script>
+<script src="study.js"></script>
+<script src="records.js"></script>
 <script src="reference.js"></script>
 </html>

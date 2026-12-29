@@ -50,13 +50,15 @@ function select(key,title,values){
 }
 function start(i){
  lesson=i
+ activePart=0
+ verdict=null
+ $('notes').scrollTop=0
  state={level:0,hz:2,duty:40,dist:0,ms:150,gap:100,harm:0,time:1,kind:0,a:6,b:4,mode:0,latch:1,event:0}
- if(i===6)Object.assign(state,{a:65,b:59})
+ Object.assign(state,{route:0,point:1,harmonics:5,base:500,lowIndex:1,rise:20,fall:15})
+ if(i===6)Object.assign(state,{a:65,b:59,array:false})
  clock=0
  running=false
  $('heading').textContent=lessons[i][0]
- $('unit').hidden=i===6
- $('measurement').hidden=i!==6
  $('menu').innerHTML='<div class="meta">实验目录　 /　07</div>'+lessons.map(([name,,icon],j)=>
  '<button data-lesson="'+j+'" class="'+(i===j?'on':'')+'"><svg viewBox="0 0 24 24">'+path(icon,'currentColor')+'</svg>'+name+'</button>').join('')+
  '<p class="note">以 YY 9706.108—2021 为主线。模拟参数仅供学习，实际检验还需核对原文和适用专用标准。</p>'
@@ -72,7 +74,10 @@ function controls(){
   if(s.level!==2)html+=slider('hz','闪烁频率',high?1.4:0.4,high?2.8:0.8,0.1,' Hz')+slider('duty','点亮占比',20,60,5,'%')
   break
  case 1:
-  html+=slider('ms','有效持续时间 td',high?75:125,high?200:250,5,' ms')+slider('gap',high?'间隔 x':'间隔 y',high?50:125,high?125:250,5,' ms')
+  html+=choice('route','采集路径',['驱动信号','消声室声学'])
+  if(s.level===2)html+=choice('lowIndex','低优先级脉冲数',['1','2'])
+  html+=slider('ms','有效持续时间 td',high?75:125,high?200:250,5,' ms')
+  if(s.level!==2||s.lowIndex)html+=slider('gap',high?'间隔 x':'间隔 y',high?50:125,high?125:250,5,' ms')
   break
  case 2:
   html+=select('harm','未响应的潜在结果',['死亡或不可逆损伤','可逆转损伤','轻微损伤或不舒适'])+choice('time','潜在伤害出现时间',['立即','即时','延迟'])
@@ -91,7 +96,8 @@ function controls(){
   break
  }
  const r=rules[lessons[lesson][1]]
- $('settings').innerHTML=html+'<div class="note"><h3>§ '+r[0]+'　观察要点</h3><p id="explain"></p>'+links(r)+'</div>'
+ $('settings').innerHTML=html+'<p id="explain"></p>'
+ $('citations').innerHTML='<b>YY § '+r[0]+' · 培训 '+courses[lesson].pages+' 页</b>'+links(r)
  update()
 }
 function update(){
@@ -106,12 +112,12 @@ function update(){
   title='指示灯时序　·　3 s'
   detail=steady?'持续点亮':Math.round(1000/s.hz)+' ms / 周期'
   summary=['红色 · 1.4–2.8 Hz','黄色 · 0.4–0.8 Hz','蓝绿色或黄色 · 常亮'][level]+(steady?'':'　亮占比 20%–60%')
-  description=s.dist?'需要靠视觉定位设备时，4 m 处应辨认最高优先级。此处隐藏具体文字以突出观察目标，未模拟实际视角。':'在 1 m 处辨认具体报警状态及其优先级。切到 4 m 比较观察目标。表 2 适用于相应的指示灯或模拟图像。'
+  description=s.dist?'需要靠视觉定位设备时，4 m 处应辨认最高优先级。选择“观察视角”比较显示大小。此处简化事件文字，实际可察觉性需现场核查。':'在 1 m 处辨认具体报警状态及其优先级。切到 4 m 比较观察目标。表 2 适用于相应的指示灯或模拟图像。'
   if(s.dist)name='设备 08'
   for(let x=0;x<600;x+=period)graphic+=block(x,Math.min(600-x,period*s.duty/100),c)
   if(steady)graphic=block(0,600,c)
  }else if(lesson===1){
-  const count=[10,3,2][level]
+  const count=[10,3,s.lowIndex+1][level]
   let t=0
   pulses=[]
   for(let i=1;i<=count;i++){
@@ -123,7 +129,7 @@ function update(){
   title='单个脉冲群　·　'+count+' 个脉冲'
   detail=t+' ms'
   graphic=pulses.map(([a,b])=>block(600*a/t,600*(b-a)/t,'#0874d4')).join('')
-  description=['第 3、8 个脉冲后留出 2x + td，第 5 个后示例取 600 ms。','相邻脉冲间隔用 y 表示。跨优先级还需核对中优先级 td + y ≥ 高优先级 td + x。','表 3 可选 1 或 2 个脉冲，此处展示双脉冲。'][level]+' 仅演示时间关系，不含群间期和频谱。'
+  description=['第 3、8 个脉冲后留出 2x + td，第 5 个后示例取 600 ms。','相邻脉冲间隔用 y 表示。跨优先级还需核对中优先级 td + y ≥ 高优先级 td + x。','低优先级听觉信号可选，表 3 可选 1 或 2 个脉冲。'][level]+' 下方时间轴仅显示单群。'
   summary='表 3、4 路径　·　群间期 '+['2.5–15 s','2.5–30 s','大于 15 s 或不重复'][level]
  }else if(lesson===2){
   title='表 1　·　同一后果下的时间对照'
@@ -175,6 +181,7 @@ function update(){
  $('unit').style.setProperty('--alarm',visual?c:colors[3])
  $('lamp').hidden=!visual
  renderTime()
+ refreshStudy()
 }
 function renderTime(){
  const ratio=Math.min(clock/duration,1)
@@ -193,6 +200,7 @@ function renderTime(){
  $('cursor').setAttribute('x',ratio*598)
  $('cursor').style.display=lesson===2||lesson>3?'none':''
  $('lamp').style.opacity=lesson===0&&state.level!==2&&clock*state.hz%1>=state.duty/100?0.14:1
+ labScene?.light()
  $('timer').textContent=[
  '',
  '蓝色为脉冲有效持续时间，空白为间隔',
@@ -207,7 +215,7 @@ function renderTime(){
 }
 function tick(now){
  if(!running)return
- clock+=Math.min((now-last)/1000,0.1)
+ clock+=Math.min((now-last)/1000,0.1)*Number($('speed').value)
  last=now
  if(clock>=duration){running=false;clock=duration}
  renderTime()
@@ -227,14 +235,19 @@ $('play').onclick=()=>{
  if(running)requestAnimationFrame(tick)
  renderTime()
 }
-$('catalog').onclick=()=>$('workspace').classList.toggle('closed')
-$('reset').onclick=()=>start(lesson)
+$('catalog').onclick=()=>{
+ $('lab').classList.remove('expanded')
+ $('workspace').classList.toggle('closed')
+}
+$('reset').onclick=()=>{start(lesson);labScene?.home()}
 $('menu').onclick=e=>{
  const btn=e.target.closest('[data-lesson]')
  if(btn){start(+btn.dataset.lesson);if(innerWidth<=850)$('workspace').classList.add('closed')}
 }
 function change(key,value){
  state[key]=value
+ if(lesson===6&&key==='kind')state.point=value?2:1
+ if(key==='route')activePart=1
  if(key==='level')Object.assign(state,{hz:value?0.6:2,ms:150,gap:value?175:100})
  clock=0
  running=false

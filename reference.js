@@ -25,8 +25,20 @@ function network(){
  '<section class="card"><h3>附录导航</h3><div class="flow">'+rules.slice(-6).map(r=>node(r[0],r[0]+'　'+r[1])).join('')+'</div></section>'
 }
 function library(){
- ref.innerHTML='<h2>资料检索</h2><p>本机检索三份标准及 67 页培训课件的文字层。图片和嵌入媒体不参与搜索。PDF 可定位到文件页，课件请按幻灯片编号查看。</p>'
- if(!docs.length){ref.innerHTML+='<p>未加载资料目录，请检查资料/search.js。</p>';return}
+ ref.innerHTML='<h2>资料检索</h2><p>本机检索三份标准、67 页课件的文字及讲者备注。图片和嵌入媒体不参与搜索。PDF 可定位到文件页，课件请按幻灯片编号查看。备注为培训解读，需与正文核对。</p>'
+ if(!docs.length){
+  ref.innerHTML='<h2>培训内容检索</h2><p>未加载资料原件。可查找七项实验中的仪器、方法、原理和记录字段。</p><input id="query" placeholder="搜索示波器、消声室、声压级等"><div id="results"></div>'
+  $('query').oninput=()=>{
+   const key=norm($('query').value)
+   $('results').innerHTML=courses.map((c,i)=>{
+    const paragraphs=[...c.parts.flat(),...c.setup,...c.why,...c.fields,...c.fault.flat(),enHints[i]||'']
+    const hit=paragraphs.find(v=>typeof v==='string'&&norm(v).includes(key))
+    return hit?'<div class="hit"><button data-lab="'+i+'">'+lessons[i][0]+' →</button><p>'+escapeText(key?hit:c.setup[0])+'</p></div>':''
+   }).join('')||'<p>没有匹配的实验</p>'
+  }
+  $('query').oninput()
+  return
+ }
  ref.innerHTML+='<input id="query" placeholder="搜索中文或英文原文，如 已确认、ALARM RESET"><p><select id="scope" aria-label="检索范围"><option value="-1">全部索引</option>'+docs.slice(0,4).map((d,i)=>'<option value="'+i+'">'+d.name+'</option>').join('')+'</select></p><div id="results"></div>'
  function search(){
   const key=norm($('query').value)
@@ -43,7 +55,8 @@ function library(){
     if(k<0)return
     const end=k+key.length
     const snippet=escapeText(compact.slice(Math.max(0,k-38),k))+'<mark>'+escapeText(compact.slice(k,end))+'</mark>'+escapeText(compact.slice(end,end+65))
-    hits.push('<div class="hit">'+sourceLink(i,j+1,d.name+' · 第 '+(j+1)+' 页')+'<p>'+snippet+'</p></div>')
+    const note=compact.indexOf('【讲者备注】')
+    hits.push('<div class="hit">'+sourceLink(i,j+1,d.name+' · 第 '+(j+1)+' 页')+(note>=0&&k>=note?'　讲者备注':'')+'<p>'+snippet+'</p></div>')
    })
   })
   $('results').innerHTML='<b>找到 '+hits.length+' 页</b>'+hits.join('')
@@ -65,7 +78,7 @@ function show(tab,q=''){
 tabs.forEach((btn,i)=>btn.onclick=()=>show(i))
 ref.onclick=e=>{
  const data=e.target.dataset
- if(data.lab!==undefined){start(+data.lab);show(0)}
+ if(data.lab!==undefined){show(0);start(+data.lab)}
  if(data.rule)show(1,data.rule)
 }
 $('jump').onclick=()=>show(1,rules[lessons[lesson][1]][0])

@@ -1,6 +1,7 @@
 """Build the private offline search index from the local documents."""
 from pathlib import Path
 import json
+import posixpath
 import re
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -17,9 +18,25 @@ def slides(path):
         order = ET.fromstring(deck.read('ppt/presentation.xml')).find('{*}sldIdLst')
         for ref in order:
             rid = next(v for k, v in ref.items() if k.endswith('}id'))
-            slide = ET.fromstring(deck.read('ppt/' + targets[rid]))
-            yield ' '.join(''.join(t.text or '' for t in p.findall('.//{*}t'))
-                           for p in slide.findall('.//{*}p'))
+            name = 'ppt/' + targets[rid]
+            slide = ET.fromstring(deck.read(name))
+            content = [''.join(t.text or '' for t in p.findall('.//{*}t'))
+                       for p in slide.findall('.//{*}p')]
+            folder, filename = posixpath.split(name)
+            rels = f'{folder}/_rels/{filename}.rels'
+            if rels in deck.namelist():
+                for rel in ET.fromstring(deck.read(rels)):
+                    if not rel.get('Type', '').endswith('/notesSlide'):
+                        continue
+                    path_in_zip = posixpath.normpath(posixpath.join(folder, rel.get('Target')))
+                    notes = ET.fromstring(deck.read(path_in_zip))
+                    for shape in notes.findall('.//{*}sp'):
+                        if shape.find('.//{*}ph[@type="body"]') is None:
+                            continue
+                        body = ' '.join(t.text or '' for t in shape.findall('.//{*}t'))
+                        if body.strip():
+                            content.append('【讲者备注】' + body)
+            yield ' '.join(content)
 
 
 def pages(path):

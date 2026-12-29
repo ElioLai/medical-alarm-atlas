@@ -1,0 +1,592 @@
+[hidden] {
+  display: none !important;
+}
+#workspace {
+  --left: 195px;
+  --right: clamp(328px, 26vw, 430px);
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  height: calc(100dvh - 203px);
+  min-height: 530px;
+}
+#workspace.closed {
+  grid-template-columns: minmax(0, 1fr) var(--right);
+}
+#workspace.quiet {
+  grid-template-columns: var(--left) minmax(0, 1fr);
+}
+#workspace.quiet.closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.quiet #notes {
+  display: none;
+}
+#workspace > *,
+#notes,
+#menu {
+  min-height: 0;
+  min-width: 0;
+}
+#notes,
+#menu {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#workspace #stage {
+  min-height: 0;
+  padding: 0;
+  flex: 1;
+  background: linear-gradient(#fafcff, #edf3fa);
+}
+#stage:before {
+  display: none;
+}
+#world,
+#pins {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#world:active {
+  cursor: grabbing;
+}
+#world.fixed-eye {
+  cursor: default;
+}
+.bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#world canvas {
+  display: block;
+}
+#pins {
+  pointer-events: none;
+  overflow: hidden;
+}
+#pins svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #426a8f;
+  stroke-width: 1.15;
+}
+#pins circle {
+  fill: white;
+}
+#pins .selected {
+  stroke: #0064cc;
+  stroke-width: 1.6;
+}
+#pins .pin {
+  left: 0;
+  top: 0;
+  margin: 0;
+}
+#world canvas:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.pin {
+  position: absolute;
+  pointer-events: auto;
+  line-height: 18px;
+  padding: 4px 9px;
+  border-radius: 14px;
+  font-size: 12px;
+  color: #173f72;
+  background: #fffffff2;
+  border: 1px solid #afc5da;
+  box-shadow: 0 2px 6px #29456614;
+  white-space: nowrap;
+}
+.pin.active,
+.number.current {
+  background: #0064cc;
+  color: white;
+  border-color: #0064cc;
+}
+.pin.number {
+  padding: 4px;
+  min-width: 28px;
+  font-weight: bold;
+}
+.dimension {
+  pointer-events: none;
+  background: #e5f3ff;
+  color: #00468a;
+  font-weight: bold;
+}
+#sceneTools {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+#method {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  display: flex;
+  gap: 2px;
+  z-index: 2;
+}
+#method button {
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 15px;
+}
+#notes {
+  scroll-margin-top: 90px;
+}
+#stage {
+  container-type: inline-size;
+}
+@container (max-width:460px) {
+  #stage #sceneTools button,
+  #method button {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  #sceneTools {
+    gap: 2px;
+    right: 4px;
+  }
+}
+#sceneTools button,
+#focus,
+#parts button,
+.points button,
+#modelTools button {
+  padding: 5px 10px;
+  font-size: 13px;
+  border-radius: 18px;
+}
+#modelTools {
+  position: absolute;
+  bottom: 6px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+}
+#focusModel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #0059a6;
+  background: #fffffff5;
+}
+#focusModel svg {
+  width: 16px;
+  height: 16px;
+}
+#focusName {
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#stage button[aria-pressed='true'] {
+  border-color: #95bce1;
+  background: #e8f4ff;
+  color: #0059a6;
+}
+#stage .pin.active {
+  background: #0064cc;
+  color: #fff;
+  border-color: #fff;
+}
+@container (max-width:580px) {
+  #focusName {
+    display: none;
+  }
+}
+@container (max-width:480px) {
+  #stage #sceneTools button,
+  #stage #method button,
+  #stage #modelTools button {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  #modelTools {
+    right: 5px;
+    gap: 3px;
+  }
+  #stage #sceneTools #home {
+    font-size: 0;
+  }
+  #stage #home::after {
+    content: '复位';
+    font-size: 11px;
+  }
+  #stage #room {
+    font-size: 11px;
+    left: 3px;
+  }
+}
+@container (max-width:350px) {
+  #stage #room {
+    max-width: calc(100% - 136px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #stage #sceneTools button,
+  #stage #method button {
+    padding-inline: 3px;
+  }
+}
+#room {
+  position: absolute;
+  bottom: 6px;
+  left: 12px;
+  font-size: 12px;
+  color: #44596f;
+  background: #f8fbffda;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+#parts {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-block: 1px solid var(--line);
+}
+#parts button {
+  border: none;
+}
+#plot {
+  min-height: 105px;
+  padding: 10px 5%;
+  border: 0;
+}
+#plot svg {
+  height: 48px;
+}
+#notes {
+  padding: 0 18px 24px;
+  overscroll-behavior: contain;
+}
+#notes > .row {
+  padding: 10px 0;
+  font-size: 17px;
+}
+#dismiss {
+  border: none;
+  font-size: 20px;
+  padding: 0 6px;
+}
+#depth {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 0 0 5px white;
+  font-size: 14px;
+}
+#reader {
+  padding: 16px 0 8px;
+}
+#reader h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #0064cc;
+}
+#reader p,
+#settings p {
+  margin: 6px 0 10px;
+  line-height: 1.7;
+}
+#reader .step b {
+  font-size: 14px;
+  color: #0064cc;
+}
+.step {
+  margin-bottom: 12px;
+}
+#settings {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+#settings h3 {
+  font-size: 15px;
+  margin: 0;
+}
+#settings label {
+  margin: 12px 0 6px;
+}
+#settings input {
+  margin: 9px 0;
+}
+#settings .choices {
+  font-size: 14px;
+}
+#citations {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  color: #495a70;
+}
+#citations .row {
+  margin-top: 9px;
+  gap: 9px;
+  justify-content: flex-start;
+}
+.bar {
+  gap: 7px;
+}
+.bar button,
+.bar select {
+  padding: 8px 11px;
+  font-size: 14px;
+}
+#speed {
+  width: auto;
+}
+#summary {
+  color: #414c60;
+  padding-inline: 8px;
+}
+#menu button {
+  font-size: 15px;
+  gap: 10px;
+}
+#menu p {
+  font-size: 13px;
+}
+#unit {
+  width: min(75%, 46vh, 490px);
+}
+#measurement {
+  max-height: 88%;
+  display: grid;
+  place-items: center;
+}
+#measurement svg {
+  max-height: 100%;
+}
+.formula,
+details {
+  padding: 12px;
+  border-radius: 9px;
+  background: #eef6ff;
+  color: #104278;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.formula svg {
+  display: block;
+  width: 100%;
+}
+.answer {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 9px 0;
+  font-size: 14px;
+}
+.points {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0;
+}
+#lab.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+}
+.expanded #workspace {
+  height: calc(100dvh - 131px);
+}
+.expanded #workspace #menu,
+.expanded #notes {
+  display: none;
+}
+.expanded #workspace {
+  grid-template-columns: 1fr;
+}
+#sheet {
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+  width: min(1020px, 96vw);
+  color: inherit;
+  max-height: 90dvh;
+}
+#sheet::backdrop {
+  background: #12263a80;
+}
+#sheet form {
+  float: right;
+  position: sticky;
+  top: 0;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.fields label {
+  margin: 4px 0;
+  font-weight: 500;
+}
+.fields input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.scrollTable {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+td,
+th {
+  border: 1px solid var(--line);
+  padding: 4px;
+  white-space: nowrap;
+}
+th {
+  background: #f1f6fa;
+}
+td input {
+  width: 75px;
+  padding: 6px;
+}
+@media (max-width: 1100px) {
+  #workspace {
+    --left: 165px;
+    --right: 302px;
+  }
+  #notes {
+    padding-inline: 10px;
+  }
+  #menu button {
+    font-size: 14px;
+    padding: 12px 5px;
+  }
+  #summary {
+    font-size: 12px;
+  }
+}
+@media (max-width: 950px) {
+  #workspace,
+  #workspace.closed,
+  #workspace.quiet {
+    display: flex;
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+  #workspace article {
+    flex: none;
+  }
+  #workspace #stage {
+    flex: none;
+    height: clamp(305px, 46vh, 550px);
+  }
+  #notes {
+    border: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
+    padding: 0 16px 16px;
+  }
+  #menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #workspace.closed #menu {
+    display: none;
+  }
+  #depth {
+    top: 72px;
+    box-shadow: none;
+  }
+  #notes > .row {
+    padding: 8px 0;
+  }
+  #parts {
+    gap: 2px;
+    padding: 5px 2px;
+  }
+  #parts button {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  #summary {
+    display: none;
+  }
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: white;
+    padding: 6px 8px;
+    gap: 4px;
+    min-height: 50px;
+  }
+  .bar button,
+  .bar select {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  .bar .primary {
+    min-width: 54px;
+  }
+  #plot {
+    min-height: 90px;
+    padding: 8px 12px;
+  }
+  #plot svg {
+    height: 38px;
+  }
+  #plot b {
+    font-size: 14px;
+  }
+  #unit {
+    width: min(74%, 40vh, 415px);
+  }
+  #lab.expanded #stage {
+    height: calc(100dvh - 252px);
+    min-height: 280px;
+  }
+  #sheet {
+    padding: 14px;
+  }
+}
+@media (max-width: 850px) {
+  #depth {
+    top: 87px;
+  }
+}
+@media (max-width: 450px) {
+  .pin {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  #sceneTools button {
+    font-size: 12px;
+  }
+  #minus,
+  #plus {
+    padding-inline: 3px;
+  }
+  #sheet h2 {
+    font-size: 17px;
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+}
