@@ -1282,6 +1282,7 @@ td input {
 }
 
 </style>
+<meta name="alarm-release" content="d3a02516c808e6b7f902">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1313,9 +1314,19 @@ td input {
   color: inherit;
   font-size: inherit;
 }
+#installApp[data-mode='update'] {
+  border-color: #e5b060;
+  color: #8b4600;
+  background: #fff5df;
+}
+#installApp[data-mode='offline'] {
+  color: #334d68;
+  background: #eff4fa;
+  border-color: #cedcea;
+}
 #installGuide {
   padding: 26px;
-  width: min(434px, 94vw);
+  width: min(456px, 94vw);
   max-height: 90dvh;
   color: var(--ink);
   border: 1px solid #dfe7f1;
@@ -1350,34 +1361,127 @@ td input {
   font-size: 21px;
 }
 .installSubtitle,
-#installGuide p {
+#installGuide p,
+#installGuide small {
+  display: block;
   margin: 0;
   font-size: 13px;
-  color: var(--grey);
+  color: #53667b;
+  line-height: 1.5;
+}
+#installGuide p {
+  margin-top: 4px;
+}
+#installGuide b {
+  font-size: 15px;
 }
 #offlineStatus {
-  margin: 19px 0;
-  font-size: 14px;
-  background: #eff5fc;
-  color: #23588e;
-  padding: 10px 14px;
-  border-radius: 10px;
+  margin: 19px 0 0;
+  border-radius: 13px;
+  padding: 13px 15px;
+  background: #eef5ff;
+  color: #1a5389;
+}
+#offlineStatus > div,
+#updateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 #offlineStatus[data-state='ready'] {
-  background: #e8f8f3;
-  color: #006753;
+  background: #e9f8f2;
+  color: #00654c;
 }
-#offlineStatus[data-state='ready']::before {
+#offlineStatus[data-state='ready'] #cacheTitle::before {
   content: '✓ ';
-  font-weight: bold;
 }
-#offlineStatus[data-state='failed'] {
+#offlineStatus[data-state='failed'],
+#draftGuard {
   background: #fff3de;
   color: #8c4707;
 }
-#installGuide h3 {
-  margin: 14px 0 6px;
-  font-size: 16px;
+#offlineStatus p,
+#draftGuard p {
+  color: inherit;
+}
+#connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: 12px;
+  color: #43586d;
+}
+#connection::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6f8194;
+}
+#connection[data-online='true']::before {
+  background: #03825f;
+}
+#updateRow {
+  min-height: 74px;
+  padding: 14px 0;
+}
+#updateRow small {
+  margin-top: 2px;
+}
+#updateRow small:empty {
+  display: none;
+}
+#updateRow button,
+#draftGuard button {
+  font-weight: 600;
+  color: #0758b2;
+  border-color: #c9d9eb;
+  font-size: 14px;
+  flex: none;
+  padding: 8px 11px;
+}
+#updateRow .primary {
+  color: white;
+}
+#updateRow button:disabled {
+  color: #5f7085;
+  background: #f2f4f8;
+  cursor: default;
+}
+#draftGuard {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+#draftGuard button {
+  margin-top: 9px;
+}
+#draftGuard #discardDraft {
+  background: transparent;
+  color: #9a4000;
+  border-color: transparent;
+}
+#studySummary,
+#installSteps {
+  border-top: 1px solid #dfe8f2;
+  padding-top: 14px;
+}
+#studySummary small {
+  margin-top: 4px;
+}
+#studySummary p {
+  color: #153f6a;
+}
+#installSteps {
+  margin-top: 15px;
+}
+#installSteps summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #0758b2;
+  font-weight: 600;
 }
 #installGuide ol {
   margin: 0;
@@ -1392,13 +1496,31 @@ td input {
   color: var(--blue);
   font-weight: bold;
 }
-#installGuide p {
-  padding-top: 14px;
-  margin-top: 18px;
-  border-top: 1px solid var(--line);
-}
 #confirmInstall {
   width: 100%;
+  margin: 0 0 13px;
+}
+@media (max-width: 400px) {
+  #updateRow {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #updateRow button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #installGuide {
+    overflow-wrap: anywhere;
+  }
+  #installGuide .installBrand h2 {
+    font-size: 17px;
+  }
+}
+@media (min-width: 390px) and (max-width: 425px) {
+  #installApp:lang(en)[data-mode='offline']::after,
+  #installApp:lang(en)[data-mode='update']::after {
+    display: none;
+  }
 }
 @media (min-width: 851px) and (max-width: 999px), (max-width: 499px) {
   #installApp {
@@ -1525,31 +1647,158 @@ td input {
 <dialog id="coordinates" aria-labelledby="coordinateTitle"></dialog>
 <main id="reference" hidden></main>
 <script>
+/* Only finite choices and bounded demonstration settings belong here.
+   Worksheet values, searches, source text, playback and camera positions stay out. */
+const progress = (() => {
+  const path =
+    location.protocol === 'file:' ? location.pathname.split('/').pop() : new URL('./', location.href).pathname
+  const prefix = 'alarm-atlas:study:1:' + path + ':'
+  const memory = new Map()
+  let persistent = true
+
+  function read(name) {
+    let raw = memory.get(name)
+    if (persistent) {
+      try {
+        raw = localStorage.getItem(prefix + name)
+        if (name === 'last' && raw === null) raw = localStorage.getItem('alarm-atlas:display')
+      } catch {
+        persistent = false
+      }
+    }
+    try {
+      const value = JSON.parse(raw || '{}')
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+    } catch {
+      return {}
+    }
+  }
+
+  function write(name, value) {
+    const text = JSON.stringify(value)
+    memory.set(name, text)
+    if (!persistent) return
+    try {
+      if (localStorage.getItem(prefix + name) !== text) localStorage.setItem(prefix + name, text)
+    } catch {
+      persistent = false
+    }
+  }
+
+  const last = read('last')
+  const validIndex = (value, count) => Number.isInteger(value) && value >= 0 && value < count
+  const lessonKey = () => edition + ':' + lesson
+  const pointKey = () => edition + ':position:' + state.kind
+  const settings = [
+    { level: 3, dist: 2 },
+    { level: 3, route: 2, program: 2, lowIndex: 2 },
+    { harm: 3, time: 3 },
+    { kind: 2 },
+    { mode: 4, event: 2 },
+    { latch: 2, event: 3 },
+    { kind: 2 }
+  ]
+
+  function remember() {
+    const data = { depth, part: activePart, verdict }
+    for (const key of [...Object.keys(settings[lesson]), ...Object.keys(labRanges())]) data[key] = state[key]
+    if (lesson === 6) {
+      data.array = state.array
+      write(pointKey(), { point: state.point, hc: state.hc })
+    }
+    write(lessonKey(), data)
+    write('last', {
+      lang: tr('zh', 'en'),
+      std: edition,
+      lab: lesson,
+      speed: $('speed').value,
+      labels: $('labels').getAttribute('aria-pressed') === 'true'
+    })
+  }
+
+  function restorePoint(link, reset = false) {
+    const position = reset ? {} : read(pointKey())
+    const ids = pointIds()
+    const explicit = Number(link?.get('point'))
+    state.point = ids.includes(explicit) ? explicit : ids.includes(position.point) ? position.point : ids[0]
+    const heights = [0.82, 1, 1.5]
+    const hc = Number(link?.get('hc'))
+    state.hc =
+      state.kind && !isH() && heights.includes(hc) ? hc : heights.includes(position.hc) ? position.hc : 1.5
+  }
+
+  function restore({ device, link, reset = false } = {}) {
+    const data = reset ? {} : read(lessonKey())
+    for (const [key, count] of Object.entries(settings[lesson])) {
+      if (validIndex(data[key], count)) state[key] = data[key]
+    }
+    if (lesson === 0) state.hz = state.level ? 0.6 : 2
+    if (lesson === 1) {
+      if (!isH()) state.program = 0
+      resetPulse()
+    }
+    if (lesson === 6) {
+      if (device === 'portable' || device === 'cart') state.kind = device === 'portable' ? 1 : 0
+      state.array = data.array === true
+      restorePoint(link, reset)
+    }
+    for (const [key, [low, high, step]] of Object.entries(labRanges())) {
+      const v = data[key]
+      if (
+        Number.isFinite(v) &&
+        v >= low &&
+        v <= high &&
+        Math.abs((v - low) / step - Math.round((v - low) / step)) < 1e-6
+      )
+        state[key] = v
+    }
+    const course = currentCourse()
+    depth = validIndex(data.depth, 4) ? data.depth : 0
+    activePart = validIndex(data.part, course.parts.length) ? data.part : 0
+    verdict = validIndex(data.verdict, course.fault[2].length) ? data.verdict : null
+  }
+
+  function launch() {
+    const device = query.get('spl')
+    const index =
+      device === 'portable' || device === 'cart'
+        ? 6
+        : /^[0-6]$/.test(query.get('lab'))
+          ? Number(query.get('lab'))
+          : validIndex(last.lab, lessons.length)
+            ? last.lab
+            : 0
+    if (Array.from($('speed').options).some((opt) => opt.value === last.speed)) $('speed').value = last.speed
+    start(index, { device, link: query })
+  }
+
+  function clause(value) {
+    if (value === undefined) value = read('clause:' + edition).id
+    const id = rules.some((rule) => rule[0] === value) ? value : ''
+    write('clause:' + edition, { id })
+    return id
+  }
+
+  return {
+    last,
+    launch,
+    remember,
+    restore,
+    restorePoint,
+    clause,
+    get persistent() {
+      return persistent
+    }
+  }
+})()
+
+</script>
+<script>
 /* The interface language and the test method are independent choices. */
 const query = new URLSearchParams(location.search)
-const preferenceKey = 'alarm-atlas:display'
-const appLaunch =
-  query.get('launch') === 'app' || navigator.standalone || matchMedia('(display-mode: standalone)').matches
-function displayPreferences() {
-  if (!appLaunch) return {}
-  try {
-    return JSON.parse(localStorage.getItem(preferenceKey)) || {}
-  } catch {
-    return {}
-  }
-}
-function saveDisplayPreferences() {
-  if (!/^https?:$/.test(location.protocol)) return
-  try {
-    localStorage.setItem(preferenceKey, JSON.stringify({ lang: tr('zh', 'en'), std: edition }))
-  } catch {
-    // A storage restriction must not prevent installation or changing language.
-  }
-}
-const previousDisplay = displayPreferences()
-let isEn = (query.get('lang') || previousDisplay.lang) === 'en'
-const initialEdition = query.get('std') || previousDisplay.std
-let edition = ['yy', 'iec21', 'iec22'].includes(initialEdition) ? initialEdition : 'yy'
+let isEn = ['zh', 'en'].includes(query.get('lang')) ? query.get('lang') === 'en' : progress.last.lang === 'en'
+const editions = ['yy', 'iec21', 'iec22']
+let edition = [query.get('std'), progress.last.std].find((value) => editions.includes(value)) || 'yy'
 const tr = (zh, en) => (isEn ? en : zh)
 const isH = () => edition === 'iec22'
 const editionName = () =>
@@ -6504,7 +6753,7 @@ function createLabScene() {
     focused = null
   let width = 0,
     height = 0,
-    showLabels = true,
+    showLabels = $('labels').getAttribute('aria-pressed') !== 'false',
     requested = 0
   const pointers = new Map()
   let hand = null
@@ -6918,7 +7167,7 @@ function sourceLink(i, p, label) {
     encodeURIComponent(docs[i].name) +
     (p && i !== 2 ? '#page=' + p : '') +
     '">' +
-    label +
+    escapeText(label) +
     ' ↗</a>'
   )
 }
@@ -6955,7 +7204,27 @@ function choice(key, title, values) {
     '</div>'
   )
 }
-function slider(key, title, min, max, step, unit) {
+function labRanges() {
+  if (lesson === 0 && state.level !== 2)
+    return { hz: state.level ? [0.4, 0.8, 0.1] : [1.4, 2.8, 0.1], duty: [20, 60, 5] }
+  if (lesson === 1) {
+    const spec = pulseSpec(state.level)
+    return {
+      ms: [...spec.td, 5],
+      gap: [...spec.gap, isPointer() ? 1 : 5],
+      rise: isH() ? [2, 50, 2] : [10, 40, 5],
+      fall: [5, 100, 5],
+      base: [150, 1000, 50],
+      harmonics: [1, 7, 1]
+    }
+  }
+  if (lesson === 3) return { a: [0, 12, 0.5], b: [0, 12, 0.5] }
+  if (lesson === 6) return { a: [40, 90, 1], b: [30, 85, 1] }
+  return {}
+}
+
+function slider(key, title, unit) {
+  const [min, max, step] = labRanges()[key]
   return (
     '<label>' +
     title +
@@ -6998,7 +7267,7 @@ function select(key, title, values) {
     '</select>'
   )
 }
-function start(i, initialDevice = 'cart', restore = null) {
+function start(i, options = {}) {
   lesson = i
   activePart = 0
   verdict = null
@@ -7030,15 +7299,8 @@ function start(i, initialDevice = 'cart', restore = null) {
     program: 0,
     hc: 1.5
   })
-  if (i === 6) {
-    const portable = initialDevice === 'portable'
-    Object.assign(state, { a: 65, b: 59, array: false, kind: portable ? 1 : 0 })
-    state.point = pointIds()[0]
-    if (restore) {
-      if (pointIds().includes(+restore.get('point'))) state.point = +restore.get('point')
-      if ([0.82, 1, 1.5].includes(+restore.get('hc'))) state.hc = +restore.get('hc')
-    }
-  }
+  if (i === 6) Object.assign(state, { a: 65, b: 59, array: false })
+  progress.restore(options)
   clock = 0
   running = false
   menuContent()
@@ -7054,8 +7316,8 @@ function controls() {
       html += choice('dist', tr('观察位置', 'Viewing distance'), ['1 m', '4 m'])
       if (s.level !== 2)
         html +=
-          slider('hz', tr('闪烁频率', 'Flash rate'), high ? 1.4 : 0.4, high ? 2.8 : 0.8, 0.1, ' Hz') +
-          slider('duty', tr('点亮占比', 'Duty cycle'), 20, 60, 5, '%')
+          slider('hz', tr('闪烁频率', 'Flash rate'), ' Hz') +
+          slider('duty', tr('点亮占比', 'Duty cycle'), '%')
       break
     case 1: {
       if (isH())
@@ -7070,16 +7332,8 @@ function controls() {
         tr(['驱动信号', '消声室声学'], ['Drive signal', 'Acoustic'])
       )
       if (s.level === 2) html += choice('lowIndex', tr('低优先级脉冲数', 'Low priority pulses'), ['1', '2'])
-      const spec = pulseSpec(s.level)
-      html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ...spec.td, 5, ' ms')
-      if (s.level !== 2 || s.lowIndex)
-        html += slider(
-          'gap',
-          tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'),
-          ...spec.gap,
-          isPointer() ? 1 : 5,
-          ' ms'
-        )
+      html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ' ms')
+      if (s.level !== 2 || s.lowIndex) html += slider('gap', tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'), ' ms')
       break
     }
     case 2:
@@ -7096,8 +7350,8 @@ function controls() {
     case 3:
       html +=
         choice('kind', tr('统计口径', 'Statistic'), tr(['最大值', '平均值'], ['Maximum', 'Mean'])) +
-        slider('a', tr('报警状态延迟', 'Condition delay'), 0, 12, 0.5, ' s') +
-        slider('b', tr('报警信号产生延迟', 'Signal generation delay'), 0, 12, 0.5, ' s')
+        slider('a', tr('报警状态延迟', 'Condition delay'), ' s') +
+        slider('b', tr('报警信号产生延迟', 'Signal generation delay'), ' s')
       break
     case 4:
       html +=
@@ -7148,8 +7402,8 @@ function controls() {
             .join('') +
           '</select>'
       html +=
-        slider('a', tr('测试声级示例', 'Test level example'), 40, 90, 1, ' dB(A)') +
-        slider('b', tr('背景声级示例', 'Background example'), 30, 85, 1, ' dB(A)') +
+        slider('a', tr('测试声级示例', 'Test level example'), ' dB(A)') +
+        slider('b', tr('背景声级示例', 'Background example'), ' dB(A)') +
         '<div id="bgPlot"></div>'
       break
   }
@@ -7497,7 +7751,7 @@ $('catalog').onclick = () => {
   $('workspace').classList.toggle('closed')
 }
 $('reset').onclick = () => {
-  start(lesson, lesson === 6 && state.kind ? 'portable' : 'cart')
+  start(lesson, { device: state.kind ? 'portable' : 'cart', reset: true })
   labScene?.home()
 }
 $('menu').onclick = (e) => {
@@ -7509,7 +7763,7 @@ $('menu').onclick = (e) => {
 }
 function change(key, value) {
   state[key] = value
-  if (lesson === 6 && key === 'kind') state.point = pointIds()[0]
+  if (lesson === 6 && key === 'kind') progress.restorePoint()
   if (key === 'route') activePart = 1
   if (key === 'level') state.hz = value ? 0.6 : 2
   if (lesson === 1 && ['level', 'program'].includes(key)) resetPulse()
@@ -7536,6 +7790,7 @@ let activePart = 0,
   depth = 0,
   verdict = null,
   labScene = null
+$('labels').setAttribute('aria-pressed', String(progress.last.labels !== false))
 try {
   labScene = createLabScene()
 } catch (error) {
@@ -7593,8 +7848,8 @@ function envelope() {
     '" y="12" text-anchor="middle">td ' +
     s.ms +
     ' ms</text></svg>' +
-    slider('rise', tr('tr 占 td', 'Rise as % of td'), isH() ? 2 : 10, isH() ? 50 : 40, isH() ? 2 : 5, '%') +
-    slider('fall', 'tf', 5, 100, 5, ' ms') +
+    slider('rise', tr('tr 占 td', 'Rise as % of td'), '%') +
+    slider('fall', 'tf', ' ms') +
     '<p>' +
     tr('上升 10%→90% 为 ', 'Rise 10%→90% ') +
     riseMs.toFixed(1) +
@@ -7655,8 +7910,8 @@ function spectrum() {
     '</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
     bars +
     '<text x="12" y="112">0</text><text x="282" y="112">4000</text></svg>' +
-    slider('base', tr('模拟基频', 'Example fundamental'), 150, 1000, 50, ' Hz') +
-    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), 1, 7, 1, '') +
+    slider('base', tr('模拟基频', 'Example fundamental'), ' Hz') +
+    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), '') +
     '<p>' +
     detail +
     tr('峰高为示意。', ' Illustrative amplitudes.') +
@@ -7860,6 +8115,7 @@ function renderReader() {
   $('reader').innerHTML = html
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
+  progress.remember()
 }
 function refreshStudy() {
   const c = currentCourse()
@@ -7940,7 +8196,11 @@ $('view').onclick = () => {
   spatial = !spatial
   refreshStudy()
 }
-$('labels').onclick = () => $('labels').setAttribute('aria-pressed', String(labScene.labels()))
+$('labels').onclick = () => {
+  $('labels').setAttribute('aria-pressed', String(labScene.labels()))
+  progress.remember()
+}
+$('speed').onchange = progress.remember
 $('array').onclick = () => {
   state.array = !state.array
   activePart = state.array ? 2 : 1
@@ -7989,6 +8249,7 @@ $('reader').oninput = (e) => {
   box.querySelector('svg').innerHTML = template.content.querySelector('svg').innerHTML
   box.querySelector('p').textContent = template.content.querySelector('p').textContent
   $(el.dataset.key + 'Value').textContent = el.value + el.dataset.unit
+  progress.remember()
 }
 $('top').onclick = () => labScene.top()
 $('observer').onclick = () => {
@@ -8019,6 +8280,22 @@ document.addEventListener('keydown', (e) => {
 <script>
 /* Practice only. Keys distinguish methods and mounting, never display language. */
 const drafts = new Map()
+// Keep worksheets in memory only. A saved lesson never contains a measurement or note.
+const pendingSheets = new Map()
+let worksheetChanges = 0
+
+function openPendingSheet() {
+  if (!pendingSheets.size) return
+  show(0)
+  if (!pendingSheets.has(draft())) {
+    const target = pendingSheets.values().next().value
+    if (target.edition !== edition) applyOptions(target.edition, isEn)
+    start(target.lesson)
+    Object.assign(state, target.settings)
+    controls()
+  }
+  showSheet()
+}
 function commonFields() {
   return tr(
     [
@@ -8245,6 +8522,7 @@ function exportPractice() {
     '.csv'
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
   a.click()
+  pendingSheets.delete(draft())
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 function showSheet() {
@@ -8269,7 +8547,12 @@ function showSheet() {
   $('sheet').scrollTop = 0
 }
 $('rows').oninput = (e) => {
-  draft().set(e.target.dataset.key, e.target.value)
+  const page = draft()
+  worksheetChanges++
+  if (e.target.value) page.set(e.target.dataset.key, e.target.value)
+  else page.delete(e.target.dataset.key)
+  if (page.size) pendingSheets.set(page, { lesson, edition, settings: { ...state } })
+  else pendingSheets.delete(page)
   computeMeans()
 }
 $('record').onclick = showSheet
@@ -8299,8 +8582,9 @@ function matrix(q) {
   ref.innerHTML = `<h2>${tr('规则对照', 'Clause guide')}</h2>
   <p>${editionName()} · ${tr('本页为教学摘要。切换版本查看对应的声级布置、听觉信号路径与条款索引。', 'These learning notes cover selected clauses. Change edition to compare measurement methods, signal sets and clause references.')}</p>
   <input id="query" placeholder="${tr('输入条款号或关键词，如 6.3.3.2、报警复位', 'Clause or keyword, e.g. 6.3.3.2, reset')}"><div id="results"></div>`
-  $('query').value = q
-  $('query').oninput = () => {
+  $('query').value = q ?? progress.clause()
+  $('query').oninput = (event) => {
+    if (event) progress.clause('')
     const key = norm($('query').value)
     const matches = rules.filter((r) =>
       /^6\.\d/.test(key)
@@ -8465,7 +8749,7 @@ function library() {
     '<input id="query" placeholder="搜索中文或英文原文，如 已确认、ALARM RESET"><p><select id="scope" aria-label="检索范围"><option value="-1">全部索引</option>' +
     docs
       .slice(0, 4)
-      .map((d, i) => '<option value="' + i + '">' + d.name + '</option>')
+      .map((d, i) => '<option value="' + i + '">' + escapeText(d.name) + '</option>')
       .join('') +
     '</select></p><div id="results"></div>'
   function search() {
@@ -8515,13 +8799,16 @@ function library() {
   $('scope').onchange = $('query').oninput = search
   search()
 }
-function show(tab, q = '') {
+function show(tab, q) {
   running = false
   tabs.forEach((b, i) => b.classList.toggle('on', i === tab))
   $('lab').hidden = tab !== 0
   ref.hidden = tab === 0
   if (!tab) renderTime()
-  if (tab === 1) matrix(q)
+  if (tab === 1) {
+    if (q !== undefined) progress.clause(q)
+    matrix(q)
+  }
   if (tab === 2) network()
   if (tab === 3) library()
   scrollTo(0, 0)
@@ -8533,19 +8820,14 @@ function applyOptions(nextEdition, nextEnglish) {
   const changed = edition !== nextEdition
   edition = nextEdition
   isEn = nextEnglish
-  saveDisplayPreferences()
   refreshLabels()
   if (changed) {
-    verdict = null
-    if (lesson === 6 && !pointIds().includes(state.point)) state.point = pointIds()[0]
-    if (lesson === 1) {
-      state.program = 0
-      resetPulse()
-    }
+    start(lesson, { device: state.kind ? 'portable' : 'cart' })
+  } else {
+    running = false
+    menuContent()
+    controls()
   }
-  running = false
-  menuContent()
-  controls()
   if (tab > 0) {
     show(tab, tab === 1 ? text : '')
     if (tab === 3 && $('query')) {
@@ -8559,7 +8841,7 @@ ref.onclick = (e) => {
   if (data.edition) {
     applyOptions(data.edition, isEn)
     show(0)
-    start(6, data.device === '1' ? 'portable' : 'cart')
+    start(6, { device: data.device === '1' ? 'portable' : 'cart' })
   } else if (data.lab !== undefined) {
     show(0)
     start(+data.lab)
@@ -8571,9 +8853,7 @@ $('jump').onclick = () => show(1, rules[lessons[lesson][1]][0])
 installPositionControls()
 refreshLabels()
 buildMonitor()
-const initialDevice = query.get('spl')
-if (initialDevice === 'cart' || initialDevice === 'portable') start(6, initialDevice, query)
-else start(/^[0-6]$/.test(query.get('lab')) ? +query.get('lab') : 0)
+progress.launch()
 if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
 
@@ -8664,15 +8944,224 @@ SOFTWARE.
 
 -->
 <script>
-/* This entry point is included only in the hosted build. */
+/* Model network, cache health and updates separately. A failed network check
+   says nothing about the last complete copy already on this device. */
+function createOfflineManager(render, reloadAfterApproval) {
+  const revision = document.querySelector('meta[name="alarm-release"]').content
+  const scope = new URL('./', location.href).href
+  const script = new URL('sw.js', scope).href
+  const state = { revision, online: navigator.onLine, cache: 'pending', missing: 0, total: 0, checked: 0 }
+  let workers, registration, controller
+  let result = 'checking'
+  let busy = false,
+    stale = false,
+    applying = false
+  let lastAttempt = 0,
+    probe = 0
+  const observed = new WeakSet()
+
+  function publish() {
+    const waiting = registration?.waiting && registration.active
+    if (applying) state.phase = 'applying'
+    else if (stale) state.phase = 'reload'
+    else if (waiting) state.phase = 'waiting'
+    else if (!workers) state.phase = 'unsupported'
+    else if (!state.online) state.phase = 'offline'
+    else if (busy || registration?.installing) state.phase = 'checking'
+    else state.phase = result
+    render(state)
+  }
+
+  function request(worker, type) {
+    return new Promise((resolve, reject) => {
+      const channel = new MessageChannel()
+      const timeout = setTimeout(() => finish(), 18000)
+      function finish(data) {
+        clearTimeout(timeout)
+        channel.port1.close()
+        if (data && typeof data.revision === 'string' && data.total > 0 && Number.isInteger(data.missing))
+          resolve(data)
+        else reject(new Error('No cache report'))
+      }
+      channel.port1.onmessage = (event) => finish(event.data)
+      try {
+        worker.postMessage({ type, repair: navigator.onLine }, [channel.port2])
+      } catch {
+        finish()
+      }
+    })
+  }
+
+  async function verify() {
+    const active = registration?.active
+    if (!active || active.state !== 'activated') return
+    const ticket = ++probe
+    if (state.cache !== 'ready') state.cache = 'pending'
+    publish()
+    try {
+      // The original network-first worker can serve this page before it understands
+      // cache checks. In that case this page belongs to the waiting release.
+      const waiting = registration.waiting
+      const candidate = waiting && (await request(waiting, 'check-cache'))
+      const staged = candidate?.revision === revision
+      const report = staged ? candidate : await request(active, 'check-cache')
+      if (ticket !== probe || active !== registration.active) return
+      state.cache = report.missing ? 'failed' : staged ? 'staged' : 'ready'
+      state.missing = report.missing
+      state.total = report.total
+      if (revision !== report.revision && !registration.waiting && !registration.installing) stale = true
+    } catch {
+      if (ticket !== probe || active !== registration.active) return
+      state.cache = 'failed'
+      state.total = 0
+    }
+    publish()
+  }
+
+  function watch(worker) {
+    if (!worker || observed.has(worker)) return
+    observed.add(worker)
+    const changed = () => {
+      if (worker.state === 'installed' && registration.waiting && registration.active) {
+        void verify()
+      } else if (worker.state === 'activated') {
+        result = 'current'
+        state.checked = Date.now()
+        void verify()
+      } else if (worker.state === 'redundant') {
+        if (registration.active !== worker && !stale && !registration.waiting) result = 'failed'
+        if (!registration.active) state.cache = 'failed'
+      }
+      publish()
+      if (['redundant', 'activated'].includes(worker.state))
+        worker.removeEventListener('statechange', changed)
+    }
+    worker.addEventListener('statechange', changed)
+    changed()
+  }
+
+  async function check() {
+    if (!workers || applying || busy) return
+    lastAttempt = Date.now()
+    busy = true
+    publish()
+    try {
+      const current = await workers.getRegistration(scope)
+      const known = current?.scope === scope && current.active?.scriptURL === script
+      registration = known ? current : await workers.register(script, { scope, updateViaCache: 'none' })
+      registration.onupdatefound = () => watch(registration.installing)
+      if (registration.active?.state === 'activating') watch(registration.active)
+      if (registration.installing) watch(registration.installing)
+      if (registration.active) void verify()
+      if (known && navigator.onLine && !registration.installing && !registration.waiting && !stale) {
+        // A rejected installer can turn redundant before update() settles.
+        // Only that installer's state change may override a successful check.
+        result = 'current'
+        await registration.update()
+        state.checked = Date.now()
+      }
+      if (registration.installing) watch(registration.installing)
+      else if (!registration.active && !registration.waiting) {
+        result = 'failed'
+        state.cache = 'failed'
+      }
+    } catch {
+      result = 'failed'
+      if (!registration?.active) state.cache = 'failed'
+    } finally {
+      busy = false
+      publish()
+    }
+  }
+
+  function controllerChanged() {
+    const next = workers.controller
+    if (!next || next === controller) return
+    const previous = controller
+    controller = next
+    if (previous) {
+      stale = true
+      if (applying) {
+        applying = false
+        reloadAfterApproval()
+      }
+    }
+    if (next.state === 'activating') watch(next)
+    else void verify()
+    publish()
+  }
+
+  async function apply() {
+    if (applying) return
+    const worker = stale ? registration?.active : registration?.waiting
+    if (!worker) return check()
+    applying = true
+    state.applyError = false
+    publish()
+    try {
+      const report = await request(worker, stale ? 'check-cache' : 'apply-update')
+      if (report.missing) throw new Error('Incomplete release')
+      if (!applying) return
+      if (worker === workers.controller) {
+        stale = true
+        applying = false
+        reloadAfterApproval()
+      } else {
+        // A browser can acknowledge skipWaiting before the controller is replaced.
+        setTimeout(() => {
+          if (!applying) return
+          applying = false
+          state.applyError = true
+          publish()
+        }, 10000)
+      }
+    } catch {
+      if (applying) state.applyError = true
+      applying = false
+    }
+    publish()
+  }
+
+  function start() {
+    try {
+      workers = window.isSecureContext && navigator.serviceWorker
+    } catch {
+      /* Embedded browsers may deny access. */
+    }
+    if (!workers) {
+      state.cache = 'failed'
+      publish()
+      return
+    }
+    controller = workers.controller
+    workers.addEventListener('controllerchange', controllerChanged)
+    const network = () => {
+      state.online = navigator.onLine
+      publish()
+      if (state.online) void check()
+      else void verify()
+    }
+    window.addEventListener('online', network)
+    window.addEventListener('offline', network)
+    const resume = () => {
+      if (!document.hidden && Date.now() - lastAttempt > 3600000) void check()
+    }
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('pageshow', resume)
+    void check()
+  }
+  return { start, check, apply, state }
+}
+
+/* Only the hosted build has this application panel. Keep it accessible after installation. */
 ;(() => {
   const mode = matchMedia(
     '(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)'
   )
   const trigger = document.createElement('button')
   trigger.id = 'installApp'
-  trigger.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span></span>`
+  trigger.setAttribute('aria-haspopup', 'dialog')
+  trigger.setAttribute('aria-controls', 'installGuide')
   $('options').append(trigger)
   const guide = document.createElement('dialog')
   guide.id = 'installGuide'
@@ -8680,31 +9169,39 @@ SOFTWARE.
   document.body.append(guide)
   let promptEvent = null
   let installed = false
-  let offline = 'pending'
+  let approvedChange = null
+  const inApp = () => installed || navigator.standalone === true || mode.matches
+  const isUpdate = (state) => ['waiting', 'reload', 'applying'].includes(state.phase)
+  const title = () =>
+    inApp() ? tr('应用与离线使用', 'App & offline access') : tr('安装与离线使用', 'Install & offline access')
+  const manager = createOfflineManager(render, () => {
+    if (approvedChange === worksheetChanges && guide.open) {
+      progress.remember()
+      location.reload()
+    }
+    approvedChange = null
+  })
 
-  function labelButton() {
-    const name = tr('安装应用', 'Install app')
-    trigger.hidden = installed || navigator.standalone === true || mode.matches
-    trigger.title = name
+  function labelButton(state) {
+    const update = isUpdate(state)
+    const action = update ? 'update' : !state.online ? 'offline' : inApp() ? 'app' : 'install'
+    const options = {
+      update: [tr('更新', 'Update'), 'M20 10a8 8 0 1 0-2 7M20 4v6h-6'],
+      offline: [tr('离线', 'Offline'), 'M3 3l18 18M8 8a5 5 0 0 0-2 9h10M11 5a6 6 0 0 1 7 5 4 4 0 0 1 3 6'],
+      app: [tr('应用', 'App'), 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+      install: [
+        tr('安装应用', 'Install app'),
+        'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'
+      ]
+    }
+    const [label, path] = options[action]
+    const name = action === 'install' ? label : label + ' · ' + title()
+    trigger.dataset.mode = action
+    trigger.title = title()
     trigger.setAttribute('aria-label', name)
-    trigger.lastElementChild.textContent = name
-    trigger.dataset.short = tr('安装', 'Install')
+    trigger.dataset.short = action === 'install' ? tr('安装', 'Install') : label
+    trigger.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span>`
   }
-  labelButton()
-  $('lang').addEventListener('click', labelButton)
-  mode.addEventListener('change', labelButton)
-  window.addEventListener('appinstalled', () => {
-    installed = true
-    promptEvent = null
-    saveDisplayPreferences()
-    labelButton()
-    guide.close()
-  })
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault()
-    promptEvent = event
-    if (guide.open) renderGuide()
-  })
 
   function instructions() {
     const ua = navigator.userAgent
@@ -8749,108 +9246,200 @@ SOFTWARE.
     ]
   }
 
-  function refreshStatus() {
-    const status = $('offlineStatus')
-    if (!status) return
-    const labels = {
-      pending: tr('正在准备离线课程…', 'Preparing offline lessons…'),
-      ready: tr('七个实验已可离线使用', 'All seven labs are available offline'),
-      failed: tr(
-        '离线课程尚未就绪。请联网刷新，或检查浏览器的存储权限。',
-        'Offline lessons are unavailable. Reconnect and reload, or check browser storage settings.'
-      )
+  async function promptInstall() {
+    const request = promptEvent
+    promptEvent = null
+    if (!request) return
+    progress.remember()
+    try {
+      const choice = await request.prompt()
+      if (choice?.outcome === 'accepted') guide.close()
+    } catch {
+      // If the browser prompt expires, keep manual steps within reach.
     }
-    status.dataset.state = offline
-    status.textContent = labels[offline]
+    if (guide.open) installSection()
   }
 
-  function renderGuide() {
+  function installSection() {
+    $('installTitle').textContent = title()
+    const block = $('installSteps')
+    block.hidden = inApp()
+    if (block.hidden) return
     const [platform, ...steps] = instructions()
-    const close = tr('关闭', 'Close')
-    guide.innerHTML = `<form method="dialog"><button title="${close}" aria-label="${close}">×</button></form>
-      <div class="installBrand"><img src="icons/alarm.svg" alt="" width="58" height="58">
-        <div><h2 id="installTitle">${tr('安装 Alarm Atlas', 'Install Alarm Atlas')}</h2>
-        <div class="installSubtitle">${tr('医用报警测试 · 中英双语', 'Bilingual medical alarm labs')}</div></div>
-      </div>
-      <div id="offlineStatus" role="status"></div>
-      ${
-        promptEvent
-          ? `<button class="primary" id="confirmInstall">${tr('安装应用', 'Install app')}</button>`
-          : `<h3>${platform}</h3><ol>${steps.map((step) => '<li>' + step + '</li>').join('')}</ol>`
-      }
-      <p>${tr('离线可用的内容包括三维模型、课程和记录练习。关闭前请导出练习数据。', 'Offline content includes 3D models, lessons and worksheets. Export your entries before closing.')}</p>`
-    refreshStatus()
-    if (promptEvent) $('confirmInstall').onclick = install
+    block.innerHTML = `${promptEvent ? '<button class="primary" id="confirmInstall">' + tr('安装应用', 'Install app') + '</button>' : ''}
+      <details ${promptEvent ? '' : 'open'}><summary>${tr('手动安装', 'Install manually')} · ${platform}</summary>
+      <ol>${steps.map((step) => '<li>' + step + '</li>').join('')}</ol></details>`
+    if (promptEvent) $('confirmInstall').onclick = promptInstall
   }
 
-  async function install() {
-    saveDisplayPreferences()
-    if (promptEvent) {
-      const request = promptEvent
-      promptEvent = null
-      guide.close()
-      try {
-        await request.prompt()
-        return
-      } catch {
-        // The prompt may have expired. Keep the browser-specific steps available.
-      }
+  function render(state) {
+    labelButton(state)
+    if (!guide.open) return
+    const { online, phase, cache, missing, total } = state
+    const update = isUpdate(state)
+    const waiting = phase === 'waiting'
+    const unsupported = phase === 'unsupported'
+    const working = phase === 'applying'
+    const unavailable = tr(
+      '浏览器无法使用离线存储。请在允许存储的普通窗口中打开。',
+      'Offline storage is unavailable. Open a regular browser window with site storage enabled.'
+    )
+    const cacheLabels = {
+      pending: tr('正在核对离线内容…', 'Checking offline files…'),
+      ready: tr('离线可用', 'Ready offline'),
+      staged: tr('新版离线文件已备妥', 'Offline update ready'),
+      failed: tr('离线内容未就绪', 'Offline files incomplete')
     }
-    showGuide()
+    $('connection').textContent = online ? tr('在线', 'Online') : tr('离线', 'Offline')
+    $('connection').dataset.online = String(online)
+    $('offlineStatus').dataset.state = cache
+    $('cacheTitle').textContent = cacheLabels[cache]
+    const count =
+      total && missing ? tr('缺少或需修复 ' + missing + ' 个文件。', missing + ' file(s) need repair. ') : ''
+    $('cacheNote').textContent =
+      cache === 'ready'
+        ? tr(
+            '已保存七个实验、三维模型和中英文课程。',
+            'All seven labs, 3D models and bilingual lessons are saved.'
+          )
+        : cache === 'staged'
+          ? tr('启用新版后，即可离线使用当前课程。', 'Apply the update to use these lessons offline.')
+          : cache === 'pending'
+            ? tr('正在逐项检查课程和应用文件。', 'Checking lessons and app files on this device.')
+            : unsupported
+              ? unavailable
+              : count +
+                (online
+                  ? tr('请重试检查，或确认已允许网站存储。', 'Try again or check storage permissions.')
+                  : tr('联网后将自动补齐。', 'Reconnect to repair the cache.'))
+    const messages = {
+      checking: tr('正在检查更新…', 'Checking for updates…'),
+      current: tr('已是最新版本', 'Up to date'),
+      failed: tr('更新检查未完成，请重试。', 'Update check failed. Try again.'),
+      unsupported: tr('当前环境不支持更新', 'Updates unavailable'),
+      offline: tr('恢复联网后自动检查更新', 'Updates will be checked when online'),
+      waiting: tr('新版已下载，可在演示结束后启用。', 'Update downloaded. Switch when ready.'),
+      reload: tr('另一窗口已启用新版，请适时刷新。', 'Another window updated. Reload when ready.'),
+      applying: tr('正在启用新版…', 'Applying update…')
+    }
+    $('updateState').textContent =
+      state.applyError && update && !working
+        ? tr('新版仍未就绪，请联网重试。', 'Update unavailable. Reconnect and retry.')
+        : messages[phase]
+    $('updateRow').dataset.phase = phase
+    $('lastCheck').textContent =
+      state.checked && !update
+        ? tr('上次检查 ', 'Last checked ') +
+          new Date(state.checked).toLocaleString(tr('zh-CN', 'en'), {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : ''
+    const action = $('checkUpdate')
+    action.disabled = unsupported || working || phase === 'checking' || (!update && !online)
+    action.classList.toggle('primary', update)
+    action.textContent = update
+      ? waiting || working
+        ? tr('启用新版', 'Update now')
+        : tr('刷新使用新版', 'Reload')
+      : cache === 'failed' && !unsupported
+        ? tr('检查并修复', 'Check & repair')
+        : tr('检查更新', 'Check for updates')
+    if (!update) $('draftGuard').hidden = true
+  }
+
+  function apply() {
+    approvedChange = worksheetChanges
+    $('draftGuard').hidden = true
+    void manager.apply()
+  }
+
+  function checkOrUpdate() {
+    if (!isUpdate(manager.state)) return manager.check()
+    if (!pendingSheets.size) return apply()
+    $('draftWarning').textContent = tr(
+      '有 ' + pendingSheets.size + ' 份练习尚未导出。刷新会清空本窗口的所有练习输入。',
+      'You have ' +
+        pendingSheets.size +
+        ' unexported worksheet(s). Reloading clears all entries in this window.'
+    )
+    $('draftGuard').hidden = false
+    $('reviewDraft').focus()
   }
 
   function showGuide() {
-    renderGuide()
-    if (!guide.open) guide.showModal()
+    const close = tr('关闭', 'Close')
+    const context = [
+      editionName(),
+      lessons[lesson][0],
+      $('depth').children[depth].textContent,
+      lesson === 6 ? modelWords()[state.kind] + ' · P' + state.point : scenePart(activePart)[0]
+    ].join(' · ')
+    guide.innerHTML = `<form method="dialog"><button title="${close}" aria-label="${close}">×</button></form>
+    <div class="installBrand">
+      <img src="icons/alarm.svg" alt="" width="50" height="50">
+      <div><h2 id="installTitle"></h2><div class="installSubtitle">Alarm Atlas · ${manager.state.revision.slice(0, 8)}</div></div>
+    </div>
+    <div id="offlineStatus" role="status">
+      <div><b id="cacheTitle"></b><span id="connection"></span></div><p id="cacheNote"></p>
+    </div>
+    <div id="updateRow"><div><b id="updateState" role="status"></b><small id="lastCheck"></small></div>
+      <button id="checkUpdate"></button></div>
+    <div id="draftGuard" hidden><p id="draftWarning" role="alert"></p>
+      <button id="reviewDraft">${tr('先查看练习', 'Review worksheet')}</button>
+      <button id="discardDraft">${tr('放弃并刷新', 'Discard and reload')}</button></div>
+    <div id="studySummary"><b>${progress.persistent ? tr('已记住学习位置', 'Saved on this device') : tr('学习位置仅本次有效', 'Session only')}</b>
+      <p>${escapeText(context)}</p>
+      <small>${tr('练习输入只保留在本页，关闭前请导出。', 'Worksheet entries last only on this page. Export before closing.')}</small></div>
+    <div id="installSteps"></div>`
+    $('checkUpdate').onclick = checkOrUpdate
+    $('reviewDraft').onclick = () => {
+      guide.close()
+      openPendingSheet()
+    }
+    $('discardDraft').onclick = apply
+    installSection()
+    guide.showModal()
+    guide.scrollTop = 0
+    render(manager.state)
   }
 
-  trigger.onclick = install
-  // Shareable setup links explain installation without displaying a system prompt on arrival.
-  if (query.get('install') === '1') {
-    const url = new URL(location.href)
-    url.searchParams.delete('install')
-    history.replaceState(history.state, '', url)
-    if (!trigger.hidden) showGuide()
+  function refreshInstall() {
+    labelButton(manager.state)
+    if (guide.open) installSection()
   }
+  $('lang').addEventListener('click', refreshInstall)
+  mode.addEventListener('change', refreshInstall)
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault()
+    promptEvent = event
+    refreshInstall()
+  })
+  window.addEventListener('appinstalled', () => {
+    installed = true
+    promptEvent = null
+    refreshInstall()
+    guide.close()
+  })
+  trigger.onclick = showGuide
+  guide.addEventListener('close', () => {
+    approvedChange = null
+  })
   guide.addEventListener('click', (event) => {
     if (event.target !== guide) return
     const { left, right, top, bottom } = guide.getBoundingClientRect()
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
       guide.close()
   })
-
-  async function prepareOffline() {
-    try {
-      if (!('serviceWorker' in navigator)) throw new Error('Service worker unavailable')
-      const registration = await navigator.serviceWorker.register('./sw.js', {
-        scope: './',
-        updateViaCache: 'none'
-      })
-      if (registration.scope !== new URL('./', location.href).href) throw new Error('Unexpected scope')
-      // serviceWorker.ready never rejects when the first download fails.
-      const worker = registration.installing || registration.waiting
-      if (!registration.active && worker) {
-        await new Promise((resolve, reject) => {
-          function changed() {
-            if (worker.state === 'activated') resolve()
-            else if (worker.state === 'redundant') reject(new Error('Offline download failed'))
-            else return
-            worker.removeEventListener('statechange', changed)
-          }
-          worker.addEventListener('statechange', changed)
-          changed()
-        })
-      }
-      if (!registration.active || !(await caches.match(new URL('index.html', registration.scope)))) {
-        throw new Error('Offline lessons missing')
-      }
-      offline = 'ready'
-    } catch {
-      offline = 'failed'
-    }
-    refreshStatus()
+  manager.start()
+  if (query.get('install') === '1') {
+    const url = new URL(location.href)
+    url.searchParams.delete('install')
+    history.replaceState(history.state, '', url)
+    showGuide()
   }
-  prepareOffline()
 })()
 
 </script>
