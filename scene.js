@@ -166,7 +166,7 @@ function createLabScene() {
       camera.lookAt(target)
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld(true)
-      for (const f of live.camera) f(camera, target)
+      for (const f of live.camera) f(camera, target, focused)
       marks.showGuides(focused)
     }
     renderer.render(scene, camera)

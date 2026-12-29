@@ -83,6 +83,8 @@ ref.onclick=e=>{
 }
 $('jump').onclick=()=>show(1,rules[lessons[lesson][1]][0])
 buildMonitor()
-start(0)
+const initialDevice=new URLSearchParams(location.search).get('spl')
+if(initialDevice==='cart'||initialDevice==='portable')start(6,initialDevice)
+else start(0)
 if(innerWidth<=850)$('workspace').classList.add('closed')
 show(0)

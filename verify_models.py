@@ -38,8 +38,20 @@ PROBE = """
         const named = name => objects.filter(o => o.name === name)
         const centre = o => o.getWorldPosition(new THREE.Vector3())
         const placed = p => p.clone().project(camera).toArray().map(Math.abs)
-        const target = named('patient-monitor')[0]
+        const cart = named('ultrasound-cart')[0]
+        const target = cart || named('patient-monitor')[0]
         const origin = centre(target)
+        const casing = []
+        const extent = new THREE.Box3()
+        target.traverseVisible(o => {
+            if(o.isMesh && !o.userData.overlay) {
+                casing.push(o)
+                if(cart) extent.expandByObject(o,true)
+            }
+        })
+        // Mobile equipment uses the 1.5 m horizontal plane, independent
+        // of the height of the display and the geometric centre.
+        if(cart) origin.setY(1.5)
         const mics = named('microphone centre')
         const meter = named('class 1 sound level meter')[0]
         const selected = meter || named('array microphone ' + state.point)[0]
@@ -60,11 +72,17 @@ PROBE = """
             const eye = camera.position
             const offset = centre(head).sub(eye)
             const ray = new THREE.Raycaster(eye,offset.clone().normalize(),.01,offset.length())
-            const casing = target.children.filter(o=>o.isMesh && !o.userData.overlay)
             visible = placed(centre(head)).every(a=>a<=1) && !ray.intersectObjects(casing,false).length
         }
         return {
             id:target.uuid,
+            equipment:target.name,
+            cartCentre:cart && extent.getCenter(new THREE.Vector3()).toArray(),
+            cartHeight:cart && extent.max.y,
+            wheels:named('caster tyre').map(o=>new THREE.Box3().setFromObject(o,true).min.y),
+            cartScreens:named('ultrasound display').length+named('auxiliary display').length,
+            probes:named('ultrasound probe').length,
+            supports:named('height-adjustable support').length,
             lights:objects.filter(o=>o.isLight).length,
             memory:{...renderer.info.memory},
             cameras:named('video timing reference').length,
@@ -186,10 +204,32 @@ def verify_models(page, filename):
     click('#depth button:nth-child(2)')
     for kind, ids in [(0, [1, 3, 5, 7]), (1, [2, 4, 6, 8, 10, 12])]:
         option('kind', kind)
+        name = '便携监护仪' if kind else '台车式超声仪'
+        assert page.locator('#parts button').first.inner_text() == name
+        click('#record')
+        assert ('可携带 · 半球' if kind else '非移动 / 移动 · 圆周') in page.inner_text('#rows')
+        assert page.locator('#rows tbody tr').first.locator('input').count() == len(ids)+2
+        page.keyboard.press('Escape')
         for array in (False, True):
             if array:
                 click('#array')
-            rig = scene()['id']
+            data = scene()
+            rig = data['id']
+            assert data['equipment'] == ('patient-monitor' if kind else 'ultrasound-cart')
+            assert data['displays'] == data['supports'] == kind
+            if not kind:
+                x, cy, z = data['cartCentre']
+                assert abs(x) < .001 and abs(z) < .001, data
+                assert 1.6 < data['cartHeight'] < 1.9 and cy < 1, data
+                assert len(data['wheels']) == 4 and all(abs(h) < .001 for h in data['wheels'])
+                assert data['probes'] == data['cartScreens'] == 2
+            else:
+                assert not data['wheels'] and not data['cartScreens']
+            click('#parts [data-part="0"]')
+            click('#focusModel')
+            assert name in page.inner_text('#room')
+            assert not scene()['spheres']
+            click('#home')
             overlay()
             for point in ids:
                 click(f'#reader [data-point="{point}"]')
@@ -212,6 +252,7 @@ def verify_models(page, filename):
                 assert f'{point} 号点' in page.inner_text('#room')
             click('#top')
             assert scene()['plan']
+            assert not any(item['label']=='dimension 1.5 m' for item in scene()['distances'])
             overlay()
             click('#home')
             click(f'#pins button[aria-label="选择 {ids[0]} 号测点"]')
@@ -245,6 +286,15 @@ def verify_models(page, filename):
     click('[data-lab="1"]')
     assert scene()['scope'] == 1 and not page.locator('#lab').is_hidden()
     overlay()
+    for variant, model, point in [('cart', '台车式超声仪', 1), ('portable', '便携监护仪', 2)]:
+        page.goto((ROOT / filename).as_uri() + '?spl=' + variant)
+        page.evaluate(PROBE)
+        assert page.inner_text('#heading') == '声压级测点'
+        assert page.locator('#parts button').first.inner_text() == model
+        assert f'{point} 号点' in page.inner_text('#room')
+        click('#reset')
+        assert page.locator('#parts button').first.inner_text() == model
+        overlay()
     print(filename, 'geometry, 20 microphone positions, focus, labels, memory passed', flush=True)
 
 
@@ -259,8 +309,9 @@ def verify_fallback(page):
     assert page.is_visible('#unit') and not page.is_visible('#focusModel')
     page.click('[data-lesson="6"]')
     assert page.is_visible('#measurement') and not page.is_visible('#array')
+    assert '台车式超声仪' in page.inner_text('#measurement')
     page.click('#play')
-    assert '半球' in page.inner_text('#measurement')
+    assert '半球测量面 · 便携监护仪' in page.inner_text('#measurement')
     assert not page.evaluate('!!window.sources')
     print('offline fallback passed', flush=True)
 

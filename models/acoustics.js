@@ -28,30 +28,37 @@ function buildAcousticLab(kit, live, instruments, marks) {
   const portable = !capture && state.kind === 1
   const array = !capture && state.array
   const y = portable ? 0.82 : 1.5
-  const pole = group(root, 'height-adjustable support', [0, 0, 0])
   acousticRoom(kit, live)
-  const top = y - 0.185
-  // The reference origin stays at the EUT centre as the mount height changes.
-  block(pole, [0, top - 0.021, 0], [0.521, 0.042, 0.299], ink, 0.008)
-  block(pole, [0, top - 0.006, 0], [0.531, 0.012, 0.308], alloy, 0.005)
-  bar(pole, [0, 0.048, 0], [0, top - 0.042, 0], 0.043, alloy)
-  bar(pole, [0, 0.058, 0], [0, top * 0.61, 0], 0.052, steel)
-  for (const h of [0.088, top * 0.61, top - 0.087]) {
-    bar(pole, [0, h - 0.022, 0], [0, h + 0.026, 0], 0.071, ink)
-    bar(pole, [0, h + 0.013, 0], [0, h + 0.022, 0], 0.072, teal)
-  }
-  block(pole, [0, 0.038, 0], [0.6, 0.072, 0.464], ink, 0.018)
-  block(pole, [0, 0.071, 0], [0.563, 0.015, 0.429], steel, 0.007)
-  for (const x of [-0.245, 0.245])
-    for (const z of [-0.18, 0.18]) {
-      bar(pole, [x, 0.078, z], [x, 0.086, z], 0.018, alloy, 0.018, 6)
+  function mountedMonitor() {
+    const pole = group(root, 'height-adjustable support', [0, 0, 0])
+    const top = y - 0.185
+    // The reference origin stays at the EUT centre as the mount height changes.
+    block(pole, [0, top - 0.021, 0], [0.521, 0.042, 0.299], ink, 0.008)
+    block(pole, [0, top - 0.006, 0], [0.531, 0.012, 0.308], alloy, 0.005)
+    bar(pole, [0, 0.048, 0], [0, top - 0.042, 0], 0.043, alloy)
+    bar(pole, [0, 0.058, 0], [0, top * 0.61, 0], 0.052, steel)
+    for (const h of [0.088, top * 0.61, top - 0.087]) {
+      bar(pole, [0, h - 0.022, 0], [0, h + 0.026, 0], 0.071, ink)
+      bar(pole, [0, h + 0.013, 0], [0, h + 0.022, 0], 0.072, teal)
     }
-  contact(pole, [0, 0.002, 0], 1.06, 0.83, 0.48)
-  const eut = monitor(root, [0, y, 0])
-  const source = eut.localToWorld(vec(...eut.userData.speaker)).toArray()
-  if (capture) tag(0, '换能器', source, [48, -38])
-  else tag(0, '被测设备', [0, y + 0.177, 0.05], [-52, -43])
-  aim(0, [0, y, 0.02], 0.82, 0.35, 0.23)
+    block(pole, [0, 0.038, 0], [0.6, 0.072, 0.464], ink, 0.018)
+    block(pole, [0, 0.071, 0], [0.563, 0.015, 0.429], steel, 0.007)
+    for (const x of [-0.245, 0.245])
+      for (const z of [-0.18, 0.18]) {
+        bar(pole, [x, 0.078, z], [x, 0.086, z], 0.018, alloy, 0.018, 6)
+      }
+    contact(pole, [0, 0.002, 0], 1.06, 0.83, 0.48)
+    return monitor(root, [0, y, 0])
+  }
+  const cart = !portable && !capture
+  const eut = cart ? buildUltrasoundCart(kit) : mountedMonitor()
+  if (cart) {
+    tag(0, '台车式超声仪', [0, 1.7, -0.16], [-60, -43])
+    marks.views.set(0, { target: [0, 0.88, 0], height: 2.14, width: 1.25, yaw: -0.55, pitch: 0.215 })
+  } else if (portable) {
+    tag(0, '便携监护仪', [0, y + 0.177, 0.05], [-52, -43])
+    aim(0, [0, y, 0.02], 0.82, 0.35, 0.23)
+  }
 
   // Reuse the porous surface of the EMC absorber, at the scale of a windscreen.
   const windscreen = EMCLab.absorberMaterial()
@@ -183,6 +190,8 @@ function buildAcousticLab(kit, live, instruments, marks) {
   }
 
   if (capture) {
+    const source = eut.localToWorld(vec(...eut.userData.speaker)).toArray()
+    tag(0, '换能器', source, [48, -38])
     const pos = [source[0], source[1], source[2] + 1]
     const output = soundMeter(pos)
     captureCart(output)
@@ -206,6 +215,11 @@ function buildAcousticLab(kit, live, instruments, marks) {
     return { id, angle, pos }
   })
   const support = group(root, 'measurement structure', [0, 0, 0], 2)
+  // Isolate the EUT only for the equipment close-up. Return the assembly
+  // unchanged in the measurement view, including the selected microphone.
+  live.camera.push((camera, target, focused) => {
+    support.visible = focused !== 0
+  })
   const collars = new Map()
   const rigs = new Map()
   const guides = new Map()
@@ -254,7 +268,7 @@ function buildAcousticLab(kit, live, instruments, marks) {
       contact(support, [x, 0.002, z], 0.31, 0.27)
     }
     for (const { id, pos, angle } of positions) {
-      const receiver = group(root, 'array microphone ' + id, [0, 0, 0], 1)
+      const receiver = group(support, 'array microphone ' + id, [0, 0, 0], 1)
       const offset = vec(...pos).sub(vec(0, y, 0))
       const at = (r) =>
         offset
@@ -296,7 +310,7 @@ function buildAcousticLab(kit, live, instruments, marks) {
       dots.set(id, dot)
       const h = pos[1]
       if (!rigs.has(h)) {
-        const rig = group(root, 'mobile stand', [0, 0, 0])
+        const rig = group(support, 'mobile stand', [0, 0, 0], 1)
         soundMeter([0, h, 0], rig)
         rigs.set(h, rig)
       }
@@ -328,8 +342,8 @@ function buildAcousticLab(kit, live, instruments, marks) {
   aim(2, [0, y + (portable ? 0.305 : 0), 0], portable ? 2.28 : 2.45, 0.55, 0.82)
   frame({
     target: [0, portable ? 0.904 : 1.036, 0],
-    yaw: 0.56,
-    pitch: portable ? 0.44 : 0.48,
+    yaw: portable ? 0.56 : -0.46,
+    pitch: portable ? 0.44 : 0.35,
     height: portable ? 2.825 : 2.89,
     width: 3.45
   })

@@ -10,12 +10,13 @@ for css in ('atlas.css', 'study.css'):
                         '<style>\n' + (root / css).read_text('utf8') + '\n</style>')
 for script in ('vendor/three.min.js', 'vendor/emc-atlas.js', 'rules.js', 'courses.js',
                'models/kit.js','models/instruments.js','models/bench.js',
-               'models/chamber.js','models/acoustics.js','models/markers.js','scene.js',
+               'models/chamber.js','models/ultrasound.js','models/acoustics.js',
+               'models/markers.js','scene.js',
                'atlas.js', 'study.js', 'records.js', 'reference.js'):
     code = (root / script).read_text('utf8').replace('</script', r'<\/script')
     html = html.replace(f'<script src="{script}"></script>', '<script>\n' + code + '\n</script>')
-license_text = '\n'.join((root / 'vendor' / name).read_text('utf8')
-                         for name in ('three.LICENSE.txt', 'emc-atlas.LICENSE.txt'))
+licenses = ('LICENSE', 'vendor/three.LICENSE.txt', 'vendor/emc-atlas.LICENSE.txt')
+license_text = '\n'.join((root / name).read_text('utf8') for name in licenses)
 html = html.replace('</html>', '<!--\n' + license_text + '\n-->\n</html>')
 if re.search(r'<script src=|<link rel="stylesheet"|window\.sources\s*=|资料/search\.js', html):
     raise ValueError('Unexpected external dependency or private index')

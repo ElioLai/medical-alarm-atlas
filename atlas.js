@@ -48,14 +48,17 @@ function slider(key,title,min,max,step,unit){
 function select(key,title,values){
  return '<label>'+title+'</label><select aria-label="'+title+'" data-key="'+key+'">'+values.map((v,i)=>'<option '+(state[key]===i?'selected':'')+' value="'+i+'">'+v+'</option>').join('')+'</select>'
 }
-function start(i){
+function start(i,initialDevice='cart'){
  lesson=i
  activePart=0
  verdict=null
  $('notes').scrollTop=0
  state={level:0,hz:2,duty:40,dist:0,ms:150,gap:100,harm:0,time:1,kind:0,a:6,b:4,mode:0,latch:1,event:0}
  Object.assign(state,{route:0,point:1,harmonics:5,base:500,lowIndex:1,rise:20,fall:15})
- if(i===6)Object.assign(state,{a:65,b:59,array:false})
+ if(i===6){
+  const portable=initialDevice==='portable'
+  Object.assign(state,{a:65,b:59,array:false,kind:portable?1:0,point:portable?2:1})
+ }
  clock=0
  running=false
  $('heading').textContent=lessons[i][0]
@@ -239,7 +242,7 @@ $('catalog').onclick=()=>{
  $('lab').classList.remove('expanded')
  $('workspace').classList.toggle('closed')
 }
-$('reset').onclick=()=>{start(lesson);labScene?.home()}
+$('reset').onclick=()=>{start(lesson,lesson===6&&state.kind?'portable':'cart');labScene?.home()}
 $('menu').onclick=e=>{
  const btn=e.target.closest('[data-lesson]')
  if(btn){start(+btn.dataset.lesson);if(innerWidth<=850)$('workspace').classList.add('closed')}
@@ -254,12 +257,46 @@ function change(key,value){
  controls()
 }
 function surface(portable){
- const top=portable?87:172
- const outline=portable?'<path d="M70 225 A160 160 0 0 1 390 225" fill="#d4eaff88" stroke="#0064cc" stroke-width="2"/><path d="M230 65 Q90 230 230 277 Q370 230 230 65" stroke="#6ba8e5" fill="none" stroke-dasharray="5 4"/>':'<path d="M70 172V290 M390 172V290 M40 290H420" stroke="#869bae" stroke-dasharray="4 3"/><text x="80" y="255">1.5 m</text><text x="230" y="310" text-anchor="middle">地面</text>'
- const y=portable?225:top
- return '<svg viewBox="0 0 460 340" width="100%" fill="#29425d" font-size="15"><text x="230" y="32" text-anchor="middle" font-weight="bold">'+(portable?'半球测量面':'水平圆周测量面')+'</text>'+outline+
- '<ellipse cx="230" cy="'+y+'" rx="160" ry="52" fill="#0064cc12" stroke="#0064cc" stroke-width="2"/>'+
- '<g transform="translate(230 '+y+')"><path d="M0 0H160" stroke="#0064cc" stroke-width="2"/><text x="88" y="-9">1 m</text><rect x="-35" y="-32" width="70" height="56" rx="7" fill="#fff" stroke="#8397af"/><rect x="-29" y="-26" width="58" height="40" rx="4" fill="#17354b"/><text text-anchor="middle" fill="white">ME</text></g></svg>'
+ const title=portable?'半球测量面 · 便携监护仪':'水平圆周测量面 · 台车式超声仪'
+ const y=portable?225:111
+ const radius=portable?152:122
+ const outline=portable?`
+   <path d="M78 225 A152 152 0 0 1 382 225" fill="#d4eaff88" stroke="#0064cc" stroke-width="2"/>
+   <path d="M230 73 Q90 225 230 267 Q370 225 230 73" stroke="#6ba8e5" fill="none" stroke-dasharray="5 4"/>`:`
+   <path d="M108 111H67V294 M59 111H75 M59 294H75 M45 294H415" fill="none" stroke="#537693" stroke-width="1.6"/>
+   <text x="78" y="207">1.5 m</text>
+   <text x="230" y="316" text-anchor="middle">地面</text>`
+ const device=portable?`
+   <rect x="-39" y="-30" width="78" height="60" rx="7" fill="white" stroke="#8397af"/>
+   <rect x="-32" y="-23" width="64" height="43" rx="4" fill="#17354b"/>
+   <path d="M-28 0H-16L-10 -7L-5 10L1 -14L7 0H27" fill="none" stroke="#47e3c1" stroke-width="2"/>
+   <rect x="-20" y="-34" width="40" height="6" rx="3" fill="#f35b5e"/>`:`
+   <g stroke="#708aa4" stroke-width="2" fill="#f6f9fd">
+   <circle cx="-30" cy="176" r="7"/>
+   <circle cx="30" cy="176" r="7"/>
+   <rect x="-36" y="86" width="72" height="79" rx="6"/>
+   <rect x="-41" y="159" width="82" height="12" rx="5" fill="#677e99"/>
+   <rect x="-31" y="28" width="62" height="73" rx="8"/>
+   <path d="M-38 62H38L47 81H-47Z" fill="#aec6dc"/>
+   <rect x="-24" y="74" width="48" height="4" rx="2"/>
+   <rect x="-19" y="35" width="38" height="23" rx="2" fill="#243d53"/>
+   <path d="M0 16V30" stroke-width="10"/>
+   <rect x="-32" y="-26" width="64" height="45" rx="4" fill="#142b41"/>
+   <path d="M0 -20L-20 6Q0 18 20 6Z" fill="#e6a463" stroke="none"/>
+   <rect x="-25" y="112" width="14" height="39" rx="3" fill="#334c68"/>
+   <rect x="-4" y="112" width="28" height="39" rx="3" fill="#a5b4c6"/>
+   <path d="M9 127Q55 160 39 80" fill="none"/></g>`
+ return `<svg viewBox="0 0 460 340" width="100%" role="img" aria-label="${title}" fill="#29425d" font-size="15">
+  <text x="230" y="32" text-anchor="middle" font-weight="bold">${title}</text>
+  ${outline}
+  <g transform="translate(230 ${y})">
+   <ellipse rx="${radius}" ry="42" fill="#0064cc12" stroke="#0064cc" stroke-width="2"/>
+   ${device}
+   <path d="M0 0H${radius}" stroke="#0064cc" stroke-width="2"/>
+   <circle r="4" fill="#0064cc"/>
+   <text x="68" y="-9">1 m</text>
+  </g>
+ </svg>`
 }
 $('settings').onclick=e=>{
  if(e.target.matches('button'))change(e.target.dataset.key,+e.target.dataset.value)

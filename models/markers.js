@@ -64,7 +64,8 @@ function createLabMarkers(kit, onPick) {
     return guide
   }
   function point(id, pos, showDot) {
-    makeLabel(String(id), pos, [0, -28], 1, 'number', id)
+    const offset = id === 7 ? [0, 31] : [0, -28]
+    makeLabel(String(id), pos, offset, 1, 'number', id)
     if (!showDot) return
     const dot = kit.ball(layer, pos, 0.023, 0x0c7dcc)
     dot.userData.point = id
