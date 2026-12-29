@@ -1986,7 +1986,7 @@ const courses = [
  },
  {
   room:'声压级测量区',pages:'33–37',table:'6.3.3.2',
-  parts:[['被测设备','几何中心决定定位基准。记录安装姿态、工作模式和音量档位。'],['1 类声级计','以话筒的测量位置对准各点。记录 A 计权声压级，核查仪器和校准状态。'],['测量面','切换圆周与半球，点选编号移动话筒。虚线和标尺为教学示意。']],
+  parts:[['被测设备','圆周用台车式超声仪，半球用便携监护仪。记录安装姿态、工作模式和音量档位。'],['1 类声级计','以话筒的测量位置对准各点。记录 A 计权声压级，核查仪器和校准状态。'],['测量面','切换圆周与半球，点选编号移动话筒。虚线和标尺为教学示意。']],
   setup:['课件采用半消声室或全消声室控制反射和背景。按适用测试方法核实环境，6.3.3.2 不能简化为只要进消声室就行。','非移动及移动设备：YY 取距地 1.5 m、高度固定、绕几何中心垂直轴半径 1 m 的圆，至少 1、3、5、7。可携带设备：以几何中心为球心，半径 1 m 半球，至少 2、4、6、8、10、12。','IEC 2.1 英文原文对圆周半径使用距设备表面平均 1 m 的表述，与 YY 字面不同。模型按 YY。点位方向参考课件第 34 页，精确坐标查 GB/T 3767—2016 表 F.1。','用符合 GB/T 3785.1—2010 1 类要求的声级计。最大音量依次触发适用高、中、低，再以最小音量重复。含信息信号的背景 A 声级至少低 6 dB。','脉冲群示值按 GB/T 3785.1 附录 C.3 校正，或按条款使用连续脉冲或无间隔连续脉冲群。按 GB/T 3767 第 8.2.2 条处理测面平均并对照随附文件。'],
   why:['某一方向很响，不代表其他方向也一样响。外壳开孔和安装位置都会改变声辐射。','分贝是对数量。等权示例先把各点级值转换成能量比，求平均再取对数。单点数值或分贝算术平均不能代替测面平均。','6 dB 是背景条件。记录页的等权能量平均仅演示计算，不含背景、环境或脉冲校正，不能代替标准方法。'],
   fault:['最大音量背景充足，最小音量只高出背景 4 dB。','如何处理？',['降低背景并重测该工况','沿用最大音量时的差值'],0,'背景贡献随信号减弱而更明显。','排查室内外噪声及信息提示，保持必要工作状态，记录背景变化，逐点重测并检查差值和声明范围。'],
@@ -3268,6 +3268,455 @@ function acousticRoom(kit, live) {
 
 </script>
 <script>
+/* Cart-mounted ultrasound system for the horizontal sound-level measurement.
+ * Axes are in metres, +Z faces the operator. All screen content is synthetic. */
+function buildUltrasoundCart(kit) {
+  const {
+    T,
+    root,
+    vec,
+    group,
+    block,
+    bar,
+    ball,
+    route,
+    solid,
+    paint,
+    panel,
+    texture,
+    contact,
+    ink,
+    steel,
+    alloy,
+    teal,
+    rubber
+  } = kit
+  const cart = group(root, 'ultrasound-cart', [0, 0, 0], 0)
+  const body = group(cart, 'scanner assembly', [0, 0, 0])
+  const ivory = paint(0xeff2f4, 0.09, 0.38)
+  const light = paint(0xc3d0dd, 0.1, 0.46)
+  const blue = paint(0x657c9d, 0.23, 0.32)
+  const navy = paint(0x31465f, 0.21, 0.42)
+  const glass = paint(0x101c2b, 0.14, 0.23)
+  const lead = paint(0xdfebf0, 0.08, 0.5)
+
+  // A swivel post, fork, tyre, wheel hubs and a brake tab on each front caster.
+  function caster(x, z) {
+    const pivot = group(body, 'swivel caster', [x, 0, z])
+    pivot.rotation.y = (x > 0 ? 1 : -1) * (z > 0 ? 0.53 : -0.28)
+    bar(pivot, [0, 0.085, 0], [0, 0.151, 0], 0.017, alloy)
+    bar(pivot, [0, 0.111, 0], [0, 0.134, 0], 0.033, navy)
+    block(pivot, [0, 0.105, -0.01], [0.063, 0.018, 0.054], steel, 0.006)
+    const axle = -0.019
+    bar(pivot, [-0.02, 0.049, axle], [0.02, 0.049, axle], 0.049, rubber, 0.049, 36).name = 'caster tyre'
+    for (const side of [-1, 1]) {
+      const at = (distance) => [side * distance, 0.049, axle]
+      bar(pivot, at(0.019), at(0.023), 0.037, light, 0.037, 32)
+      bar(pivot, at(0.023), at(0.025), 0.027, ivory, 0.027, 32)
+      const arm = block(pivot, [side * 0.027, 0.077, -0.013], [0.008, 0.067, 0.025], alloy, 0.004)
+      arm.rotation.x = 0.22
+      bar(pivot, at(0.026), at(0.034), 0.012, steel)
+      bar(pivot, at(0.033), at(0.036), 0.006, ink, 0.006, 6)
+    }
+    if (z > 0) {
+      block(pivot, [0, 0.083, 0.029], [0.047, 0.012, 0.051], navy, 0.004).rotation.x = 0.31
+      block(pivot, [0, 0.082, 0.046], [0.035, 0.008, 0.017], teal, 0.003).rotation.x = 0.31
+    }
+    contact(pivot, [0, 0.001, axle], 0.16, 0.177, 0.58)
+  }
+
+  // Extruded from above so the console can flare out over the cabinet.
+  function mould(parent, shape, y, h, finish, bevel, name) {
+    const mesh = solid(
+      parent,
+      new T.ExtrudeGeometry(shape, {
+        depth: h - 2 * bevel,
+        bevelSegments: 4,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        curveSegments: 12
+      }),
+      finish,
+      [0, y + bevel, 0],
+      name
+    )
+    mesh.rotation.x = -Math.PI / 2
+    return mesh
+  }
+
+  function cabinet() {
+    for (const x of [-0.251, 0.251]) for (const z of [-0.31, 0.29]) caster(x, z)
+    contact(body, [0, 0.001, 0], 1.06, 1.23, 0.31)
+    const foot = new T.Shape()
+    foot.moveTo(-0.31, 0.3)
+    foot.quadraticCurveTo(-0.31, 0.367, -0.25, 0.367)
+    foot.lineTo(0.25, 0.367)
+    foot.quadraticCurveTo(0.31, 0.367, 0.31, 0.3)
+    foot.lineTo(0.31, -0.274)
+    foot.bezierCurveTo(0.31, -0.39, 0.24, -0.399, 0, -0.399)
+    foot.bezierCurveTo(-0.24, -0.399, -0.31, -0.39, -0.31, -0.274)
+    foot.closePath()
+    mould(body, foot, 0.122, 0.082, blue, 0.014, 'wraparound bumper')
+    block(body, [0, 0.147, -0.009], [0.585, 0.063, 0.681], navy, 0.027)
+    block(body, [0, 0.18, 0.318], [0.34, 0.054, 0.074], navy, 0.018)
+    block(body, [0, 0.208, 0.324], [0.289, 0.008, 0.054], steel, 0.004)
+    for (let k = -3; k <= 3; k++) block(body, [k * 0.035, 0.212, 0.324], [0.018, 0.003, 0.039], rubber, 0.001)
+    block(body, [0, 0.453, -0.044], [0.605, 0.534, 0.603], ivory, 0.047, 'main cabinet')
+    block(body, [0, 0.711, -0.045], [0.603, 0.024, 0.598], light, 0.011)
+    block(body, [0, 0.724, -0.045], [0.605, 0.022, 0.602], ivory, 0.011)
+    block(body, [0, 0.202, -0.061], [0.6, 0.032, 0.557], light, 0.015)
+
+    // Recessed front bay with two probe couplings and a system column.
+    block(body, [-0.175, 0.451, 0.252], [0.151, 0.425, 0.037], light, 0.017)
+    block(body, [-0.175, 0.451, 0.271], [0.126, 0.403, 0.02], navy, 0.009)
+    block(body, [-0.175, 0.451, 0.282], [0.112, 0.386, 0.008], glass, 0.004)
+    const strip = texture(176, 600, (ctx, p) => {
+      p.rect(0, 0, 176, 600, '#192537', '#0c1520')
+      p.badge('ATLAS', 15, 25, 146, 42, '#233e5a')
+      p.label('US   /   01', 26, 105, 24, '#b9dbe9')
+      for (let j = 0; j < 20; j++) p.vent(20, 166 + j * 12, 136, 5)
+      p.disc(48, 518, 10, '#33d5b7')
+      p.label('ON', 78, 527, 26)
+      p.rect(21, 572, 129, 3, '#409b9b')
+    })
+    panel(body, [-0.175, 0.451, 0.287], [0.101, 0.359], strip)
+    block(body, [0.092, 0.451, 0.254], [0.319, 0.42, 0.032], light, 0.016)
+    block(body, [0.092, 0.453, 0.27], [0.273, 0.35, 0.012], steel, 0.006)
+    block(body, [0.092, 0.454, 0.277], [0.252, 0.334, 0.01], navy, 0.005)
+    const sockets = []
+    for (let i = 0; i < 2; i++) {
+      const y = 0.527 - i * 0.139
+      block(body, [0.081, y, 0.289], [0.185, 0.099, 0.029], light, 0.011)
+      block(body, [0.081, y, 0.305], [0.167, 0.085, 0.012], ink, 0.006)
+      block(body, [0.075, y, 0.334], [0.133, 0.072, 0.057], ivory, 0.012)
+      block(body, [0.075, y, 0.363], [0.089, 0.043, 0.007], light, 0.003)
+      block(body, [0.074, y, 0.368], [0.058, 0.011, 0.006], steel, 0.003)
+      bar(body, [0.129, y, 0.332], [0.18, y, 0.332], 0.017, light, 0.009)
+      bar(body, [0.17, y, 0.332], [0.186, y, 0.332], 0.01, blue, 0.008)
+      sockets.push([0.186, y, 0.332])
+    }
+    // Service covers and exhaust louvers on both sides and the back.
+    const vents = texture(560, 432, (ctx, p) => {
+      p.round(0, 0, 560, 432, 26, '#d7e1e9', '#f2f6f9', '#e0e6ec')
+      for (let i = 0; i < 22; i++) for (let j = 0; j < 2; j++) p.vent(52 + j * 239, 129 + i * 11, 212, 5)
+      for (const x of [30, 530]) for (const y of [29, 402]) p.screw(x, y, 7)
+      p.badge('US', 50, 36, 68, 42, '#637e96')
+      p.label('ATLAS  /  IMAGING', 140, 68, 26, '#5a728c')
+      p.rect(54, 381, 454, 5, '#acbfcd')
+    })
+    for (const side of [-1, 1]) {
+      const cover = panel(body, [side * 0.303, 0.428, -0.088], [0.404, 0.307], vents)
+      cover.rotation.y = (side * Math.PI) / 2
+      block(body, [side * 0.302, 0.617, -0.094], [0.006, 0.009, 0.353], light, 0.002)
+    }
+    panel(body, [0, 0.501, -0.3465], [0.405, 0.307], vents).rotation.y = Math.PI
+    block(body, [0, 0.285, -0.349], [0.364, 0.075, 0.013], steel, 0.006)
+    for (let i = 0; i < 4; i++)
+      bar(body, [-0.128 + i * 0.084, 0.289, -0.353], [-0.128 + i * 0.084, 0.289, -0.362], 0.019, ink)
+    return sockets
+  }
+
+  function upperHousing() {
+    // Broad curved shoulder at the back and a raked face for the second display.
+    const side = new T.Shape()
+    side.moveTo(-0.11, 0.735)
+    side.lineTo(0.303, 0.735)
+    side.quadraticCurveTo(0.325, 0.735, 0.325, 0.77)
+    side.lineTo(0.325, 1.07)
+    side.quadraticCurveTo(0.317, 1.295, 0.24, 1.299)
+    side.lineTo(0.122, 1.299)
+    side.quadraticCurveTo(0.087, 1.299, 0.073, 1.27)
+    side.lineTo(-0.042, 1.056)
+    side.lineTo(-0.11, 0.96)
+    side.closePath()
+    const enclosure = new T.ExtrudeGeometry(side, {
+      depth: 0.435,
+      bevelSize: 0.019,
+      bevelThickness: 0.019,
+      bevelSegments: 5,
+      curveSegments: 16
+    })
+    solid(body, enclosure, ivory, [-0.2175, 0, 0], 'upper housing').rotation.y = Math.PI / 2
+    block(body, [0, 0.816, 0.062], [0.437, 0.163, 0.269], light, 0.026)
+    block(body, [0, 0.827, 0.192], [0.398, 0.131, 0.042], blue, 0.017)
+    block(body, [0, 0.825, 0.218], [0.35, 0.087, 0.024], navy, 0.011)
+    block(body, [0, 0.81, 0.231], [0.298, 0.024, 0.006], glass, 0.003)
+    block(body, [0, 0.785, 0.265], [0.331, 0.009, 0.104], alloy, 0.004)
+    block(body, [0, 0.787, 0.318], [0.32, 0.015, 0.013], light, 0.004)
+    for (const x of [-0.19, 0.19]) block(body, [x, 0.862, 0.135], [0.063, 0.216, 0.162], ivory, 0.024)
+    for (let i = 0; i < 2; i++) {
+      const sidePanel = group(body, 'upper vents', [(i ? 1 : -1) * 0.237, 1.013, -0.213])
+      sidePanel.rotation.y = i ? Math.PI / 2 : -Math.PI / 2
+      const grille = texture(220, 180, (_, p) => {
+        p.rect(0, 0, 220, 180, '#ebf0f5')
+        p.label('ATLAS', 23, 46, 35, '#007e82')
+        for (let k = 0; k < 10; k++) p.vent(24 + 17 * k, 73, 7, 84)
+      })
+      panel(sidePanel, [0, 0, 0], [0.144, 0.123], grille)
+    }
+    const sub = group(body, 'auxiliary display', [0, 1.177, 0.002])
+    sub.rotation.x = -0.49
+    block(sub, [0, 0, -0.006], [0.325, 0.223, 0.029], light, 0.013)
+    block(sub, [0, 0, 0.008], [0.308, 0.204, 0.018], ink, 0.008)
+    panel(sub, [0, 0, 0.0175], [0.281, 0.181], ultrasoundDisplay(kit, false), true)
+    for (const y of [-0.053, 0.053]) {
+      bar(sub, [0.191, y, -0.011], [0.191, y, 0.004], 0.022, steel, 0.021, 24)
+      bar(sub, [0.191, y, 0.004], [0.191, y, 0.017], 0.018, ivory, 0.016, 24)
+      block(sub, [0.191, y + 0.011, 0.017], [0.002, 0.008, 0.001], teal)
+    }
+    // Short pivot column and monitor hinge. The screen and its rear shell
+    // rotate together if the teaching model's viewing angle is adjusted.
+    bar(body, [0, 1.307, -0.166], [0, 1.366, -0.166], 0.063, navy, 0.053, 28)
+    bar(body, [0, 1.358, -0.166], [0, 1.371, -0.166], 0.057, alloy)
+    block(body, [0, 1.423, -0.166], [0.084, 0.135, 0.068], steel, 0.018)
+    bar(body, [-0.079, 1.459, -0.166], [0.079, 1.459, -0.166], 0.039, ink)
+    route(
+      body,
+      [
+        [-0.082, 1.307, -0.152],
+        [-0.119, 1.345, -0.184],
+        [-0.112, 1.449, -0.195],
+        [-0.085, 1.47, -0.15]
+      ],
+      0.006,
+      'signal'
+    )
+    const head = group(body, 'ultrasound display', [0, 1.541, -0.112])
+    head.rotation.x = -0.093
+    block(head, [0, 0, -0.021], [0.49, 0.338, 0.054], navy, 0.022)
+    block(head, [0, 0, 0.004], [0.503, 0.349, 0.031], glass, 0.014)
+    block(head, [0, 0.006, 0.02], [0.472, 0.31, 0.006], ink, 0.003)
+    panel(head, [0, 0.006, 0.0235], [0.462, 0.3], ultrasoundDisplay(kit, true), true)
+    block(head, [0, -0.023, -0.057], [0.277, 0.181, 0.044], blue, 0.021)
+    block(head, [0, -0.146, -0.05], [0.207, 0.031, 0.017], light, 0.006)
+    for (let i = 0; i < 18; i++) {
+      const x = (i - 8.5) * 0.015
+      block(head, [x, 0.115, -0.049], [0.006, 0.046, 0.002], ink, 0.001)
+    }
+    block(head, [0, -0.161, 0.02], [0.061, 0.004, 0.002], steel)
+    block(head, [0.215, -0.161, 0.02], [0.011, 0.004, 0.002], 0x51e3b9)
+  }
+
+  function consoleDeck() {
+    const deck = group(body, 'ultrasound control deck', [0, 1.017, 0.224])
+    deck.rotation.x = 0.154
+    const edge = new T.Shape()
+    edge.moveTo(-0.261, 0.204)
+    edge.lineTo(0.261, 0.204)
+    edge.quadraticCurveTo(0.326, 0.202, 0.326, 0.128)
+    edge.lineTo(0.326, -0.057)
+    edge.bezierCurveTo(0.326, -0.186, 0.225, -0.209, 0, -0.209)
+    edge.bezierCurveTo(-0.225, -0.209, -0.326, -0.186, -0.326, -0.057)
+    edge.lineTo(-0.326, 0.128)
+    edge.quadraticCurveTo(-0.326, 0.202, -0.261, 0.204)
+    mould(deck, edge, -0.06, 0.064, blue, 0.009, 'console surround')
+    block(deck, [0, -0.075, -0.014], [0.449, 0.049, 0.321], navy, 0.023)
+    block(deck, [0, 0.005, -0.005], [0.462, 0.012, 0.351], ivory, 0.006)
+    const keybed = texture(760, 600, (ctx, p) => {
+      p.rect(0, 0, 760, 600, '#a7b8cb', '#c4d3de')
+      p.round(18, 17, 724, 211, 18, '#506781', '#7d96b3')
+      for (const [i, title] of ['GAIN', 'DEPTH', 'FOCUS', 'MODE', 'ZOOM', 'POWER'].entries()) {
+        p.label(title, 37 + i * 119, 57, 19)
+        p.disc(79 + i * 119, 129, 44, '#364862')
+        p.disc(79 + i * 119, 129, 42, '#d1d9df')
+      }
+      p.round(18, 250, 395, 180, 12, '#536578')
+      p.round(23, 456, 713, 111, 12, '#95adbc')
+      p.label('B', 442, 310, 24, '#22374d')
+      p.label('M', 442, 369, 24, '#22374d')
+      p.label('FREEZE', 560, 441, 18, '#22374d')
+    })
+    panel(deck, [0, 0.0115, -0.005], [0.454, 0.34], keybed).rotation.x = -Math.PI / 2
+    for (let i = 0; i < 6; i++) {
+      const x = (i - 2.5) * 0.071,
+        z = -0.101
+      bar(deck, [x, 0.012, z], [x, 0.018, z], 0.023, navy, 0.023, 20)
+      bar(deck, [x, 0.018, z], [x, 0.039, z], 0.019, alloy, 0.018, 20)
+      bar(deck, [x, 0.039, z], [x, 0.043, z], 0.018, i === 0 ? teal : ivory, 0.018, 20)
+      block(deck, [x, 0.043, z - 0.011], [0.0025, 0.001, 0.012], ink)
+    }
+    // Three moulded rows and a row of shortcuts share the same panel.
+    const amber = paint(0xf2d27b, 0.08, 0.33)
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 7; col++) {
+        block(
+          deck,
+          [-0.196 + col * 0.032, 0.016, -0.011 + row * 0.032],
+          [0.026, 0.01, 0.024],
+          col === 0 ? teal : col === 6 ? amber : ivory,
+          0.004
+        )
+      }
+    }
+    for (let j = 0; j < 10; j++)
+      block(
+        deck,
+        [(j - 4.5) * 0.04, 0.017, 0.117],
+        [0.033, 0.012, 0.031],
+        [0, 4, 9].includes(j) ? amber : ivory,
+        0.004
+      )
+    bar(deck, [0.129, 0.012, 0.019], [0.129, 0.018, 0.019], 0.055, blue, 0.055, 32)
+    bar(deck, [0.129, 0.018, 0.019], [0.129, 0.023, 0.019], 0.042, ink, 0.041, 32)
+    ball(deck, [0.129, 0.025, 0.019], 0.034, paint(0x1d6179, 0.32, 0.23)).name = 'trackball'
+    for (const x of [0.062, 0.195])
+      for (const z of [0, 0.046]) block(deck, [x, 0.019, z], [0.028, 0.016, 0.034], z ? amber : navy, 0.005)
+    // Front grab bar curves back to a mount at each corner.
+    route(
+      deck,
+      [
+        [-0.265, -0.024, 0.133],
+        [-0.27, -0.018, 0.211],
+        [-0.224, -0.016, 0.244],
+        [0, -0.016, 0.253],
+        [0.224, -0.016, 0.244],
+        [0.27, -0.018, 0.211],
+        [0.265, -0.024, 0.133]
+      ],
+      0.014,
+      navy,
+      'front handle'
+    )
+    for (const s of [-1, 1]) {
+      bar(deck, [s * 0.265, -0.024, 0.121], [s * 0.265, -0.024, 0.167], 0.023, blue)
+      bar(deck, [s * 0.265, -0.024, 0.163], [s * 0.265, -0.024, 0.176], 0.019, alloy)
+    }
+    return deck
+  }
+
+  function dockProbe(deck, side, socket) {
+    const x = side * 0.286
+    for (const z of [-0.102, 0.035]) {
+      bar(deck, [x, -0.06, z], [x, 0.007, z], 0.038, light, 0.044, 32)
+      bar(deck, [x, 0.007, z], [x, 0.009, z], 0.035, navy, 0.035, 32)
+      bar(deck, [x, 0.009, z], [x, 0.01, z], 0.029, ink, 0.029, 32)
+    }
+    const probe = group(deck, 'ultrasound probe', [x, 0, -0.102])
+    probe.rotation.z = -side * 0.19
+    probe.rotation.x = -0.135
+    bar(probe, [0, -0.006, 0], [0, 0.092, 0], 0.018, ivory, 0.024, 24)
+    bar(probe, [0, 0.078, 0], [0, 0.086, 0], 0.024, teal, 0.024, 24)
+    if (side < 0) {
+      block(probe, [0, 0.106, 0], [0.083, 0.042, 0.04], ivory, 0.014)
+      block(probe, [0, 0.126, 0], [0.079, 0.009, 0.036], steel, 0.004)
+    } else {
+      bar(probe, [0, 0.09, 0], [0, 0.119, 0], 0.024, ivory, 0.035, 24)
+      const tip = ball(probe, [0, 0.119, 0], 0.035, light)
+      tip.scale.y = 0.44
+      bar(probe, [0, 0.118, 0], [0, 0.123, 0], 0.035, steel, 0.035, 24)
+    }
+    bar(deck, [x, -0.05, -0.102], [x, -0.104, -0.102], 0.017, ivory, 0.009)
+    const end = deck.localToWorld(vec(x, -0.104, -0.102)).toArray()
+    const h = socket[1]
+    const loop =
+      side === 1
+        ? [
+            [0.239, h - 0.004, 0.334],
+            [0.274, 0.476, 0.348],
+            [0.329, 0.441, 0.29],
+            [0.375, 0.522, 0.227],
+            [0.369, 0.73, 0.128],
+            [0.32, 0.85, 0.105]
+          ]
+        : [
+            [0.227, h - 0.028, 0.355],
+            [0.181, 0.285, 0.414],
+            [-0.041, 0.262, 0.426],
+            [-0.243, 0.357, 0.382],
+            [-0.342, 0.526, 0.29],
+            [-0.371, 0.763, 0.143],
+            [-0.313, 0.846, 0.108]
+          ]
+    route(body, [socket, ...loop, end], 0.008, lead, 'probe cable')
+  }
+  const sockets = cabinet()
+  upperHousing()
+  const deck = consoleDeck()
+  dockProbe(deck, 1, sockets[0])
+  dockProbe(deck, -1, sockets[1])
+
+  // Put the vertical axis through the centre of the complete footprint.
+  // The 1.5 m microphone plane is independent of the display mounting height.
+  const bounds = new T.Box3()
+  body.updateMatrixWorld(true)
+  body.traverse((item) => {
+    if (item.isMesh && !item.userData.overlay) bounds.expandByObject(item, true)
+  })
+  const centre = bounds.getCenter(new T.Vector3())
+  body.position.set(-centre.x, 0, -centre.z)
+  return cart
+}
+
+// Synthetic sector scan of a calibration phantom. No patient or slide imagery.
+function ultrasoundDisplay(kit, colour) {
+  return kit.texture(720, 468, (ctx, p) => {
+    p.rect(0, 0, 720, 468, '#07131e', '#0a1726')
+    p.rect(0, 0, 720, 49, '#173047')
+    p.label('ATLAS    /    US', 19, 33, 24, '#deedf8')
+    p.label('DEMO', 580, 32, 22, '#67ddda')
+    let seed = 5809
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+    const field = ctx.getImageData(0, 50, 548, 340)
+    for (let j = 0; j < field.height; j++)
+      for (let i = 0; i < field.width; i++) {
+        const x = i - 274,
+          y = j + 12
+        const r = Math.hypot(x, y)
+        if (r < 22 || r > 333 || Math.abs(Math.atan2(x, y)) > 0.934) continue
+        const ripple = 8 * Math.sin(x / 34) + 2 * Math.sin((x + y) / 13)
+        const layer = y + ripple + x * 0.32
+        const inclusion = Math.hypot((x - 44) * 0.79, layer - 198)
+        const depth = r + ripple - x * 0.06
+        let echo = 0.16 + 0.055 * Math.cos(depth * 0.13) + 0.05 * Math.sin(layer * 0.19)
+        echo += 0.85 * Math.exp(-Math.abs(layer - 146) * 0.17)
+        echo += 0.71 * Math.exp(-Math.abs(inclusion - 39) * 0.22)
+        echo += 0.53 * Math.exp(-Math.abs(depth - 257 + x * 0.16) * 0.11)
+        echo += 0.44 * Math.exp(-Math.abs(depth - 91) * 0.23)
+        echo += 0.39 * Math.exp(-Math.abs(layer - 232 + 0.003 * x * x) * 0.19)
+        if (inclusion < 35) echo *= 0.23
+        const scatter = 0.26 + 2.8 * random() * random()
+        const value = scatter * Math.max(6, 266 * echo) * Math.min(1, (333 - r) / 53)
+        const n = 4 * (j * field.width + i)
+        field.data[n] = value * (colour ? 1.48 : 1)
+        field.data[n + 1] = value * (colour ? 0.78 : 1.03)
+        field.data[n + 2] = value * (colour ? 0.43 : 1.05)
+        field.data[n + 3] = 255
+      }
+    ctx.putImageData(field, 0, 50)
+    for (let i = 0; i <= 16; i++) {
+      p.rect(32, 63 + i * 19, i % 4 ? 6 : 14, 2, '#a5c4d9')
+      if (i % 4 === 0) p.label(String(i), 4, 68 + i * 19, 16, '#adc1d0')
+    }
+    for (const [i, tint] of ['#ee9b48', '#53cde1', '#ac9aec'].entries()) {
+      const x = 617,
+        y = 72 + 111 * i
+      p.round(544, y - 10, 152, 102, 7, '#182c41')
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.arc(x, y, 78, 0.68, Math.PI - 0.68)
+      ctx.closePath()
+      ctx.fillStyle = tint + '52'
+      ctx.fill()
+      ctx.strokeStyle = tint
+      ctx.lineWidth = 3
+      for (let k = 0; k < 8; k++) {
+        ctx.beginPath()
+        ctx.arc(x, y, 17 + random() * 58, 0.73 + random() * 0.25, 2.4 - random() * 0.24)
+        ctx.stroke()
+      }
+    }
+    p.rect(0, 400, 720, 68, '#1b385d')
+    for (const [i, label] of ['B-MODE', 'GAIN', 'DEPTH', 'FOCUS'].entries()) {
+      p.badge(label, 17 + i * 175, 414, 153, 40, i ? '#274d78' : '#16787d')
+    }
+  })
+}
+
+</script>
+<script>
 /* Numbering follows the training diagram. PDF table coordinates prevail. */
 function buildAcousticLab(kit, live, instruments, marks) {
   const {
@@ -3298,30 +3747,37 @@ function buildAcousticLab(kit, live, instruments, marks) {
   const portable = !capture && state.kind === 1
   const array = !capture && state.array
   const y = portable ? 0.82 : 1.5
-  const pole = group(root, 'height-adjustable support', [0, 0, 0])
   acousticRoom(kit, live)
-  const top = y - 0.185
-  // The reference origin stays at the EUT centre as the mount height changes.
-  block(pole, [0, top - 0.021, 0], [0.521, 0.042, 0.299], ink, 0.008)
-  block(pole, [0, top - 0.006, 0], [0.531, 0.012, 0.308], alloy, 0.005)
-  bar(pole, [0, 0.048, 0], [0, top - 0.042, 0], 0.043, alloy)
-  bar(pole, [0, 0.058, 0], [0, top * 0.61, 0], 0.052, steel)
-  for (const h of [0.088, top * 0.61, top - 0.087]) {
-    bar(pole, [0, h - 0.022, 0], [0, h + 0.026, 0], 0.071, ink)
-    bar(pole, [0, h + 0.013, 0], [0, h + 0.022, 0], 0.072, teal)
-  }
-  block(pole, [0, 0.038, 0], [0.6, 0.072, 0.464], ink, 0.018)
-  block(pole, [0, 0.071, 0], [0.563, 0.015, 0.429], steel, 0.007)
-  for (const x of [-0.245, 0.245])
-    for (const z of [-0.18, 0.18]) {
-      bar(pole, [x, 0.078, z], [x, 0.086, z], 0.018, alloy, 0.018, 6)
+  function mountedMonitor() {
+    const pole = group(root, 'height-adjustable support', [0, 0, 0])
+    const top = y - 0.185
+    // The reference origin stays at the EUT centre as the mount height changes.
+    block(pole, [0, top - 0.021, 0], [0.521, 0.042, 0.299], ink, 0.008)
+    block(pole, [0, top - 0.006, 0], [0.531, 0.012, 0.308], alloy, 0.005)
+    bar(pole, [0, 0.048, 0], [0, top - 0.042, 0], 0.043, alloy)
+    bar(pole, [0, 0.058, 0], [0, top * 0.61, 0], 0.052, steel)
+    for (const h of [0.088, top * 0.61, top - 0.087]) {
+      bar(pole, [0, h - 0.022, 0], [0, h + 0.026, 0], 0.071, ink)
+      bar(pole, [0, h + 0.013, 0], [0, h + 0.022, 0], 0.072, teal)
     }
-  contact(pole, [0, 0.002, 0], 1.06, 0.83, 0.48)
-  const eut = monitor(root, [0, y, 0])
-  const source = eut.localToWorld(vec(...eut.userData.speaker)).toArray()
-  if (capture) tag(0, '换能器', source, [48, -38])
-  else tag(0, '被测设备', [0, y + 0.177, 0.05], [-52, -43])
-  aim(0, [0, y, 0.02], 0.82, 0.35, 0.23)
+    block(pole, [0, 0.038, 0], [0.6, 0.072, 0.464], ink, 0.018)
+    block(pole, [0, 0.071, 0], [0.563, 0.015, 0.429], steel, 0.007)
+    for (const x of [-0.245, 0.245])
+      for (const z of [-0.18, 0.18]) {
+        bar(pole, [x, 0.078, z], [x, 0.086, z], 0.018, alloy, 0.018, 6)
+      }
+    contact(pole, [0, 0.002, 0], 1.06, 0.83, 0.48)
+    return monitor(root, [0, y, 0])
+  }
+  const cart = !portable && !capture
+  const eut = cart ? buildUltrasoundCart(kit) : mountedMonitor()
+  if (cart) {
+    tag(0, '台车式超声仪', [0, 1.7, -0.16], [-60, -43])
+    marks.views.set(0, { target: [0, 0.88, 0], height: 2.14, width: 1.25, yaw: -0.55, pitch: 0.215 })
+  } else if (portable) {
+    tag(0, '便携监护仪', [0, y + 0.177, 0.05], [-52, -43])
+    aim(0, [0, y, 0.02], 0.82, 0.35, 0.23)
+  }
 
   // Reuse the porous surface of the EMC absorber, at the scale of a windscreen.
   const windscreen = EMCLab.absorberMaterial()
@@ -3453,6 +3909,8 @@ function buildAcousticLab(kit, live, instruments, marks) {
   }
 
   if (capture) {
+    const source = eut.localToWorld(vec(...eut.userData.speaker)).toArray()
+    tag(0, '换能器', source, [48, -38])
     const pos = [source[0], source[1], source[2] + 1]
     const output = soundMeter(pos)
     captureCart(output)
@@ -3476,6 +3934,11 @@ function buildAcousticLab(kit, live, instruments, marks) {
     return { id, angle, pos }
   })
   const support = group(root, 'measurement structure', [0, 0, 0], 2)
+  // Isolate the EUT only for the equipment close-up. Return the assembly
+  // unchanged in the measurement view, including the selected microphone.
+  live.camera.push((camera, target, focused) => {
+    support.visible = focused !== 0
+  })
   const collars = new Map()
   const rigs = new Map()
   const guides = new Map()
@@ -3524,7 +3987,7 @@ function buildAcousticLab(kit, live, instruments, marks) {
       contact(support, [x, 0.002, z], 0.31, 0.27)
     }
     for (const { id, pos, angle } of positions) {
-      const receiver = group(root, 'array microphone ' + id, [0, 0, 0], 1)
+      const receiver = group(support, 'array microphone ' + id, [0, 0, 0], 1)
       const offset = vec(...pos).sub(vec(0, y, 0))
       const at = (r) =>
         offset
@@ -3566,7 +4029,7 @@ function buildAcousticLab(kit, live, instruments, marks) {
       dots.set(id, dot)
       const h = pos[1]
       if (!rigs.has(h)) {
-        const rig = group(root, 'mobile stand', [0, 0, 0])
+        const rig = group(support, 'mobile stand', [0, 0, 0], 1)
         soundMeter([0, h, 0], rig)
         rigs.set(h, rig)
       }
@@ -3598,8 +4061,8 @@ function buildAcousticLab(kit, live, instruments, marks) {
   aim(2, [0, y + (portable ? 0.305 : 0), 0], portable ? 2.28 : 2.45, 0.55, 0.82)
   frame({
     target: [0, portable ? 0.904 : 1.036, 0],
-    yaw: 0.56,
-    pitch: portable ? 0.44 : 0.48,
+    yaw: portable ? 0.56 : -0.46,
+    pitch: portable ? 0.44 : 0.35,
     height: portable ? 2.825 : 2.89,
     width: 3.45
   })
@@ -3673,7 +4136,8 @@ function createLabMarkers(kit, onPick) {
     return guide
   }
   function point(id, pos, showDot) {
-    makeLabel(String(id), pos, [0, -28], 1, 'number', id)
+    const offset = id === 7 ? [0, 31] : [0, -28]
+    makeLabel(String(id), pos, offset, 1, 'number', id)
     if (!showDot) return
     const dot = kit.ball(layer, pos, 0.023, 0x0c7dcc)
     dot.userData.point = id
@@ -3978,7 +4442,7 @@ function createLabScene() {
       camera.lookAt(target)
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld(true)
-      for (const f of live.camera) f(camera, target)
+      for (const f of live.camera) f(camera, target, focused)
       marks.showGuides(focused)
     }
     renderer.render(scene, camera)
@@ -4212,14 +4676,17 @@ function slider(key,title,min,max,step,unit){
 function select(key,title,values){
  return '<label>'+title+'</label><select aria-label="'+title+'" data-key="'+key+'">'+values.map((v,i)=>'<option '+(state[key]===i?'selected':'')+' value="'+i+'">'+v+'</option>').join('')+'</select>'
 }
-function start(i){
+function start(i,initialDevice='cart'){
  lesson=i
  activePart=0
  verdict=null
  $('notes').scrollTop=0
  state={level:0,hz:2,duty:40,dist:0,ms:150,gap:100,harm:0,time:1,kind:0,a:6,b:4,mode:0,latch:1,event:0}
  Object.assign(state,{route:0,point:1,harmonics:5,base:500,lowIndex:1,rise:20,fall:15})
- if(i===6)Object.assign(state,{a:65,b:59,array:false})
+ if(i===6){
+  const portable=initialDevice==='portable'
+  Object.assign(state,{a:65,b:59,array:false,kind:portable?1:0,point:portable?2:1})
+ }
  clock=0
  running=false
  $('heading').textContent=lessons[i][0]
@@ -4403,7 +4870,7 @@ $('catalog').onclick=()=>{
  $('lab').classList.remove('expanded')
  $('workspace').classList.toggle('closed')
 }
-$('reset').onclick=()=>{start(lesson);labScene?.home()}
+$('reset').onclick=()=>{start(lesson,lesson===6&&state.kind?'portable':'cart');labScene?.home()}
 $('menu').onclick=e=>{
  const btn=e.target.closest('[data-lesson]')
  if(btn){start(+btn.dataset.lesson);if(innerWidth<=850)$('workspace').classList.add('closed')}
@@ -4418,12 +4885,46 @@ function change(key,value){
  controls()
 }
 function surface(portable){
- const top=portable?87:172
- const outline=portable?'<path d="M70 225 A160 160 0 0 1 390 225" fill="#d4eaff88" stroke="#0064cc" stroke-width="2"/><path d="M230 65 Q90 230 230 277 Q370 230 230 65" stroke="#6ba8e5" fill="none" stroke-dasharray="5 4"/>':'<path d="M70 172V290 M390 172V290 M40 290H420" stroke="#869bae" stroke-dasharray="4 3"/><text x="80" y="255">1.5 m</text><text x="230" y="310" text-anchor="middle">地面</text>'
- const y=portable?225:top
- return '<svg viewBox="0 0 460 340" width="100%" fill="#29425d" font-size="15"><text x="230" y="32" text-anchor="middle" font-weight="bold">'+(portable?'半球测量面':'水平圆周测量面')+'</text>'+outline+
- '<ellipse cx="230" cy="'+y+'" rx="160" ry="52" fill="#0064cc12" stroke="#0064cc" stroke-width="2"/>'+
- '<g transform="translate(230 '+y+')"><path d="M0 0H160" stroke="#0064cc" stroke-width="2"/><text x="88" y="-9">1 m</text><rect x="-35" y="-32" width="70" height="56" rx="7" fill="#fff" stroke="#8397af"/><rect x="-29" y="-26" width="58" height="40" rx="4" fill="#17354b"/><text text-anchor="middle" fill="white">ME</text></g></svg>'
+ const title=portable?'半球测量面 · 便携监护仪':'水平圆周测量面 · 台车式超声仪'
+ const y=portable?225:111
+ const radius=portable?152:122
+ const outline=portable?`
+   <path d="M78 225 A152 152 0 0 1 382 225" fill="#d4eaff88" stroke="#0064cc" stroke-width="2"/>
+   <path d="M230 73 Q90 225 230 267 Q370 225 230 73" stroke="#6ba8e5" fill="none" stroke-dasharray="5 4"/>`:`
+   <path d="M108 111H67V294 M59 111H75 M59 294H75 M45 294H415" fill="none" stroke="#537693" stroke-width="1.6"/>
+   <text x="78" y="207">1.5 m</text>
+   <text x="230" y="316" text-anchor="middle">地面</text>`
+ const device=portable?`
+   <rect x="-39" y="-30" width="78" height="60" rx="7" fill="white" stroke="#8397af"/>
+   <rect x="-32" y="-23" width="64" height="43" rx="4" fill="#17354b"/>
+   <path d="M-28 0H-16L-10 -7L-5 10L1 -14L7 0H27" fill="none" stroke="#47e3c1" stroke-width="2"/>
+   <rect x="-20" y="-34" width="40" height="6" rx="3" fill="#f35b5e"/>`:`
+   <g stroke="#708aa4" stroke-width="2" fill="#f6f9fd">
+   <circle cx="-30" cy="176" r="7"/>
+   <circle cx="30" cy="176" r="7"/>
+   <rect x="-36" y="86" width="72" height="79" rx="6"/>
+   <rect x="-41" y="159" width="82" height="12" rx="5" fill="#677e99"/>
+   <rect x="-31" y="28" width="62" height="73" rx="8"/>
+   <path d="M-38 62H38L47 81H-47Z" fill="#aec6dc"/>
+   <rect x="-24" y="74" width="48" height="4" rx="2"/>
+   <rect x="-19" y="35" width="38" height="23" rx="2" fill="#243d53"/>
+   <path d="M0 16V30" stroke-width="10"/>
+   <rect x="-32" y="-26" width="64" height="45" rx="4" fill="#142b41"/>
+   <path d="M0 -20L-20 6Q0 18 20 6Z" fill="#e6a463" stroke="none"/>
+   <rect x="-25" y="112" width="14" height="39" rx="3" fill="#334c68"/>
+   <rect x="-4" y="112" width="28" height="39" rx="3" fill="#a5b4c6"/>
+   <path d="M9 127Q55 160 39 80" fill="none"/></g>`
+ return `<svg viewBox="0 0 460 340" width="100%" role="img" aria-label="${title}" fill="#29425d" font-size="15">
+  <text x="230" y="32" text-anchor="middle" font-weight="bold">${title}</text>
+  ${outline}
+  <g transform="translate(230 ${y})">
+   <ellipse rx="${radius}" ry="42" fill="#0064cc12" stroke="#0064cc" stroke-width="2"/>
+   ${device}
+   <path d="M0 0H${radius}" stroke="#0064cc" stroke-width="2"/>
+   <circle r="4" fill="#0064cc"/>
+   <text x="68" y="-9">1 m</text>
+  </g>
+ </svg>`
 }
 $('settings').onclick=e=>{
  if(e.target.matches('button'))change(e.target.dataset.key,+e.target.dataset.value)
@@ -4579,6 +5080,17 @@ function scenePart(i) {
       : [
           '差分采集',
           '红黑两线接到示意测试接口，差分采集端的输出进入示波器 CH1。实际连接前须核实设备电路和测量方案。'
+        ]
+  }
+  if (lesson === 6 && i === 0) {
+    return state.kind
+      ? [
+          '便携监护仪',
+          '可携带设备采用半球测量面。以设备几何中心为球心，在半径 1 m 的半球上选择测点，注意上方的 10、12 号点。'
+        ]
+      : [
+          '台车式超声仪',
+          '非移动和移动设备采用水平圆周测量面。这里以移动式超声台车为例，围绕整机几何中心的垂直轴布点，话筒中心距地 1.5 m。'
         ]
   }
   if (lesson === 6 && state.array) {
@@ -4990,12 +5502,82 @@ ref.onclick=e=>{
 }
 $('jump').onclick=()=>show(1,rules[lessons[lesson][1]][0])
 buildMonitor()
-start(0)
+const initialDevice=new URLSearchParams(location.search).get('spl')
+if(initialDevice==='cart'||initialDevice==='portable')start(6,initialDevice)
+else start(0)
 if(innerWidth<=850)$('workspace').classList.add('closed')
 show(0)
 
 </script>
 <!--
+免费使用与禁止收费分发许可协议 1.0
+Free Use and No Paid Distribution License 1.0
+
+Copyright (c) 2026 Medical Alarm Atlas contributors
+https://github.com/ElioLai/medical-alarm-atlas
+
+1. 适用范围与授权
+本许可适用于本版本中权利人有权按本条款授权的原创代码、程序、文档、图示和其他配套材料（合称“本作品”）。在遵守以下条件的前提下，任何个人、企业或其他组织均可在全球范围内免费使用、复制、修改和免费分发本作品。允许企业在内部业务中使用和部署，包括在内部网络向员工提供使用。
+
+2. 禁止对本作品收费
+未经相应权利人事先书面许可，不得直接或间接向他人收取金钱或其他对价以提供本作品、其修改版或其实质性部分，或提供对其功能的访问。禁止的方式包括出售、转售、收费下载、付费解锁、会员或订阅访问、收费托管，以及将上述内容或功能作为付费产品或服务的一部分提供。更名、换标、重新打包、捆绑销售或不单独标价均不免除此限制。
+
+3. 允许正常业务收费
+可以使用本作品完成有偿工作，并就自己的专业服务或工作成果（例如检测、分析或报告）收费，前提是未向客户有偿提供本作品、其实质性部分或其功能的使用权。仅因使用本作品生成成果，该成果不会自动受本许可约束。
+
+4. 免费分发
+分发本作品、修改版或其实质性部分时，须保留版权声明、原项目链接、本许可全文及适用的第三方声明。修改版须清楚标明已修改。不得就本许可涵盖的部分另行授予收费权利。
+
+5. 其他权利
+第三方材料及另有许可的内容仍受各自条款约束。本许可不撤销或限制任何人已依据旧版许可（包括 MIT）取得的权利。法律另行允许的使用不受影响。
+
+6. 免责声明
+在适用法律允许的最大范围内，本作品按现状提供，不作任何明示或默示担保，包括适销性、特定用途适用性及不侵权担保。作者及权利人不承担因使用或无法使用本作品而产生的索赔、损失或责任。
+
+以下为英文译文。如有歧义，以中文为准。
+English translation. The Chinese text prevails in case of conflict.
+
+1. Scope and permission
+This license covers the original code, programs, documentation, illustrations
+and related materials in this version that the rights holders may license on
+these terms (the Work). Subject to these terms, individuals, companies and
+other organizations worldwide may use, copy, modify and redistribute the Work
+free of charge. Internal business use and deployment, including access by
+employees over an internal network, are allowed.
+
+2. No charging for the Work
+Without prior written permission from the relevant rights holders, you may
+not directly or indirectly require payment or other consideration for the
+Work, modified versions, substantial portions, or access to their features.
+This includes sales, resale, paid downloads, paid unlocks, memberships,
+subscriptions, paid hosting and inclusion in paid products or services.
+Renaming, rebranding, repackaging, bundling or omitting a separate price
+does not remove this restriction.
+
+3. Paid professional work
+You may use the Work to perform paid work and charge for your own services or
+deliverables, such as testing, analysis or reports, provided you do not supply
+the Work, substantial portions of it or access to its features to customers
+for payment. Outputs are not covered solely because you used the Work.
+
+4. Free redistribution
+When distributing the Work, modified versions or substantial portions, retain
+copyright notices, the original project URL, this entire license and all
+applicable third-party notices. Clearly identify modified versions. You may
+not grant others the right to charge for the covered material.
+
+5. Other rights
+Third-party and separately licensed materials retain their own terms. This
+license does not revoke or restrict rights already granted under earlier
+licenses, including MIT. Rights provided by law remain unaffected.
+
+6. Disclaimer
+To the fullest extent permitted by law, the Work is provided as is, without
+express or implied warranties, including merchantability, fitness for a
+particular purpose and non-infringement. The authors and rights holders are
+not liable for claims, damages or other liability arising from use of or
+inability to use the Work.
+
 The MIT License
 
 Copyright © 2010-2023 three.js authors
