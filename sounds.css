@@ -23,6 +23,25 @@
   font-size: 14px;
   white-space: nowrap;
 }
+#listenBurst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #f2f8ff;
+  color: #075cb6;
+  border: 1px solid #d2e3f6;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 6px 0 12px;
+  padding: 9px 12px;
+  width: 100%;
+}
+#listenBurst span {
+  font-size: 12px;
+  font-weight: 400;
+}
+#listenBurst:hover,
 #listen:hover {
   background: #e5f1ff;
   border-color: #85b6ee;
@@ -56,6 +75,35 @@
   font-weight: 600;
   line-height: 1.35;
   padding: 9px 12px;
+}
+#soundTitle:focus {
+  outline: none;
+}
+#soundModes {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin: 4px 0 10px;
+  gap: 20px;
+}
+#soundLab #soundModes button {
+  color: #506781;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 3px 9px;
+  border-bottom: 3px solid transparent;
+}
+#soundLab #soundModes button[aria-pressed='true'] {
+  color: #005fbf;
+  border-color: #0874d4;
+}
+#soundLab #soundModes button:hover {
+  color: #005fbf;
+}
+#soundLab #soundIntro {
+  margin: 9px 0 14px;
+  color: #445e78;
+  font-size: 13px;
 }
 #soundLab button:disabled {
   opacity: 0.45;
@@ -94,8 +142,8 @@
 #soundSource {
   border-left: 3px solid #4386d1;
   background: #f3f8ff;
-  padding: 10px 14px;
-  margin-top: 14px;
+  padding: 7px 12px;
+  margin-top: 9px;
   border-radius: 0 10px 10px 0;
 }
 #soundSource > div:first-child {
@@ -111,10 +159,9 @@
   text-decoration: underline;
 }
 #soundSource .sourceName {
-  color: #173b64;
-  margin: 3px 0;
-  font-size: 14px;
-  font-weight: 600;
+  color: #385776;
+  margin: 2px 0;
+  font-size: 12.5px;
 }
 #soundLab small,
 .soundFooter {
@@ -353,6 +400,17 @@
     border-radius: 16px;
     max-height: 94dvh;
   }
+  #soundModes {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #soundLab #soundModes button {
+    font-size: 13px;
+    padding: 9px 1px 7px;
+  }
+  #soundLab #soundIntro {
+    margin: 7px 0 10px;
+  }
   .soundHeader h2 {
     font-size: 21px;
   }
@@ -453,6 +511,9 @@
   }
   #soundVolume {
     margin-left: auto;
+  }
+  #soundLab #soundModes button {
+    font-size: 12px;
   }
   #soundLab .soundTransport button {
     padding: 9px 8px;

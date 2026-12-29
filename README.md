@@ -13,7 +13,7 @@
 
 Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
 
-- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁。演示动画默认静音，点「报警试听」可单独播放本机的声音文件。
+- 互动实验室提供视觉报警、听觉脉冲群、优先级分配、报警延迟、信号非激活、栓锁与复位、声压级测点七个实验。灯光播放时会闪烁。演示动画默认静音，点「报警试听」可播放浏览器生成的教学示例，无需下载声音包。
 - 规则对照支持按关键词和条款号查找学习摘要。标准全景提供版本关系和主题导航。
 - 资料检索可查中英文课程、仪器、记录字段和条款。源码和单文件均不含标准原件、课件、客户记录或其全文索引。
 
@@ -23,15 +23,19 @@ Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas
 
 [打开中文播放器](https://eliolai.github.io/medical-alarm-atlas/?lang=zh&std=iec22&lab=1&listen=1) · [Listen in English](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=1&listen=1)
 
-**资料出处**　[ISO/TC 121/SC 3 公开资料目录](https://www.iso.org/committee/52012.html?view=documents)中的 **IEC 60601-1-8 auditory alarm signal files**。对应教学内容为 [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 附录 G。查看和使用文件时，请遵循 ISO 页面列明的条件。声音文件未随本仓库或网站分发，本项目许可不覆盖这些外部资料。
+打开「报警试听」即可使用「教学合成」。浏览器按需生成当前信号，网页、已安装应用和单文件版均可离线试听。请在非临床环境低音量播放。切换声音、关闭窗口或把页面切到后台会停止播放。
 
-1. 点「报警试听」，选择有权使用的 ZIP 声音包，或多选解压后的 16 位 PCM WAV。也可以把文件拖进试听窗口。浏览器不支持解压时请选择 WAV。
-2. 先听高、中、低三种听觉指针，比较紧迫程度。再听七种听觉图标，分辨类别。切到「组合音」后保持同一类别，比较高、中优先级。播放器只播放已有文件，不补作低优先级组合。
-3. 波形、时长和采样率取自当前文件，与教学示意图的参数相互独立。按文件名归类不能验证文件出处。请在非临床环境低音量试听。扬声器输出不能用于声压级判定。
+1. **听觉指针**　对比三种优先级的节奏。高优先级分为两轮，每轮先三声再两声。中优先级三声。低优先级示例用一个长脉冲。
+2. **听觉图标**　听心跳、气泡、呼吸等七种类别线索。切到「组合音」保留当前类别，用高、中两种指针做对比，共 14 种组合。
+3. **实验参数**　在「听觉脉冲群」调整脉宽和间隔，或在 L3 调整边沿、基频与分量数。点「试听本组」以 15% 初始音量播放当前实验的一组脉冲。播放器和时序图共用脉冲起止点。波形还包含首尾起落沿，单群试听不演示群间期。
 
-网页和单文件版均在本地读取音频，不上传、不写入学习进度或离线缓存。刷新后需要重新选择。切换文件、关闭试听面板或把页面切到后台都会停止播放。资料库版可在项目外的「本机资料」目录下建立「报警音」文件夹，放入与 ISO 条目同名的 ZIP 后执行 `python -B index_sources.py --reuse`。生成的本机资料版只供本机使用，不要上传或分享。
+**依据与范围**　「教学合成」参考 [IEC 60601-1-8 Ed. 2.2](https://webstore.iec.ch/en/publication/67388) 附录 G 的时序、类别线索和组合方式。默认指针使用 500 Hz（高）或 250 Hz（中、低）基频和含基频在内的 5 个分量，这些是为比较听感选取的示例值。图标由算法模拟，未做临床识别验证。波形纵轴按当前声音的峰值缩放。试听不改变课程所选依据，不能用于声压级测量或合规判定。
 
-**Source**　[ISO/TC 121/SC 3 public material](https://www.iso.org/committee/52012.html?view=documents) lists **IEC 60601-1-8 auditory alarm signal files**. Follow the terms on that page. Choose an authorized ZIP or 16-bit PCM WAV files on your device. Use **Pointers** for urgency, **Icons** for category and **Combined** to compare high and medium priority. Audio stays in memory in the current tab. No recordings are distributed with the public player. Start at low volume outside clinical areas.
+**原音出处与可选对照**　[ISO/TC 121/SC 3 公开资料目录](https://www.iso.org/committee/52012.html?view=documents)列出 **IEC 60601-1-8 auditory alarm signal files**。使用原始资料请遵循目录所列条件。本站合成音由代码生成，ISO 录音不随项目分发。本项目许可不覆盖外部资料。
+
+「文件对照」可选择或拖入有权使用的 ZIP 声音包或 16 位 PCM WAV。切换音源时尽量保持同一类别和优先级。文件按名称分组，需自行核对来源。只在当前页面读取，不上传、不缓存。若使用项目外的资料库，可将同名 ZIP 放在「本机资料」下的「报警音」文件夹并运行 `python -B index_sources.py --reuse`。本机资料版的「本机原音」会直接读取该副本，仅供本机使用。
+
+**Listening guide**　Open **Sounds → Synthesized** to hear three priority pointers, seven category cues and fourteen combinations, including offline. The examples are generated in the browser for teaching. In the pulse lab, **Play this burst** uses the current diagram and spectrum settings. The original recordings are listed in the [ISO catalogue](https://www.iso.org/committee/52012.html?view=documents). To compare, open **Your files** and choose an authorized ZIP or 16-bit PCM WAV. Files stay in memory in the tab. Listen at low volume outside clinical areas. Playback cannot establish sound pressure level or compliance.
 
 ## 安装与离线使用
 
@@ -115,7 +119,7 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 
 用 `python -B verify_editions.py` 检查三个版本的点号、三维话筒和标尺端点、语言切换、表格隔离与 CSV 导出。
 
-用 `python -B verify_sounds.py` 验证 ZIP 和 WAV 读取、双语播放控制、异常输入及离线隐私。加 `--online` 使用内存测试信号检查线上播放器。加 `--private` 单独在本机资料版核对 24 段音频，不连接网站。
+用 `python -B verify_sounds.py` 验证 24 种合成输出、脉冲起点、频率分量、组合音、实验参数联动、ZIP / WAV 对照、双语播放控制和离线隐私。加 `--online` 使用内存测试信号检查线上播放器。加 `--private` 单独在本机资料版核对 24 段音频，不连接网站。
 
 用 `python -B verify_pwa.py` 在临时 Edge 配置中检查安装条件、离线重启、损坏修复、下载失败与重试，以及两个窗口切换版本时的练习保护。测试不会在系统安装应用。
 

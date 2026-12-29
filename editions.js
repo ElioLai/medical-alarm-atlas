@@ -223,8 +223,8 @@ function pressureCourse() {
 }
 
 const isPointer = () => isH() && lesson === 1 && state.program === 1
-function pulseSpec(level) {
-  if (isPointer())
+function pulseSpec(level, pointer = isPointer()) {
+  if (pointer)
     return {
       td: [
         [25, 75],
@@ -246,12 +246,30 @@ function pulseSpec(level) {
     table: tr('表 3、4', 'Tables 3 & 4')
   }
 }
+// One time base for the lab diagram, the Annex G examples and the listening panel.
+function pulseDefaults(level, pointer) {
+  return {
+    ms: pointer ? [50, 150, 500][level] : 150,
+    gap: pointer ? (level ? 75 : 30) : level ? 175 : 100,
+    rise: 20,
+    fall: pointer ? 5 : 15
+  }
+}
 function resetPulse() {
-  const p = pulseSpec(state.level)
-  state.ms = isPointer() ? [50, 150, 500][state.level] : 150
-  state.gap = isPointer() ? (state.level ? 75 : 30) : state.level ? 175 : 100
-  state.rise = 20
-  state.fall = isPointer() ? 5 : 15
+  Object.assign(state, pulseDefaults(state.level, isPointer()))
+}
+function burstWindows({ level, ms, gap, lowIndex }, spec) {
+  const count = [10, 3, lowIndex + 1][level]
+  const windows = []
+  let start = 0
+  for (let i = 1; i <= count; i++) {
+    const end = start + ms
+    windows.push([start, end])
+    if (level === 0 && i === 5) start = end + spec.middle
+    else if (level === 0 && (i === 3 || i === 8)) start = end + spec.factor * gap + ms
+    else start = end + gap
+  }
+  return windows
 }
 function burstCourse() {
   const c = courses[1]

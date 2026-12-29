@@ -85,9 +85,18 @@ function createSoundTransport(report) {
         $(id).textContent = ''
       return
     }
-    // Draw the peak envelope of the chosen WAV. The horizontal scale is its own duration.
-    const bars = Array.from(signal.peaks, (amplitude, i) => {
-      const h = Math.max(0.6, 42 * amplitude)
+    // The waveform is measured from the very same samples sent to the output.
+    const peaks = new Float32Array(320)
+    for (let ch = 0; ch < track.numberOfChannels; ch++) {
+      const samples = track.getChannelData(ch)
+      for (let i = 0; i < samples.length; i++) {
+        const bin = Math.floor((i * peaks.length) / samples.length)
+        peaks[bin] = Math.max(peaks[bin], Math.abs(samples[i]))
+      }
+    }
+    const scale = 40 / (Math.max(...peaks) || 1)
+    const bars = Array.from(peaks, (amplitude, i) => {
+      const h = Math.max(0.6, scale * amplitude)
       return 'M' + (2 * i + 1) + ' ' + (44 - h).toFixed(1) + 'v' + (2 * h).toFixed(1)
     })
     $('soundBars').setAttribute('d', bars.join(''))
@@ -134,7 +143,11 @@ const alarmSounds = (() => {
     local: ['其他 WAV', 'Other WAV']
   }
   const priorities = () => tr(['高优先级', '中优先级', '低优先级'], ['High', 'Medium', 'Low'])
-  let sounds = []
+  const archive = location.protocol === 'file:' ? $('localAlarmArchive') : null
+  let mode = 'synth'
+  let files = []
+  let sounds = signalSynth.library
+  let preferredGroup = 'pointer'
   let current
   let level = 0
   let category = 'cardiovascular'
@@ -144,19 +157,16 @@ const alarmSounds = (() => {
   function contents() {
     const close = tr('关闭', 'Close')
     return `<div class="soundHeader">
-      <div><small>IEC 60601-1-8 Ed. 2.2  ·  ${tr('附录 G', 'Annex G')}</small>
+      <div><small id="soundReference"></small>
         <h2 id="soundTitle" tabindex="-1" autofocus>${tr('报警声试听', 'Alarm sounds')}</h2></div>
       <button id="soundClose" aria-label="${close}" title="${close}">×</button>
     </div>
-    <p class="soundIntro">${tr(
-      '听觉指针提示紧迫程度，听觉图标提示报警类别。请在非临床环境低音量试听。',
-      'Pointers convey urgency. Icons identify the category. Listen at low volume outside clinical areas.'
-    )}</p>
-    <div id="soundSource">
-      <div><b>${tr('资料出处', 'Source')}</b> <a href="${catalogue}" rel="noreferrer noopener" target="_blank">ISO/TC 121/SC 3 · ${tr('公开资料', 'Public material')} ↗</a></div>
-      <div class="sourceName">${title}</div>
-      <small>${tr('在 ISO 目录中选择同名条目，遵循页面使用条件。', 'Find this title in the ISO catalogue and follow the terms on that page.')}</small>
+    <div id="soundModes" role="group" aria-label="${tr('声音来源', 'Sound source')}">
+      <button data-mode="synth">${tr('教学合成', 'Synthesized')}</button>
+      ${lesson === 1 ? '<button data-mode="experiment">' + tr('实验参数', 'Lab settings') + '</button>' : ''}
+      <button data-mode="files">${archive ? tr('本机原音', 'Local library') : tr('文件对照', 'Your files')}</button>
     </div>
+    <p id="soundIntro"></p>
     <div id="soundImport">
       <input hidden id="soundFiles" type="file" multiple accept="application/zip,application/x-zip-compressed,audio/wav,audio/x-wav,.wav">
       <div id="soundEmpty">
@@ -199,9 +209,14 @@ const alarmSounds = (() => {
     <div class="soundFooter">
       <span id="soundPrivacy"></span>
       <span>${tr(
-        '试听不改变当前实验的测试依据，播放音量不能用于声压级判定。',
-        'Your test edition stays unchanged. Playback cannot establish sound pressure level.'
+        '请在非临床环境低音量试听。播放音量不能用于声压级或合规判定。',
+        'Listen at low volume outside clinical areas. Playback cannot establish SPL or compliance.'
       )}</span>
+    </div>
+    <div id="soundSource">
+      <div><b>${tr('原声出处', 'Reference recordings')}</b> <a href="${catalogue}" rel="noreferrer noopener" target="_blank">ISO/TC 121/SC 3 · ${tr('公开资料', 'Public material')} ↗</a></div>
+      <div class="sourceName">${title}</div>
+      <small id="soundTerms">${tr('在 ISO 目录中选择同名条目，遵循页面使用条件。', 'Find this title in the ISO catalogue and follow the terms on that page.')}</small>
     </div>`
   }
 
@@ -236,7 +251,8 @@ const alarmSounds = (() => {
 
   function select(item) {
     current = item
-    const { group, audio } = item
+    const { group } = item
+    if (group !== 'local') preferredGroup = group
     if (item.level != null) level = item.level
     if (item.category) category = item.category
     report('')
@@ -285,21 +301,46 @@ const alarmSounds = (() => {
       }
     }
 
+    present(item)
+  }
+
+  function present(item) {
+    player.stop()
+    const { group } = item
+    const lab = group === 'experiment'
+    const generated = mode !== 'files'
+    if (generated && (typeof AudioBuffer !== 'function' || typeof AudioContext !== 'function')) {
+      player.select(null)
+      $('soundControls').hidden = true
+      report(tr('请在支持 Web Audio 的浏览器中试听。', 'Use a browser with Web Audio to listen.'))
+      return
+    }
+    const signal = generated ? signalSynth.render(item) : item
+    const { audio } = signal
     const label =
       group === 'local'
         ? tr('本机录音', 'Local recording')
         : [
             priorities()[item.level],
-            item.category ? tr(...signalFiles.categories[category]) : tr('听觉指针', 'pointer')
+            item.category
+              ? tr(...signalFiles.categories[item.category])
+              : lab && !isPointer()
+                ? tr('脉冲群', 'burst')
+                : tr('听觉指针', 'pointer')
           ]
             .filter(Boolean)
             .join(' · ')
     $('soundName').textContent = label
-    $('soundFilename').textContent = item.name
+    $('soundFilename').textContent = generated ? signalLabel(item, signal) : item.name
     $('soundFormat').textContent =
       audio.sampleRate / 1000 +
-      ' kHz · 16 bit · ' +
+      (generated ? ' kHz · ' : ' kHz · 16 bit · ') +
       (audio.numberOfChannels === 1 ? tr('单声道', 'Mono') : tr('立体声', 'Stereo'))
+    if (mode === 'synth' && signal.settings) {
+      const { base, harmonics } = signal.settings
+      $('soundFormat').textContent =
+        tr('基频 ', 'Base ') + base + ' Hz · ' + harmonics + tr(' 个分量', ' components')
+    }
     const tips = {
       pointer: tr(
         '比较高、中、低优先级的节奏。这里显示的是所选文件的波形，时长包含文件内的静音。',
@@ -318,11 +359,134 @@ const alarmSounds = (() => {
         'This filename has no recognized category in the referenced set. It is played as a local recording.'
       )
     }
-    $('soundTip').textContent = tips[group]
-    player.select(item)
+    $('soundTip').textContent = generated ? signalTip(item, signal) : tips[group]
+    player.select(signal)
+  }
+
+  function signalLabel(item, { settings, windows }) {
+    if (!settings) return tr('类别音 · 独立合成', 'Category cue · synthesized')
+    const n = windows.length
+    const values = [n + tr(' 个脉冲', n === 1 ? ' pulse' : ' pulses'), 'td ' + settings.ms + ' ms']
+    if (n > 1) values.push((item.level === 0 ? 'x ' : 'y ') + settings.gap + ' ms')
+    return values.join(' · ')
+  }
+
+  function signalTip(item, { settings, windows }) {
+    if (item.group === 'experiment') {
+      const rise = (settings.rise * settings.ms) / 100
+      const detail =
+        settings.base +
+        ' Hz · ' +
+        settings.harmonics +
+        tr(' 个分量', ' components') +
+        ' · tr ' +
+        rise.toFixed(1) +
+        ' ms · tf ' +
+        settings.fall +
+        ' ms'
+      const overlap = windows.length > 1 && (rise + settings.fall) * 1.125 > settings.gap
+      return (
+        detail +
+        (overlap
+          ? tr('。相邻包络有重叠，试着调短边沿。', '. Adjacent ramps overlap. Try shorter edges.')
+          : tr(
+              '。波形含起落沿，时长略长于时序图。',
+              '. The waveform includes the outer ramps, extending beyond the diagram.'
+            ))
+      )
+    }
+    if (item.group === 'pointer') {
+      if (item.level === 0) {
+        const gapAfter = (i) => windows[i][0] - windows[i - 1][1] + ' ms'
+        return tr(
+          '听两轮「三短、两短」。第 3、8 个脉冲后间隔 ' +
+            gapAfter(3) +
+            '，两轮之间间隔 ' +
+            gapAfter(5) +
+            '。',
+          'Listen for two sets of three plus two pulses. After pulses 3 and 8 the gap is ' +
+            gapAfter(3) +
+            '. Between sets it is ' +
+            gapAfter(5) +
+            '.'
+        )
+      }
+      return item.level === 1
+        ? tr(
+            '三个等长脉冲，间隔相同。切到高优先级，比较节奏和脉宽。',
+            'Three equal pulses with even spacing. Switch to High to compare pace and pulse width.'
+          )
+        : tr(
+            '这里用一个较长的脉冲。可在听觉实验中切换到两个脉冲，比较差别。',
+            'This example uses one long pulse. Try two in the pulse lab to hear the difference.'
+          )
+    }
+    const cue = {
+      cardiovascular: ['三组双声，模拟心跳。', 'Three pairs of thumps suggest a heartbeat.'],
+      oxygenation: ['疏密不一的滴落声，夹着两处轻响。', 'Uneven droplets with two lighter splashes.'],
+      ventilation: [
+        '先吸气，停顿半秒，再慢慢呼气。',
+        'An intake of air, a half-second pause, then a long exhalation.'
+      ],
+      temperature: ['哨音逐渐升高，模拟水壶沸腾。', 'A rising whistle suggests a boiling kettle.'],
+      drug_delivery: ['听两轮药瓶摇动，每轮四次。', 'Listen for two sets of four pill-bottle shakes.'],
+      perfusion: [
+        '两段连续翻涌的气泡声，中间有短暂停顿。',
+        'Two bubbling surges with a short pause between them.'
+      ],
+      failure: [
+        '电机加速后突然断电，转动声迅速衰减。',
+        'A motor accelerates, cuts out and quickly spins down.'
+      ]
+    }
+    return (
+      tr(...cue[item.category]) +
+      (item.group === 'icon'
+        ? tr('切到组合音，听同一类别加上优先级指针。', ' Select Combined to add an urgency cue.')
+        : tr(
+            '切换高、中优先级，听叠加的脉冲节奏。',
+            ' Compare High and Medium to hear the change in rhythm.'
+          ))
+    )
   }
 
   function render() {
+    const lab = mode === 'experiment'
+    const local = mode === 'files'
+    sounds = local ? files : signalSynth.library
+    for (const btn of $('soundModes').children)
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
+    $('soundReference').textContent = lab
+      ? editionName() + ' · ' + pulseSpec(state.level).table
+      : 'IEC 60601-1-8 Ed. 2.2  ·  ' + tr('附录 G', 'Annex G')
+    $('soundIntro').textContent = lab
+      ? tr(
+          '按听觉实验当前设置合成一组脉冲。关闭试听后可调整参数。',
+          'Hear one burst using your current lab settings. Close this panel to adjust them.'
+        )
+      : local
+        ? tr(
+            '可选对照。选择与教学合成相同的类别和优先级，比较听感。',
+            'Compare your recording with the same category and priority in Synthesized.'
+          )
+        : tr(
+            '听指针辨紧迫程度，听图标辨报警类别。',
+            'Pointers convey urgency. Icons identify the alarm category.'
+          )
+    $('soundImport').hidden = !local
+    $('soundTerms').hidden = !local
+    $('soundGroups').hidden = lab
+    $('soundOptions').hidden = lab
+    $('soundControls').hidden = false
+    if (!local) {
+      $('soundPrivacy').textContent = tr(
+        '音色和参数为教学示例，由浏览器实时合成。',
+        'The browser synthesizes these examples for training. Tones and settings are illustrative.'
+      )
+      if (lab) present({ group: 'experiment', level: state.level })
+      else choose(preferredGroup)
+      return
+    }
     const ready = !!sounds.length
     $('soundImport').classList.toggle('loaded', ready)
     $('soundEmpty').hidden = ready
@@ -347,8 +511,9 @@ const alarmSounds = (() => {
           'Files stay in this tab. No uploads or saved copies. Choose them again after reloading.'
         )
     if (ready) {
-      if (current) select(current)
-      else choose(Object.keys(groups).find((key) => sounds.some((s) => s.group === key)))
+      if (current && sounds.includes(current)) select(current)
+      else if (sounds.some((s) => s.group === preferredGroup)) choose(preferredGroup)
+      else choose(sounds[0].group)
     } else {
       // Release per-track button closures, filenames and derived waveform data on Clear.
       for (const id of ['soundGroups', 'soundLevels', 'soundCategory']) $(id).replaceChildren()
@@ -364,20 +529,18 @@ const alarmSounds = (() => {
     if (loading) $('chooseSounds').textContent = tr('正在读取…', 'Reading…')
   }
 
-  async function loadFiles(files, privateCopy = false) {
-    if (!files.length) return
+  async function loadFiles(selected, privateCopy = false) {
+    if (!selected.length) return
     const ticket = ++revision
     player.stop()
     report('')
     busy(true)
     try {
-      const next = await signalFiles.load(files)
+      const next = await signalFiles.load(selected)
       if (ticket !== revision) return
-      sounds = next
+      files = next
       current = null
       fromLibrary = privateCopy
-      category = 'cardiovascular'
-      level = lesson < 2 ? state.level : 0
       render()
     } catch (error) {
       if (ticket !== revision) return
@@ -412,13 +575,36 @@ const alarmSounds = (() => {
     }
   }
 
-  let privateOpened = false
+  let lastPriority
+  function switchMode(next, autoRead = true) {
+    revision++
+    player.stop()
+    report('')
+    busy(false)
+    mode = next
+    render()
+    if (mode === 'files' && archive && !files.length && autoRead) {
+      try {
+        const bytes = Uint8Array.from(atob(archive.textContent.trim()), (c) => c.charCodeAt(0))
+        void loadFiles([new File([bytes], title, { type: 'application/zip' })], true)
+      } catch {
+        report(
+          tr('本机资料库读取失败，请手动选择文件。', 'Local library unavailable. Choose a file instead.')
+        )
+      }
+    }
+  }
+
   function open() {
     if (dialog.open) return
     running = false
     renderTime()
     dialog.innerHTML = contents()
     player.bind()
+    const priority = lesson < 2 ? state.level : 0
+    if (priority !== lastPriority) level = priority
+    lastPriority = priority
+    for (const btn of $('soundModes').children) btn.onclick = () => switchMode(btn.dataset.mode)
     const input = $('soundFiles')
     $('chooseSounds').onclick = () => {
       player.stop()
@@ -432,7 +618,7 @@ const alarmSounds = (() => {
     $('clearSounds').onclick = () => {
       revision++
       player.close()
-      sounds = []
+      files = []
       current = null
       fromLibrary = false
       report('')
@@ -440,22 +626,10 @@ const alarmSounds = (() => {
       $('chooseSounds').focus()
     }
     $('soundClose').onclick = () => dialog.close()
-    render()
+    if ((mode === 'experiment' && lesson !== 1) || (mode === 'files' && !files.length)) mode = 'synth'
+    switchMode(mode)
     dialog.showModal()
     dialog.scrollTop = 0
-    // Only the private viewer, built outside the repository, can supply this optional payload.
-    const archive = $('localAlarmArchive')
-    if (archive && location.protocol === 'file:' && !privateOpened) {
-      privateOpened = true
-      try {
-        const bytes = Uint8Array.from(atob(archive.textContent.trim()), (c) => c.charCodeAt(0))
-        void loadFiles([new File([bytes], title, { type: 'application/zip' })], true)
-      } catch {
-        report(
-          tr('本机资料库读取失败，请手动选择文件。', 'Local library unavailable. Choose a file instead.')
-        )
-      }
-    }
   }
 
   function init() {
@@ -464,7 +638,6 @@ const alarmSounds = (() => {
       if (dialog.open) return
       revision++
       player.close()
-      if (!sounds.length) privateOpened = false
     }
     dialog.addEventListener('click', (event) => {
       if (event.target !== dialog) return
@@ -485,6 +658,7 @@ const alarmSounds = (() => {
     })
     dialog.addEventListener('drop', (event) => {
       event.preventDefault()
+      if (mode !== 'files') switchMode('files', false)
       void loadFiles(event.dataTransfer.files)
     })
     document.addEventListener('visibilitychange', () => {
@@ -504,5 +678,11 @@ const alarmSounds = (() => {
       open()
     }
   }
-  return { init, catalogue }
+  function playBurst() {
+    if (lesson !== 1 || dialog.open) return
+    mode = 'experiment'
+    open()
+    if (!$('soundControls').hidden) $('soundPlay').click()
+  }
+  return { init, catalogue, playBurst }
 })()

@@ -260,6 +260,10 @@ function controls() {
       if (s.level === 2) html += choice('lowIndex', tr('低优先级脉冲数', 'Low priority pulses'), ['1', '2'])
       html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ' ms')
       if (s.level !== 2 || s.lowIndex) html += slider('gap', tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'), ' ms')
+      html +=
+        '<button id="listenBurst" aria-haspopup="dialog" aria-controls="soundLab">▶ ' +
+        tr('试听本组', 'Play this burst') +
+        '<span>' + tr('音量 15%', '15% volume') + '</span></button>'
       break
     }
     case 2:
@@ -391,20 +395,9 @@ function update() {
     if (steady) graphic = block(0, 600, c)
   } else if (lesson === 1) {
     const spec = pulseSpec(level)
-    const count = [10, 3, s.lowIndex + 1][level]
-    let t = 0
-    pulses = []
-    for (let i = 1; i <= count; i++) {
-      pulses.push([t, t + s.ms])
-      t += s.ms
-      if (i < count)
-        t +=
-          level === 0 && i === 5
-            ? spec.middle
-            : level === 0 && [3, 8].includes(i)
-              ? spec.factor * s.gap + s.ms
-              : s.gap
-    }
+    pulses = burstWindows(s, spec)
+    const count = pulses.length
+    const t = pulses[count - 1][1]
     duration = t / 1000
     title = tr(
       '单个脉冲群 · ' + count + ' 个脉冲',
@@ -698,7 +691,8 @@ function change(key, value) {
   controls()
 }
 $('settings').onclick = (e) => {
-  if (e.target.matches('button')) change(e.target.dataset.key, +e.target.dataset.value)
+  if (e.target.closest('#listenBurst')) return alarmSounds.playBurst()
+  if (e.target.matches('button[data-key]')) change(e.target.dataset.key, +e.target.dataset.value)
 }
 $('settings').oninput = (e) => {
   const el = e.target

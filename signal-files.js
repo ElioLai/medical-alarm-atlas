@@ -141,17 +141,14 @@ const signalFiles = (() => {
     )
     requireValid(frames <= rate * 30, 'limits')
     const audio = new AudioBuffer({ length: frames, numberOfChannels: channels, sampleRate: rate })
-    const peaks = new Float32Array(320)
     for (let ch = 0; ch < channels; ch++) {
       const samples = audio.getChannelData(ch)
       for (let i = 0; i < frames; i++) {
         const value = data.getInt16(sound + 2 * (i * channels + ch), true) / 32768
         samples[i] = value
-        const bin = Math.floor((i * peaks.length) / frames)
-        peaks[bin] = Math.max(peaks[bin], Math.abs(value))
       }
     }
-    return { name, ...describe(name), audio, peaks }
+    return { name, ...describe(name), audio }
   }
 
   async function load(selection) {
