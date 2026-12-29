@@ -697,10 +697,596 @@ td input {
 }
 
 </style>
+<style>
+/* Language and test edition always remain separate controls. */
+#options,
+.datumLine,
+.spanLine,
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#options select,
+#lang {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+#lang {
+  font-weight: 600;
+  color: #0064cc;
+  border-color: #bed4ee;
+}
+#options select {
+  color: #183f67;
+  border-color: #d4deeb;
+  background: #f6f9fc;
+}
+#pins .ruler {
+  stroke: #007b70;
+  stroke-width: 2.6;
+  fill: none;
+}
+#pins .ruler .halo {
+  stroke: white;
+  stroke-width: 5;
+  opacity: 0.8;
+}
+#pins .ruler.height {
+  stroke: #a25300;
+}
+#pins .ruler path:not(.halo) {
+  stroke-linecap: round;
+}
+#pins .ruler circle:first-of-type {
+  fill: #01a199;
+  stroke: white;
+  stroke-width: 2;
+}
+#pins .ruler.height circle:first-of-type {
+  fill: #b76100;
+}
+#pins .ruler circle:last-of-type {
+  stroke: white;
+  fill: #0064cc;
+}
+#pins .ruler .datumBadge circle {
+  fill: #006d62;
+  stroke: white;
+  stroke-width: 1.5;
+}
+#pins .ruler .datumBadge text {
+  text-anchor: middle;
+  fill: white;
+  stroke: none;
+  font:
+    700 11px 'Segoe UI',
+    sans-serif;
+}
+#pins .ruler .extension {
+  stroke: #344f60;
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+#pins .number.active::before {
+  content: 'P';
+  font-size: 0.88em;
+}
+#pins .pin.number {
+  min-width: 33px;
+}
+#pins .pin.radius {
+  background: #e4fff9;
+  color: #005e54;
+  border-color: #59b6a7;
+}
+#pins .pin.height {
+  background: #fff5dc;
+  border-color: #e3b872;
+  color: #874100;
+}
+#bgPlot {
+  font-size: 13px;
+}
+#bgPlot svg {
+  width: 100%;
+  height: 40px;
+  display: block;
+}
+#plot.isMeasurement {
+  padding: 9px 16px 10px;
+  min-height: 110px;
+  background: white;
+}
+.datumPanel {
+  display: grid;
+  gap: 6px;
+  color: #213e60;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.datumLine,
+.metrics {
+  justify-content: space-between;
+}
+.datumLine button,
+.positionBox button[data-coordinates],
+.coords button {
+  font-size: 13px;
+  font-weight: 600;
+  color: #055eae;
+  background: #f0f6fe;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+}
+.spanLine .measured,
+.spanLine .cross,
+.spanLine .mic {
+  color: #00665a;
+  font-weight: 600;
+}
+.spanLine .measured {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  white-space: nowrap;
+}
+.measured:before,
+.measured:after {
+  content: '';
+  flex: 1;
+  background: #139989;
+  height: 2px;
+  min-width: 7px;
+}
+.spanLine .floor {
+  border-left: 1px solid #ccd9e5;
+  padding-left: 10px;
+  margin-left: 6px;
+  color: #944a00;
+  font-weight: 600;
+}
+.smallPrint {
+  font-size: 12px;
+  color: #506782;
+}
+#notes .positionBox {
+  border: 1px solid #d4e3f0;
+  background: #f6faff;
+  padding: 11px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.positionBox .metrics {
+  font-size: 15px;
+  color: #173c62;
+  font-weight: 600;
+}
+#reader .positionBox p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 6px 0 2px;
+}
+#reader .positionBox small {
+  font-size: 12px;
+  color: #49647b;
+}
+.points {
+  flex-wrap: wrap;
+}
+.points button {
+  background: white;
+  padding: 5px;
+  min-width: 30px;
+  flex: 1;
+}
+.points button.on {
+  background: var(--blue);
+  color: white;
+}
+.points:has(button:nth-child(7)) button {
+  flex-basis: 17%;
+}
+#coordinates {
+  border: 0;
+  box-shadow: 0 16px 100px #12345130;
+  border-radius: 16px;
+  color: var(--ink);
+  width: min(745px, 96vw);
+  max-height: 91dvh;
+  padding: 24px;
+}
+#coordinates::backdrop {
+  background: #12263a88;
+}
+#coordinates form {
+  position: sticky;
+  float: right;
+  top: 0;
+  z-index: 2;
+}
+#coordinates h2 {
+  font-size: 21px;
+  margin: 6px 0 8px;
+}
+#coordinates h3 {
+  margin-bottom: 2px;
+}
+#coordinates p {
+  margin: 6px 0 12px;
+}
+.diagram {
+  background: #f4f9ff;
+  border-radius: 14px;
+  margin: 10px 0 18px;
+  padding: 4px;
+}
+.diagram svg {
+  width: 100%;
+  max-height: 296px;
+  display: block;
+}
+.drawingTabs {
+  display: none;
+}
+@media (max-width: 559px) {
+  .drawingTabs {
+    display: flex;
+  }
+  .diagram svg {
+    max-height: 242px;
+    overflow: hidden;
+  }
+}
+#measurement {
+  padding-top: 14px;
+}
+#measurement svg {
+  max-height: calc(100cqh - 92px);
+  width: 100%;
+  overflow: visible;
+}
+.coords {
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+  text-align: center;
+}
+.coords button {
+  padding: 4px 8px;
+}
+.coords .chosen td,
+.coords .chosen th {
+  background: #e2f0ff;
+  color: #0052a1;
+  font-weight: bold;
+}
+.coords .chosen button {
+  background: #0064cc;
+  color: white;
+}
+.editionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.editionGrid > section {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.editionGrid .current {
+  background: #eff6ff;
+  border-color: #a5c3e7;
+}
+.editionGrid p {
+  flex: 1;
+}
+.editionGrid button {
+  display: block;
+  color: #065ba4;
+  font-size: 14px;
+  margin-top: 5px;
+}
+#menu svg {
+  flex-shrink: 0;
+}
+#sheet p {
+  margin: 8px 0 12px;
+}
+#sheet h2 {
+  font-size: 21px;
+  padding-right: 52px;
+}
+#sheet .scrollTable th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+#sheet .reading input {
+  min-width: 72px;
+}
+#sheet .supplement {
+  margin-top: 0;
+}
+#sheet summary {
+  cursor: pointer;
+}
+#sheet form {
+  z-index: 3;
+}
+#sheet .fields label {
+  font-size: 13px;
+}
+.sheetHint {
+  background: #edf6ff;
+  color: #18517c;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+:lang(en) #parts button {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+:lang(en) .choices button {
+  font-size: 13px;
+}
+:lang(en) #menu button {
+  padding-inline: 6px;
+}
+:lang(en) .toolbar b {
+  text-align: center;
+}
+:lang(en) .bar {
+  padding-inline: 1.6vw;
+}
+:lang(en) #menu .meta {
+  letter-spacing: 0.03em;
+  font-size: 11px;
+}
+@media (max-width: 1150px) {
+  #options select,
+  #lang {
+    font-size: 13px;
+    padding: 6px;
+  }
+  header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    font-size: 15px;
+    padding-inline: 9px;
+  }
+  #options {
+    gap: 5px;
+  }
+  #options select {
+    max-width: 146px;
+  }
+  strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 950px) {
+  #plot.isMeasurement {
+    min-height: 0;
+    padding: 9px 13px 12px;
+  }
+  .datumPanel {
+    gap: 5px;
+  }
+  .editionGrid {
+    grid-template-columns: 1fr;
+  }
+  #reader .positionBox {
+    padding: 10px;
+  }
+  .points button {
+    min-width: 28px;
+    max-width: 70px;
+  }
+  .points:has(button:nth-child(7)) button {
+    max-width: none;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px;
+    justify-content: space-between;
+    padding: 7px 10px 3px;
+  }
+  header strong {
+    font-size: 19px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  header nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-evenly;
+  }
+  header nav button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  #options select,
+  #lang {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #depth {
+    top: 81px;
+  }
+}
+@media (max-width: 520px) {
+  #pins .pin.number {
+    min-width: 29px;
+    padding-inline: 3px;
+  }
+  #coordinates {
+    padding: 14px;
+  }
+  #coordinates h2 {
+    font-size: 17px;
+  }
+  #coordinates form button {
+    padding: 6px;
+  }
+  .spanLine {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .spanLine .floor {
+    padding-left: 6px;
+    margin-left: 0;
+  }
+  .spanLine .measured {
+    gap: 4px;
+  }
+  .datumLine {
+    font-size: 13px;
+  }
+  .datumLine button {
+    font-size: 12px;
+  }
+  .smallPrint {
+    font-size: 11px;
+  }
+  #notes > .row {
+    font-size: 15px;
+  }
+  #sheet h2 {
+    font-size: 17px;
+  }
+  #sheet .scrollTable th:first-child {
+    font-size: 12px;
+  }
+  :lang(en) .bar button,
+  :lang(en) .bar select {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  :lang(en) .bar {
+    gap: 3px;
+  }
+  .coords td,
+  .coords th {
+    padding: 4px 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  header {
+    padding-inline: 5px;
+  }
+  header strong {
+    font-size: 17px;
+    gap: 3px;
+  }
+  header strong svg {
+    width: 24px;
+  }
+  header nav button,
+  #options select,
+  #lang {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .spanLine {
+    font-size: 11px;
+  }
+  .spanLine .cross {
+    max-width: 88px;
+  }
+  .bar {
+    gap: 2px;
+  }
+}
+@container (max-width:540px) {
+  #stage #sceneTools #home {
+    font-size: 0;
+  }
+  #stage #sceneTools #home::after {
+    content: '复位';
+    font-size: 11px;
+  }
+  #stage:lang(en) #sceneTools #home::after {
+    content: 'Home';
+  }
+  #stage #room {
+    max-width: calc(100% - 156px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #stage #sceneTools,
+  #stage #method {
+    gap: 2px;
+  }
+  #stage #sceneTools button,
+  #stage #method button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+@container (max-width:390px) {
+  #stage #method button,
+  #stage #sceneTools button {
+    font-size: 11px;
+    padding: 4px 4px;
+  }
+  #stage #method {
+    left: 3px;
+  }
+  #stage #sceneTools {
+    right: 3px;
+  }
+  #stage #modelTools button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  #stage #room {
+    max-width: calc(100% - 137px);
+  }
+}
+@container (max-width:340px) {
+  #stage:lang(en) #method button,
+  #stage:lang(en) #sceneTools button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  #stage:lang(en) #method [data-key='kind'][data-value='1'] {
+    font-size: 0;
+  }
+  #stage:lang(en) #method [data-key='kind'][data-value='1']::after {
+    content: 'Port.';
+    font-size: 10px;
+  }
+}
+
+</style>
 <header>
  <strong><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0064cc"/><path d="M5 21H12L16 10 22 31 26 17 29 21H35" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>Alarm Atlas</strong>
  <nav><button>互动实验室</button><button>规则对照</button><button>标准全景</button><button>资料检索</button></nav>
- <span>YY 9706.108—2021</span>
+ <div id="options">
+  <select id="std" aria-label="测量依据版本">
+   <option value="yy">YY 9706.108</option>
+   <option value="iec21">IEC 2.1 · 2012</option>
+   <option value="iec22">IEC 2.2 · TRF H</option>
+  </select>
+  <button id="lang" lang="en">English</button>
+ </div>
 </header>
 <main id="lab">
  <section class="toolbar"><button id="catalog">☰ 实验目录</button><b id="heading"></b><button id="reset">↺ 重置实验</button></section>
@@ -730,7 +1316,7 @@ td input {
       <div class="glass">
        <div id="banner"></div>
        <svg viewBox="0 0 440 223" id="waves"></svg>
-       <div class="status">成人　　床位 08 <span id="output"></span></div>
+       <div class="status"><b id="adult">成人　　床位 08</b> <span id="output"></span></div>
       </div>
       <div class="base">⏻　 <i></i><i></i><i></i><i></i><em></em></div>
      </div>
@@ -739,7 +1325,7 @@ td input {
    <div id="parts"></div><div id="plot"></div>
   </article>
   <aside id="notes">
-   <div class="row"><b>组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
+   <div class="row"><b id="guideTitle">组件解说</b><button id="dismiss" aria-label="收起组件解说">×</button></div>
    <div id="depth" class="choices"><button>L1 入门</button><button>L2 布置</button><button>L3 原理</button><button>L4 整改</button></div>
    <div id="reader"></div>
    <div id="settings"></div>
@@ -748,12 +1334,235 @@ td input {
  </section>
  <section class="bar"><button class="primary" id="play"></button><select id="speed" aria-label="演示速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><span id="summary"></span><button id="record">记录练习</button><button id="jump">查看条款</button><button id="toggleNotes">组件解说</button></section>
 </main>
-<dialog id="sheet"><form method="dialog"><button>关闭 ×</button></form><div id="rows"></div></dialog>
+<dialog id="sheet"><form method="dialog"><button id="closeSheet">关闭 ×</button></form><div id="rows"></div></dialog>
+<dialog id="coordinates" aria-labelledby="coordinateTitle"></dialog>
 <main id="reference" hidden></main>
+<script>
+/* The interface language and the test method are independent choices. */
+const query = new URLSearchParams(location.search)
+let isEn = query.get('lang') === 'en'
+let edition = ['yy', 'iec21', 'iec22'].includes(query.get('std')) ? query.get('std') : 'yy'
+const tr = (zh, en) => (isEn ? en : zh)
+const isH = () => edition === 'iec22'
+const editionName = () =>
+  ({
+    yy: 'YY 9706.108—2021',
+    iec21: 'IEC 60601-1-8 Ed. 2.1',
+    iec22: 'IEC 60601-1-8 Ed. 2.2'
+  })[edition]
+const editionRef = () =>
+  ({
+    yy: 'GB/T 3767—2016 · F.1',
+    iec21: 'ISO 3744:2010 · F.1',
+    iec22: 'TRF 60601-1-8H · ISO 3744:2010 · B.1'
+  })[edition]
+const levelWords = () => tr(['高', '中', '低'], ['High', 'Medium', 'Low'])
+const timeWords = () => tr(['立即', '即时', '延迟'], ['Immediate', 'Prompt', 'Delayed'])
+const modelWords = () => tr(['台车式超声仪', '便携监护仪'], ['Ultrasound cart', 'Portable monitor'])
+const alarmWords = () =>
+  tr(
+    ['正常输出', '定时暂停期间', '无限期声音关闭期间', '已确认当前状态后'],
+    [
+      'Normal output',
+      'Audio paused for a set time',
+      'Audio off indefinitely',
+      'Existing condition acknowledged'
+    ]
+  )
 
+function localizeFrame() {
+  document.documentElement.lang = tr('zh-CN', 'en')
+  document.title = tr('Alarm Atlas · 医用报警系统', 'Alarm Atlas · Medical alarm systems')
+  const text = {
+    catalog: ['☰ 实验目录', '☰ Labs'],
+    reset: ['↺ 重置实验', '↺ Reset'],
+    labels: ['标注', 'Labels'],
+    top: ['俯视', 'Top'],
+    home: ['复位视角', 'Home'],
+    observer: ['观察视角', 'Observer'],
+    record: ['记录练习', 'Worksheet'],
+    jump: ['查看条款', 'Clause'],
+    toggleNotes: ['组件解说', 'Guide'],
+    lang: ['English', '中文'],
+    guideTitle: ['组件解说', 'Lab guide'],
+    adult: ['成人　床位 08', 'Adult · Bed 08'],
+    closeSheet: ['关闭 ×', 'Close ×']
+  }
+  for (const [id, labels] of Object.entries(text)) $(id).textContent = tr(...labels)
+  const attrs = {
+    std: ['测量依据版本', 'Test edition'],
+    lang: ['切换至英文', 'Switch to Chinese'],
+    expand: ['切换放大场景', 'Expand or restore scene'],
+    dismiss: ['收起组件解说', 'Hide lab guide'],
+    minus: ['缩小', 'Zoom out'],
+    plus: ['放大', 'Zoom in'],
+    speed: ['演示速度', 'Playback speed']
+  }
+  for (const [id, labels] of Object.entries(attrs)) $(id).setAttribute('aria-label', tr(...labels))
+  $('expand').title = tr('放大场景', 'Expand scene')
+  $('std').value = edition
+  $('std').title = editionName()
+  const headings = tr(
+    ['互动实验室', '规则对照', '标准全景', '资料检索'],
+    ['Labs', 'Clauses', 'Standards', 'Search']
+  )
+  const depthLabels = tr(['入门', '布置', '原理', '整改'], ['Basics', 'Setup', 'Theory', 'Fixes'])
+  tabs.forEach((btn, i) => (btn.textContent = headings[i]))
+  ;[...$('depth').children].forEach(
+    (button, i) => (button.textContent = 'L' + (i + 1) + ' ' + depthLabels[i])
+  )
+  const select = $('std')
+  select.options[0].textContent = 'YY 9706.108'
+  select.options[1].textContent = 'IEC 2.1 · 2012'
+  select.options[2].textContent = 'IEC 2.2 · TRF H'
+  const canvas = $('world').querySelector('canvas')
+  if (canvas)
+    canvas.setAttribute(
+      'aria-label',
+      tr(
+        '三维实验场景。拖动旋转，滚轮缩放，方向键旋转，Home 复位。',
+        '3D lab. Drag or use arrow keys to orbit. Scroll to zoom. Home resets the view.'
+      )
+    )
+}
+
+function syncAddress() {
+  const url = new URL(location.href)
+  url.searchParams.set('lang', tr('zh', 'en'))
+  url.searchParams.set('std', edition)
+  if (lesson === 6) {
+    url.searchParams.set('spl', state.kind ? 'portable' : 'cart')
+    url.searchParams.set('point', state.point)
+    if (state.kind && !isH()) url.searchParams.set('hc', state.hc)
+    else url.searchParams.delete('hc')
+    url.searchParams.delete('lab')
+  } else {
+    for (const key of ['spl', 'point', 'hc']) url.searchParams.delete(key)
+    url.searchParams.set('lab', lesson)
+  }
+  if (url.href !== location.href) {
+    try {
+      history.replaceState(null, '', url)
+    } catch {
+      /* File URLs may block history changes. */
+    }
+  }
+}
+
+</script>
+<script>
+/* All dimensions are in metres. The drawing, rig, readout and worksheet share
+   this calculation. Lab coordinates are X right, Y away from the viewer, Z up.
+   The renderer uses [X, Z, -Y]. The models face -Y in plan view. */
+const SplGeometry = (() => {
+  const cart = { w: 0.774, d: 0.868, h: 1.71526 }
+  const monitor = { w: 0.445, d: 0.18675, h: 0.376 }
+  const volumes = [cart, monitor]
+  // ISO 3744:2010 B.1. Rounded ratios are input data, not exact unit vectors.
+  const bDirections = [
+    [0.16, -0.96, 0.22],
+    [0.78, -0.6, 0.2],
+    [0.78, 0.55, 0.31],
+    [0.16, 0.9, 0.41],
+    [-0.83, 0.32, 0.45],
+    [-0.83, -0.4, 0.38],
+    [-0.26, -0.65, 0.71],
+    [0.74, -0.07, 0.67],
+    [-0.26, 0.5, 0.83],
+    [0.1, -0.1, 0.99]
+  ]
+  const ids = (std, kind) =>
+    std === 'iec22' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : kind ? [2, 4, 6, 8, 10, 12] : [1, 3, 5, 7]
+  const largerRadii = [1.5, 2, 2.5, 3, 3.5, 4]
+  function layout(std, kind, hc = 1.5) {
+    const b = std === 'iec22'
+    const portable = Boolean(kind)
+    const hemisphere = b || portable
+    const surfaceRule = std === 'iec21' && !portable
+    const box = volumes[+portable]
+    const { w, d, h } = box
+    // F.1 / F.2 does not tabulate a for r=1 m. For the old portable
+    // demonstration keep the lower four microphones at 1.5 m. The horizontal
+    // component below is a geometric projection, never a tabulated factor.
+    const mount = [0.82, 1, 1.5].includes(+hc) ? +hc : 1.5
+    const centreHeight = portable && !b ? mount : h / 2
+    const originHeight = hemisphere ? centreHeight : 1.5
+    const origin = [0, originHeight, 0]
+    // d0 uses the floor origin. The IEC hemisphere uses the COMMUNICATOR
+    // centre. A centred enclosing box provides a conservative clearance check.
+    const d0 = Math.hypot(w / 2, d / 2, h)
+    const corner = Math.hypot(w / 2, d / 2, h / 2)
+    const large = b && d0 > 0.5
+    const radius = large ? largerRadii.find((r) => r - corner >= 0.5) : surfaceRule ? 1 + (w + d) / 4 : 1
+    if (!radius) throw new RangeError('No example measurement radius fits the enclosure')
+    const points = ids(std, kind).map((id) => {
+      const ratio = b ? bDirections[id - 1] : null
+      let angle = ((id - 1) * Math.PI) / 4
+      let dz = 0
+      if (b) {
+        angle = Math.atan2(ratio[1], ratio[0])
+        dz = ratio[2] * radius
+      } else if (portable) {
+        if (id === 10 || id === 12) {
+          angle = Math.atan2(0.65, -0.27) + (id === 12 ? Math.PI : 0)
+          dz = 0.71 * radius
+        } else dz = 1.5 - centreHeight
+      }
+      // Hold the specified elevation and azimuth while drawing the sphere.
+      const horizontal = Math.sqrt(Math.max(0, radius ** 2 - dz ** 2))
+      const x = horizontal * Math.cos(angle),
+        y = horizontal * Math.sin(angle)
+      const height = originHeight + dz
+      const edge = surfaceRule ? (id === 1 || id === 5 ? w : d) / 2 : 0
+      const from = [edge * Math.cos(angle), originHeight, -edge * Math.sin(angle)]
+      return {
+        id,
+        x,
+        y,
+        dz,
+        height,
+        horizontal,
+        angle,
+        ratio,
+        from,
+        elevation: Math.asin(dz / radius),
+        pos: [x, height, -y],
+        distance: radius - edge
+      }
+    })
+    return {
+      std,
+      portable,
+      hemisphere,
+      b,
+      surfaceRule,
+      large,
+      box,
+      d0,
+      corner,
+      radius,
+      origin,
+      originHeight,
+      centreHeight,
+      points
+    }
+  }
+  return { layout, ids }
+})()
+
+const pointIds = () => SplGeometry.ids(edition, state.kind)
+const layoutNow = () => SplGeometry.layout(edition, state.kind, state.hc)
+const selectedPoint = (g) => g.points.find((p) => p.id === state.point) || g.points[0]
+const metres = (v, digits = 3) => Number(v.toFixed(digits)) + ' m'
+const coord = (v, digits = 3) => (Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v).toFixed(digits).replace('-', '−')
+const pointName = (id) => tr(id + ' 号点', 'P' + id)
+const surfaceName = (g) =>
+  g.hemisphere ? tr('半球测量面', 'Hemisphere') : tr('水平圆周', 'Horizontal circle')
+
+</script>
 <script>
 /* Clause, topic, YY PDF page, IEC Ed 2.1 PDF page, presentation slides, learning notes */
-const rules = [
+const zhRules = [
 ['1–2','范围与引用文件',5,11,'3–4','先明确设备是否提供报警系统，再查适用的专用标准及其对并列标准的修改。'],
 ['3–4','术语与通用要求',6,12,'5','报警状态是系统判定的情形，报警信号是系统向操作者传递该情形的方式。区分生理报警与技术报警。'],
 ['5','标识与随附文件',10,17,'6–7','对照指示灯、控制器标记和说明书。结合附录 B 查文件要求，按附录 C 核对符号。'],
@@ -1917,7 +2726,7 @@ return { LabAssets, atlas, panelTools, equipment, lightLab, absorberMaterial, cr
 <script>
 /* Short teaching notes, keyed in the same order as lessons.
    parts: name and function, setup: procedure, why: intuition, mechanism and source. */
-const courses = [
+const zhCourses = [
  {
   room:'视觉检查区', pages:'18–24', table:'6.3.2.2.1 / 6.3.2.2.2',
   parts:[
@@ -1984,15 +2793,1002 @@ const courses = [
   fault:['撤除短暂事件后仍响了几个脉冲。','能立即判为栓锁吗？',['能','不能，先检查最短群要求'],1,'完成最短脉冲序列可能让声音短暂延续。','延长触发至完整群结束，再撤除原因，对照声光停止时刻和复位动作。'],
   fields:['信号通道与栓锁策略','触发与撤除时间','完成脉冲数','复位时刻','声光终止时刻','复位标记','再次触发结果']
  },
- {
-  room:'声压级测量区',pages:'33–37',table:'6.3.3.2',
-  parts:[['被测设备','圆周用台车式超声仪，半球用便携监护仪。记录安装姿态、工作模式和音量档位。'],['1 类声级计','以话筒的测量位置对准各点。记录 A 计权声压级，核查仪器和校准状态。'],['测量面','切换圆周与半球，点选编号移动话筒。虚线和标尺为教学示意。']],
-  setup:['课件采用半消声室或全消声室控制反射和背景。按适用测试方法核实环境，6.3.3.2 不能简化为只要进消声室就行。','非移动及移动设备：YY 取距地 1.5 m、高度固定、绕几何中心垂直轴半径 1 m 的圆，至少 1、3、5、7。可携带设备：以几何中心为球心，半径 1 m 半球，至少 2、4、6、8、10、12。','IEC 2.1 英文原文对圆周半径使用距设备表面平均 1 m 的表述，与 YY 字面不同。模型按 YY。点位方向参考课件第 34 页，精确坐标查 GB/T 3767—2016 表 F.1。','用符合 GB/T 3785.1—2010 1 类要求的声级计。最大音量依次触发适用高、中、低，再以最小音量重复。含信息信号的背景 A 声级至少低 6 dB。','脉冲群示值按 GB/T 3785.1 附录 C.3 校正，或按条款使用连续脉冲或无间隔连续脉冲群。按 GB/T 3767 第 8.2.2 条处理测面平均并对照随附文件。'],
-  why:['某一方向很响，不代表其他方向也一样响。外壳开孔和安装位置都会改变声辐射。','分贝是对数量。等权示例先把各点级值转换成能量比，求平均再取对数。单点数值或分贝算术平均不能代替测面平均。','6 dB 是背景条件。记录页的等权能量平均仅演示计算，不含背景、环境或脉冲校正，不能代替标准方法。'],
-  fault:['最大音量背景充足，最小音量只高出背景 4 dB。','如何处理？',['降低背景并重测该工况','沿用最大音量时的差值'],0,'背景贡献随信号减弱而更明显。','排查室内外噪声及信息提示，保持必要工作状态，记录背景变化，逐点重测并检查差值和声明范围。'],
-  fields:['设备类别及几何基准','姿态、测距及高度','适用优先级','音量档位','逐点 A 声级','背景含信息信号','脉冲处理方式','测面平均值','随附文件范围']
- }
+ {room:'声压级测量区',pages:'33–37',table:'6.3.3.2'}
 ]
+
+</script>
+<script>
+/* English teaching copy. Keys and component order match the seven labs.
+   Edition-specific instructions are composed in editions.js. */
+const englishTitles = [
+  'Visual alarms',
+  'Auditory bursts',
+  'Priority',
+  'Alarm delays',
+  'Inactivation',
+  'Latch & reset',
+  'Sound levels'
+]
+const enCourses = [
+  {
+    room: 'Visual inspection',
+    parts: [
+      [
+        'Alarm light',
+        'Locate the unit that needs attention and read its highest priority. Change priority to compare colour, rate and on-time.'
+      ],
+      ['Photodetector', 'The detector converts light intensity to voltage. Verify colour separately.'],
+      [
+        'Oscilloscope',
+        'Use two edges of the same slope to measure a period. Measure the illuminated interval within it.'
+      ],
+      [
+        'Observer',
+        'Choose Observer, then switch between 1 m and 4 m. The field of view stays fixed. At a distance, locate the unit. Up close, identify the event. Confirm visibility on the real device.'
+      ]
+    ],
+    setup: [
+      'Establish whether visual location is needed. At 4 m check the highest priority and visibility. Review the low-only exception and any special conditions for body-worn devices.',
+      'At 1 m check each condition and its priority. Distinguish information signals from high and medium alarms. Verify acuity of logMAR 0 or 6/6, corrected if needed, the specified 30° viewing range and 100–1,500 lx illumination.',
+      'Aim a detector at the indicator and feed its output to the scope. Check ambient light and saturation before capturing several periods. Document timing if using video. Observation distance does not set detector spacing.'
+    ],
+    why: [
+      'Flash rate and time on are independent. Hold the rate steady and vary the duty cycle.',
+      'Frequency is 1/T. Duty cycle is the time on divided by T. Compare several cycles to distinguish the alarm envelope from display refresh or PWM.',
+      'Table 2 covers indicator lights and simulations. High uses red at 1.4–2.8 Hz. Medium uses yellow at 0.4–0.8 Hz. Both use a 20–60% duty cycle. Low is steady cyan or yellow.'
+    ],
+    fault: [
+      'The indicator looks steady on video, but the detector sees a pattern.',
+      'What should you check first?',
+      ['Replace the lamp', 'Check frame rate, exposure and detector range'],
+      1,
+      'Sampling can miss dark periods. Saturation can flatten peaks.',
+      'Keep the illumination and event fixed. Check several cycles, colour, location at 4 m and identification at 1 m.'
+    ],
+    fields: [
+      'Viewing distance / m',
+      'Viewing angle / °',
+      'Acuity and correction',
+      'Illuminance / lx',
+      'Condition and priority',
+      'Colour',
+      'Period T / ms',
+      'Time on / ms',
+      'Flash rate / Hz',
+      'Duty cycle / %',
+      'Location, identification and information signals',
+      'Trace ID'
+    ]
+  },
+  {
+    room: 'Time and spectrum',
+    parts: [
+      ['Transducer', 'Keep separate evidence of electrical drive and acoustic output.'],
+      [
+        'Acquisition',
+        'Capture either the voltage across the transducer or an acoustic waveform from the microphone.'
+      ],
+      [
+        'Scope / FFT',
+        'Start with a whole burst, then inspect one pulse and its spectrum. A single overall dB value cannot show timing or frequency components.'
+      ]
+    ],
+    setup: [
+      'Identify the signal set and verification route. For the Tables 3 and 4 route, capture adjacent bursts for each applicable priority.',
+      'For electrical acquisition, have qualified staff verify isolation, common-mode limits and input ratings. Use a suitable differential measurement system and scope. Connections shown are illustrative.',
+      'For acoustic capture, verify usable waveform output or use a measurement microphone and recorder. Check bandwidth, sample rate, time base and dynamic range.',
+      'At 1 m or the intended operator position, verify the acoustic fundamental and additional harmonics. Save the burst, individual pulse and spectrum.'
+    ],
+    why: [
+      'Read the rhythm, the pulse envelope and then the frequency content. Measure the interburst interval from the end of one burst to the start of the next.',
+      'High priority uses 10 pulses. Gaps after 3 and 8 are 2x + td. After 5 allow 0.35–1.30 s. Medium has 3 pulses, low 1 or 2. x is 50–125 ms and y is 125–250 ms. Check ±5% variation and medium td+y ≥ high td+x. Check that interburst intervals do not decrease from high to low priority.',
+      'Table 4 covers a 150–1,000 Hz fundamental and at least four harmonic components in 300–4,000 Hz. Separately verify the fundamental and at least three additional harmonics in 150–4,000 Hz. Check rise at 10–40% of td and avoid overlap. Relative level within ±15 dB is guidance.'
+    ],
+    fault: [
+      'Timing looks correct on the scope, but the microphone shows only one strong peak.',
+      'What comes first?',
+      ['Check the acoustic chain and FFT window', 'Reject the electrical timing'],
+      0,
+      'Speaker response, the enclosure, bandwidth and the observation window affect the spectrum.',
+      'Keep level, position and signal type fixed. Check noise and clipping and capture a stable segment again.'
+    ],
+    fields: [
+      'Signal set and acquisition',
+      'Sample rate, bandwidth and window',
+      'Pulses per burst',
+      'Spacing ts / ms',
+      'x or y and variation',
+      'Interburst interval tb / s',
+      'Maximum pulse difference / dB',
+      'Fundamental f₀ / Hz',
+      'Frequencies and relative levels / Hz, dB',
+      'Components in 300–4,000 Hz',
+      'Additional harmonics in 150–4,000 Hz',
+      'td / ms',
+      'tr / ms',
+      'tf / ms',
+      'Trace and spectrum IDs'
+    ]
+  },
+  {
+    room: 'Priority review',
+    parts: [
+      ['Priority indication', 'Compare the assigned priority with what the device displays.'],
+      ['Simulator', 'Reproduce a defined event and observe the indications.'],
+      [
+        'Risk file',
+        'Check the potential consequence of failing to respond, its onset and the applicable particular standard.'
+      ]
+    ],
+    setup: [
+      'List physiological and technical conditions from the instructions and link each to its risk record.',
+      'Trigger a defined event. Document the displayed and stated priority. Loudness alone cannot establish priority.'
+    ],
+    why: [
+      'The same harm can call for a faster response if it develops sooner.',
+      'Immediate onset usually leaves insufficient time for manual correction. Prompt onset allows intervention. Delayed onset gives more time.',
+      'Apply Table 1 with the risk file and particular standard. For delayed minor harm consider low priority, an information signal or no alarm condition.'
+    ],
+    fault: [
+      'Two signals sound equally loud and have been given the same priority.',
+      'What determines priority?',
+      ['Measured dB', 'Harm from no response and time to onset'],
+      1,
+      'Level varies with settings and distance.',
+      'Return to the risk analysis. Repeat the event, compare Table 1, device behaviour and instructions.'
+    ],
+    fields: [
+      'Alarm and category',
+      'Potential harm',
+      'Onset class',
+      'Risk record ID',
+      'Applicable particular clause',
+      'Expected priority',
+      'Observed indications'
+    ]
+  },
+  {
+    room: 'Synchronized timing',
+    parts: [
+      ['Source', 'Distinguish condition detection from signal generation.'],
+      ['Event simulator', 'Create a reproducible start marker.'],
+      ['Common time base', 'Align the marker, device log, light and sound.'],
+      [
+        'Remote display',
+        'Record departure, arrival and remote indication separately. State synchronization uncertainty.'
+      ]
+    ],
+    setup: [
+      'Capture the simulator marker and local display together. Record frame rate and synchronized audio or acquisition channels.',
+      'Use verified logs or a test interface for the internal decision. If only the event and output are visible, report their total delay.',
+      'For distributed systems record source detection, transmission, receipt and remote output. Define endpoints and verify the applicable maximum remote or technical alarm delays.'
+    ],
+    why: [
+      'Detection takes time. Turning a decision into a signal takes additional time.',
+      'Record t₀, t₁ and t₂ for every run. Condition delay is t₁−t₀. Signal generation delay is t₂−t₁. Divide frame difference by frame rate for seconds. Include synchronization uncertainty.',
+      'Compare the sum of maxima with 10 s and the sum of means with 5 s. Exceeding either threshold triggers the relevant disclosure check.'
+    ],
+    fault: [
+      'The entire 7 s seen on video was recorded as condition delay.',
+      'What evidence is missing?',
+      ['Internal detection time', 'A louder alarm'],
+      0,
+      'The recording may only contain the start and the screen response.',
+      'Add a synchronized log. Measure both delays over multiple runs. Document why a split is unavailable, if applicable.'
+    ],
+    fields: [
+      'Event and run',
+      'Frame rate and synchronization',
+      'Event t₀',
+      'Detection t₁',
+      'Signal t₂',
+      'Sent / received',
+      'Remote output',
+      'Delays / s',
+      'Maxima and means / s',
+      'Disclosure location'
+    ]
+  },
+  {
+    room: 'Control checks',
+    parts: [
+      ['Current condition A', 'Observe the required close visual indication as audio changes.'],
+      ['New event B', 'After taking action, trigger a different condition that was previously absent.'],
+      ['Control', 'Check state indicators, control markings and termination criteria.']
+    ],
+    setup: [
+      'Record scope and timer settings. Trigger A and test audio paused, audio off and acknowledged separately.',
+      'Keep A active and trigger B. Compare both outputs. Clear A or let the timeout expire and repeat. Check all applicable states in Table 5, including both acknowledge modes.'
+    ],
+    why: [
+      'Acknowledging one event does not acknowledge future events.',
+      'Acknowledge applies to affected active conditions and ends when they clear. A timed acknowledgement also expires. Confirm the actual scope of each audio control.',
+      'Table 5 separates visual state indication and control marking. Check Annex C. Preserve the required 1 m visual indication during audio pause, audio off and acknowledgement.'
+    ],
+    fault: [
+      'After A is acknowledged, new B is also silent.',
+      'What should you check first?',
+      ['System-wide audio pause or off', 'Flash duty cycle'],
+      0,
+      'A system-wide operation and acknowledgement can have different scopes.',
+      'Clear other inactivation states. Acknowledge A, trigger an independent audible B, capture the indicators and check recovery.'
+    ],
+    fields: [
+      'Inactivation state',
+      'Scope',
+      'End condition and time limit',
+      'Table C.1 indicator',
+      'Control marking C.1 / C.2',
+      'A output',
+      'New B output',
+      'Recovery evidence'
+    ]
+  },
+  {
+    room: 'Control checks',
+    parts: [
+      ['Signal output', 'Compare sound and light before and after the event clears.'],
+      ['Simulator', 'Apply and remove the trigger with verifiable time markers.'],
+      ['Reset control', 'Operate reset. Note residual indications and repeat the event.']
+    ],
+    setup: [
+      'Wait for stable alarm output. Remove the cause without resetting.',
+      'Record sound, light and text separately, with times of event clearance, signal end and operator action. Reset and trigger the event again.'
+    ],
+    why: [
+      'A signal can remain after the event clears.',
+      'Non-latching signals stop automatically. Latching signals continue. Real systems can mix policies across channels. The example uses the same policy for both.',
+      'Check the short-event provisions in 6.10. Unless inactivated, medium priority completes at least one burst and high priority at least half a burst. Check the applicable signal set too.'
+    ],
+    fault: [
+      'A few pulses continue after a brief event ends.',
+      'Does that prove latching?',
+      ['Yes', 'Check minimum burst completion first'],
+      1,
+      'Finishing a minimum sequence may extend the sound.',
+      'Trigger a longer event, allow a full burst and remove the cause. Compare output stop times with the reset action.'
+    ],
+    fields: [
+      'Channel and policy',
+      'Trigger and clearance times',
+      'Pulses completed',
+      'Reset time',
+      'Output end times',
+      'Reset marking',
+      'Retrigger result'
+    ]
+  }
+]
+const enRules = [
+  [
+    'Scope and references',
+    'Establish whether an alarm system is provided. Check the applicable particular standard and modifications.'
+  ],
+  [
+    'Terms and general requirements',
+    'Distinguish a detected alarm condition from the signal presented to the operator. Separate physiological and technical conditions.'
+  ],
+  [
+    'Marking and documents',
+    'Compare indicators, control markings and accompanying documents. Review Annexes B and C.'
+  ],
+  [
+    'Conditions and priorities',
+    'Use Table 1 with the potential harm from no response and the onset of harm. Check the risk file and instructions.'
+  ],
+  ['Intelligent alarms', 'Review the stated algorithm, simultaneous conditions and any changes in priority.'],
+  [
+    'Signal generation',
+    'Identify the visual indications for each condition. Determine additional signals from the use environment, risk and particular requirements.'
+  ],
+  [
+    'Visual indicators',
+    'At 4 m check location and highest priority where applicable. At 1 m identify the condition and priority. Check the low-only exception.'
+  ],
+  [
+    'Auditory bursts',
+    'Identify the applicable signal set. Inspect timing, pulse count, spacing, spectrum and supporting evidence.'
+  ],
+  [
+    'Sound levels and information signals',
+    'Check the high and medium sound level range and distinguish information signals. Choose the geometry by edition and log the applicable volume settings.'
+  ],
+  [
+    'Volume adjustment',
+    'Review user controls, low-volume hazards and limits available to the responsible organization.'
+  ],
+  ['Verbal alarms', 'Review risk management evidence and Annex E.'],
+  [
+    'Disclosure of delays',
+    'Compare sums of maxima and means with 10 s and 5 s. Review 6.4.2 separately for distributed systems.'
+  ],
+  [
+    'Alarm presets',
+    'Check start-up, selection, recovery and restoration of settings after brief supply interruptions.'
+  ],
+  [
+    'Alarm limits',
+    'Compare fixed, adjustable and automatic limits. Observe indication and behaviour during changes.'
+  ],
+  [
+    'Security',
+    'Identify the settings the operator and responsible organization may each change. Verify access restrictions.'
+  ],
+  [
+    'Inactivation',
+    'Distinguish audio paused, audio off and acknowledged. Preserve required close visual indications and check scope.'
+  ],
+  ['Reset', 'Verify method and marking. Reset alone cannot establish that the cause has cleared.'],
+  ['Latching', 'Remove the trigger and check which outputs persist, stop automatically or require action.'],
+  [
+    'Distributed alarms',
+    'Check transmission paths, delivery confirmation where applicable, communication failures and affected technical alarms.'
+  ],
+  [
+    'Logging',
+    'Check entries, time base, power interruptions, capacity handling and the accompanying documents.'
+  ],
+  ['Guidance and rationale', 'Informative background to the clauses and timing model.'],
+  ['Marking guide', 'Use the document-type index to trace required information.'],
+  ['Symbols', 'Review the symbol, its meaning and conditions of use.'],
+  ['Auditory guidance', 'Consider the environment and signal discrimination.'],
+  ['Verbal guidance', 'Review language, context of use and intended users.'],
+  ['Reserved melodies', 'Check the categories, meanings and restrictions in the applicable edition.']
+]
+function modelTerm(text) {
+  if (!isEn) return text
+  return (
+    {
+      台车式超声仪: 'Ultrasound cart',
+      便携监护仪: 'Portable monitor',
+      示波器: 'Oscilloscope',
+      测量话筒: 'Microphone',
+      换能器: 'Transducer',
+      光电探测器: 'Photodetector',
+      观察位置: 'Observer',
+      差分采集: 'Differential input',
+      远端显示: 'Remote display',
+      同步采集: 'Common time base',
+      风险资料: 'Risk file'
+    }[text] || text
+  )
+}
+
+</script>
+<script>
+/* Explain the distinction between the test clause and the teaching geometry.
+   No user record values or source documents are needed by these views. */
+const fullIds = (g) => g.points.map((p) => p.id).join(tr('、', ', '))
+const boxSize = (g) => [g.box.w, g.box.d, g.box.h].map((v) => v.toFixed(3)).join(' × ') + ' m'
+function datumName(g) {
+  if (g.surfaceRule) return tr('S 外廓面', 'S envelope')
+  if (g.b) return tr('O 传达部件几何中心', 'O communicator centre')
+  return g.portable
+    ? tr('O 设备几何中心', 'O equipment centre')
+    : tr('O 中心轴与测量平面交点', 'O axis at 1.5 m')
+}
+function distanceRule(g) {
+  if (g.b)
+    return tr(
+      '设备放在地面上。以报警传达部件（COMMUNICATOR）的几何中心 O 为球心，量至话筒参考点 P。通常 R = 1 m。大型部件另选半径，确保处处净距至少 0.5 m。',
+      'Place the equipment on the floor. Measure from the geometric centre O of the COMMUNICATOR to microphone reference point P. Normally R = 1 m. For a large communicator choose a radius that leaves at least 0.5 m clearance everywhere.'
+    )
+  if (g.portable)
+    return tr(
+      'O 是设备几何中心。O 到话筒参考点 P 的空间直线长为 1 m。上层测点的水平投影小于 1 m。支架高度单独记录。',
+      'O is the geometric centre of the equipment. The straight line from O to the microphone reference P is 1 m. Upper positions project to a shorter horizontal distance. Record the support height separately.'
+    )
+  if (g.surfaceRule)
+    return tr(
+      '话筒参考点 P 离地 1.5 m。圆心 O 在设备几何中心的垂直轴上。选取圆半径，使各点到设备表面的距离平均为 1 m。S 标出模型用来估算表面的位置。',
+      'P is 1.5 m above the floor. The circle is centred on the vertical axis through the equipment centre. Choose its radius for a mean distance of 1 m from the equipment surfaces. S marks the surface estimate in this example.'
+    )
+  return tr(
+    '把话筒参考点 P 调到离地 1.5 m。在同一高度，从设备几何中心的垂直轴 O 水平量出 1 m。外壳和扬声器开孔都不作为该半径起点。',
+    'Set the microphone reference P to 1.5 m above the floor. Measure 1 m horizontally from the vertical centreline at O. Ignore the position of the grille and the cabinet edge when setting this radius.'
+  )
+}
+function sizeNote(g) {
+  if (g.b) {
+    const equipment = tr(
+      '本例假设整机为传达部件，按外接长方体估算。实测先确定传达部件及其边界。',
+      'This example treats the entire unit as the communicator and uses its bounding box. Identify the actual communicator and its limits first.'
+    )
+    const calc = ' d₀ = √[(W/2)² + (D/2)² + H²] = ' + metres(g.d0)
+    return (
+      equipment +
+      calc +
+      (g.large
+        ? tr(
+            ' > 0.5 m。以地面投影中心计算 d₀，仅用来判断是否为大型部件。模型从 O 到最远外廓角为 ' +
+              metres(g.corner) +
+              '，按 1.5、2、2.5、3、3.5、4 m 顺序选满足净距的半径。本例 R = ' +
+              metres(g.radius) +
+              '，最小净距约 ' +
+              metres(g.radius - g.corner) +
+              '。',
+            ' > 0.5 m. The floor-based d₀ determines size class. From O the furthest box corner is ' +
+              metres(g.corner) +
+              ' away. Check 1.5, 2, 2.5, 3, 3.5 and 4 m in order. Here R = ' +
+              metres(g.radius) +
+              ' gives about ' +
+              metres(g.radius - g.corner) +
+              ' minimum clearance.'
+          )
+        : tr(
+            ' ≤ 0.5 m。采用 R = 1 m，设备放在地面，球心在离地 ' + metres(g.originHeight) + ' 处。',
+            ' ≤ 0.5 m. Use R = 1 m. The unit sits on the floor and the centre is ' +
+              metres(g.originHeight) +
+              ' above it.'
+          ))
+    )
+  }
+  if (g.portable)
+    return tr(
+      'F.1 的低位点给出 z = 1.5 m，但 F.2 的系数 a 从 4 m 半径起列，没有 1 m 档。此处用几何演示衔接两者。低位点保持离地 1.5 m，用球面投影推算水平距离。10、12 号按 z/r ≈ 0.71 从 O 向上量。实测须确认适用方法、中心高度和支撑条件。',
+      'F.1 gives z = 1.5 m for the lower positions. F.2 starts at a radius of 4 m and gives no factor a for 1 m. For this illustration we hold the lower points at 1.5 m above the floor and project them onto the sphere. P10 and P12 rise about 0.71R from O. Confirm the approved method, centre height and mounting before testing.'
+    )
+  if (g.surfaceRule)
+    return tr(
+      '本例以整机矩形外廓的四个面估算。圆半径 R = 1 m + (宽 + 深)/4 = ' +
+        metres(g.radius, 4) +
+        '。横向与纵向的净距分别为 ' +
+        metres(g.points[0].distance, 4) +
+        ' 和 ' +
+        metres(g.points[1].distance, 4) +
+        '，四点平均 1 m。此估算只用于演示，实测按真实外形核定。',
+      'The example uses four faces of a rectangular envelope. R = 1 m + (width + depth)/4 = ' +
+        metres(g.radius, 4) +
+        '. The two axial gaps are ' +
+        metres(g.points[0].distance, 4) +
+        ' and ' +
+        metres(g.points[1].distance, 4) +
+        '. Their four-position mean is 1 m. Check actual surfaces when setting up a test.'
+    )
+  return tr(
+    '1、3、5、7 号分别位于 +X、+Y、−X、−Y。四点同高。1 m 是中心轴到话筒的水平半径，1.5 m 是地面到话筒的高度。',
+    'P1, P3, P5 and P7 lie on +X, +Y, −X and −Y. All four are 1.5 m above the floor and 1 m horizontally from the centreline.'
+  )
+}
+function heightNote(g, p) {
+  if (!g.hemisphere)
+    return tr('H 从地面量到话筒参考点。', 'Measure H from the floor to the microphone reference.')
+  const sum = 'H = ' + metres(g.originHeight) + ' + ' + metres(p.dz) + ' = ' + metres(p.height)
+  const ratio = p.ratio
+  const ref = ratio ? 'B.1 · P' + p.id + ' · (x/R, y/R, z/R) = (' + ratio.join(', ') + '). ' : ''
+  return (
+    ref +
+    sum +
+    tr('。ρ 为到中心轴的水平距离。', ' above the floor. ρ is the horizontal distance to the axis.')
+  )
+}
+function angleNote(g) {
+  return (
+    tr(
+      '俯视图向右为 +X，向上为 +Y，设备正面朝 −Y。H 为离地高度，Δz 从 O 向上量，ρ 从轴线水平量。P 为话筒参考点。',
+      'In plan, +X points right, +Y points up. The front faces −Y. H is height above the floor, Δz is the rise from O, and ρ is horizontal range. P is the microphone reference point.'
+    ) +
+    (g.hemisphere
+      ? tr(
+          ' 表中方向系数有舍入，模型保留方位和高度比，水平投影按球面半径计算。',
+          ' Rounded direction ratios define azimuth and rise. The drawing projects the horizontal component to the nominal sphere.'
+        )
+      : '')
+  )
+}
+function positionButtons(g) {
+  return (
+    '<div class="points">' +
+    g.points
+      .map(
+        (p) =>
+          `<button type="button" data-point="${p.id}" aria-pressed="${p.id === state.point}" class="${state.point === p.id ? 'on' : ''}">${p.id}</button>`
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function datumPanel(g) {
+  const p = selectedPoint(g)
+  const distance = g.surfaceRule ? tr('平均净距 1 m', 'Mean gap 1 m') : 'R = ' + metres(g.radius)
+  return `<div class="datumPanel">
+    <div class="datumLine"><b>${pointName(p.id)} · ${distance}</b>
+    <button type="button" data-coordinates>${tr('全部测点与起算依据', 'All points & method')} ↗</button></div>
+    <div class="spanLine"><span class="cross">${datumName(g)}</span>
+      <span class="measured">${metres(p.distance, 4)}</span><span class="mic">P ${tr('话筒', 'mic')}</span>
+      <span class="floor">↥ ${tr('离地', 'Floor')} ${metres(p.height)}</span></div>
+    <div class="smallPrint">${editionRef()} · ${g.b ? 'L<sub>AFmax</sub>' : g.portable ? tr('高度为演算示例', 'Illustrative heights') : g.surfaceRule ? tr('矩形外廓估算', 'Box estimate') : tr('水平半径', 'Horizontal radius')}</div>
+  </div>`
+}
+function pointReadout(g) {
+  const p = selectedPoint(g)
+  return `<section class="positionBox">
+    <div class="row"><b>${pointName(p.id)} · ${tr('话筒定位', 'Mic location')}</b>
+    <button data-coordinates>${tr('坐标表', 'Positions')} ↗</button></div>
+    ${positionButtons(g)}
+    <div class="metrics"><span>ρ &nbsp;${metres(p.horizontal, g.surfaceRule ? 4 : 3)}</span><span>H &nbsp;${metres(p.height)}</span></div>
+    <p>${heightNote(g, p)}</p>
+    ${g.surfaceRule ? '<p>O–P = ' + metres(g.radius, 4) + '　S–P = ' + metres(p.distance, 4) + '</p>' : ''}
+    ${g.hemisphere ? '<small>' + tr('按演示外廓和安装条件计算。', 'Computed from the illustrated mounting and dimensions.') + '</small>' : ''}
+  </section>`
+}
+function positionTable(g) {
+  const headers = [
+    tr('点号', 'Point'),
+    'X',
+    'Y',
+    'ρ',
+    'Δz',
+    tr('离地 H', 'Floor H'),
+    g.surfaceRule ? 'S–P' : 'O–P'
+  ]
+  if (g.b) headers.push('z/R')
+  return `<div class="scrollTable"><table class="coords"><thead><tr>${headers.map((v) => '<th>' + v + '</th>').join('')}</tr></thead><tbody>${g.points
+    .map((p) => {
+      const values = [p.x, p.y, p.horizontal, p.dz, p.height, p.distance]
+      return `<tr class="${p.id === state.point ? 'chosen' : ''}"><th><button data-point="${p.id}">P${p.id}</button></th>${values.map((v) => '<td>' + coord(v, g.surfaceRule ? 4 : 3) + '</td>').join('')}${p.ratio ? '<td>' + p.ratio[2] + '</td>' : ''}</tr>`
+    })
+    .join('')}</tbody></table></div>`
+}
+function planDrawing(g) {
+  const p = selectedPoint(g),
+    s = 110 / g.radius
+  const device = g.portable
+    ? '<rect x="-19" y="-11" width="38" height="22" rx="5" fill="#c7dce9"/><path d="M-14 10H14" stroke="#173e6a" stroke-width="4"/>'
+    : '<rect x="-23" y="-30" width="46" height="60" rx="6" fill="#c8d9ea"/><path d="M-21 -21H21M-23 18H23" stroke="#365f86" stroke-width="7"/>'
+  const toX = p.x * s,
+    toY = -p.y * s
+  const sx = p.from[0] * s,
+    sy = p.from[2] * s
+  const box = g.surfaceRule
+    ? `<rect x="${(-g.box.w * s) / 2}" y="${(-g.box.d * s) / 2}" width="${g.box.w * s}" height="${g.box.d * s}" fill="none" stroke="#9e5500" stroke-dasharray="4 2"/>`
+    : ''
+  const text = g.surfaceRule ? 'S–P ' + metres(p.distance, 4) : 'O–P ' + metres(g.radius)
+  const top = Math.max(g.hemisphere ? g.originHeight + g.radius : 1.8, g.centreHeight + g.box.h / 2)
+  const f = Math.min(200 / top, 182 / g.radius),
+    ox = 349,
+    base = 257
+  const h0 = base - g.originHeight * f,
+    px = ox + p.horizontal * f,
+    py = base - p.height * f
+  const halfWidth = Math.min(g.box.w / Math.abs(Math.cos(p.angle)), g.box.d / Math.abs(Math.sin(p.angle))) / 2
+  const left = ox - halfWidth * f,
+    right = ox + halfWidth * f
+  const low = base - (g.centreHeight - g.box.h / 2) * f,
+    high = base - (g.centreHeight + g.box.h / 2) * f
+  const endpoint = ox + (g.radius - p.distance) * f
+  const arc = g.hemisphere
+    ? `<path d="M${ox} ${h0 - g.radius * f} A${g.radius * f} ${g.radius * f} 0 0 1 ${ox + g.radius * f} ${h0}" fill="none" stroke="#98b2cf" stroke-dasharray="4 3"/>`
+    : ''
+  const title = surfaceName(g) + (g.hemisphere ? '' : tr('测量面', '')) + ' · ' + modelWords()[+g.portable]
+  return `<svg viewBox="0 0 618 319" role="img" aria-label="${title}" fill="#214561" font-size="14" text-anchor="middle">
+    <title>${title}</title><text x="309" y="20" font-size="16" font-weight="bold">${title}</text>
+    <g transform="translate(146 161)">
+    <circle r="110" stroke="#74a4db" stroke-width="1.6" fill="#eaf4ff"/>
+    <path d="M-130 0H132M0 126V-125" stroke="#7ea1c0" stroke-dasharray="4 3"/>
+    <text x="134" y="-10">+X</text><text x="25" y="-119">+Y</text>
+    ${device}${box}
+    <path d="M${sx} ${sy}L${toX} ${toY}" stroke="#008475" stroke-width="3"/>
+    ${g.surfaceRule ? `<circle cx="${sx}" cy="${sy}" r="4" fill="#008475"/><text x="${sx + 10}" y="${sy - 6}" font-size="13" fill="#005851">S</text>` : ''}
+    <circle r="4" fill="#008475"/><text x="-11" y="5" font-size="12">O</text>
+    ${g.points.map((q) => `<g data-point="${q.id}" transform="translate(${q.x * s} ${-q.y * s})" style="cursor:pointer"><circle r="12" fill="${q === p ? '#0064cc' : 'white'}" stroke="#3174bd"/><text y="5" fill="${q === p ? 'white' : '#05508a'}">${q.id}</text></g>`).join('')}
+    </g>
+    <text x="146" y="307">${tr('俯视 · 设备正面朝下', 'Plan · front faces −Y')}</text>
+    <path d="M305 ${base}H598 M${ox} ${base}V42 M${ox} ${h0}H575" fill="none" stroke="#879fb2" stroke-dasharray="4 3"/>
+    <rect x="${left}" y="${high}" width="${right - left}" height="${low - high}" rx="5" fill="#cedfee" stroke="#7394b0"/>
+    ${low < base - 1 ? `<path d="M${ox} ${low}V${base}m-23 0h46" stroke-width="5" stroke="#637e98"/>` : ''}
+    ${arc}
+    <path d="M${endpoint} ${h0}L${px} ${py}" fill="none" stroke="#008475" stroke-width="3"/>
+    <circle cx="${ox}" cy="${h0}" r="5" fill="#008475"/><text x="${ox - 11}" y="${h0 - 8}">O</text>
+    ${g.surfaceRule ? `<circle cx="${endpoint}" cy="${h0}" r="4" fill="#008475"/><text x="${endpoint}" y="${h0 - 8}">S</text>` : ''}
+    <path d="M${px} ${py}H577M572 ${py}V${base}m-6 0h12" stroke="#bb6b0a" stroke-width="1.8" fill="none"/>
+    ${
+      g.hemisphere && p.dz > 0.01
+        ? `<path d="M${px} ${py}V${h0}H${ox}" fill="none" stroke="#4979ac" stroke-dasharray="4 3"/>
+    <text x="${(ox + px) / 2}" y="${h0 + 16}" font-size="13" fill="#225981">ρ</text>`
+        : ''
+    }
+    <circle cx="${px}" cy="${py}" r="5" fill="#0064cc"/>
+    <text fill="#0064cc" x="${px}" y="${py - 10}" font-size="15" font-weight="bold">P${p.id}</text>
+    <text transform="translate(591 ${Math.min(209, (base + py) / 2)}) rotate(-90)" fill="#925100">H ${metres(p.height)}</text>
+    <text x="453" y="281" font-weight="bold" fill="#006a61">${text}</text>
+    <text x="453" y="307">${tr('径向剖面 · 地面为零', 'Radial section · floor = 0')}</text></svg>`
+}
+function selectDrawing(view) {
+  const dialog = $('coordinates')
+  dialog.dataset.drawing = view
+  const svg = dialog.querySelector('.diagram svg')
+  if (!svg) return
+  const small = innerWidth < 560
+  const box = view === 'side' ? '295 29 320 291' : '0 29 295 291'
+  svg.setAttribute('viewBox', small ? box : '0 0 618 319')
+  for (const button of dialog.querySelectorAll('[data-projection]')) {
+    button.classList.toggle('on', button.dataset.projection === view)
+    button.setAttribute('aria-pressed', button.dataset.projection === view)
+  }
+}
+function showCoordinates() {
+  const g = layoutNow(),
+    p = selectedPoint(g),
+    dialog = $('coordinates')
+  const prev = dialog.scrollTop
+  dialog.innerHTML = `<form method="dialog"><button>${tr('关闭', 'Close')} ×</button></form>
+    <small>${editionName()} · 6.3.3.2</small>
+    <h2 id="coordinateTitle">${tr('测距基准和逐点高度', 'Distance and height by position')}</h2>
+    <p>${distanceRule(g)}</p>
+    <div class="choices drawingTabs"><button data-projection="plan">${tr('俯视与点号', 'Plan & points')}</button><button data-projection="side">${tr('测距与高度', 'Range & height')}</button></div>
+    <div class="diagram">${planDrawing(g)}</div>
+    <div class="row"><b>${editionRef()}</b><small>${tr('模型坐标，单位 m', 'Model coordinates in m')}</small></div>
+    ${positionTable(g)}
+    <p>${angleNote(g)} ${heightNote(g, p)}</p>
+    <h3>${tr('演示条件', 'Example assumptions')}</h3>
+    <p>${tr('设备外廓宽 × 深 × 高约 ', 'Approximate W × D × H ')}${boxSize(g)}. ${sizeNote(g)}</p>
+    <p>${tr('点号可切换模型。坐标用于布置教学，正式试验按适用版本、专用标准和已确认方案执行。', 'Choose a point to move the microphone. Use the applicable edition, particular standard and verified test plan for testing.')}</p>`
+  selectDrawing(dialog.dataset.drawing || 'side')
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = prev
+}
+function choosePosition(id) {
+  if (lesson !== 6 || !pointIds().includes(id)) return
+  state.point = id
+  activePart = 1
+  refreshStudy()
+}
+function installPositionControls() {
+  window.addEventListener('resize', () => {
+    if ($('coordinates').open) selectDrawing($('coordinates').dataset.drawing)
+  })
+  for (const id of ['plot', 'measurement', 'coordinates'])
+    $(id).onclick = (event) => {
+      if (event.target.dataset.projection) return selectDrawing(event.target.dataset.projection)
+      const target = event.target.closest('[data-point],[data-coordinates]')
+      if (!target) return
+      if (target.hasAttribute('data-coordinates')) return showCoordinates()
+      choosePosition(Number(target.dataset.point))
+      if (id === 'coordinates') showCoordinates()
+    }
+}
+
+</script>
+<script>
+/* Notes are keyed to the selected test edition, independently of the UI locale. */
+let courses, rules, levels
+function refreshEdition() {
+  levels = levelWords()
+  courses = zhCourses.map((c, i) => ({ ...c, ...(isEn ? enCourses[i] : {}) }))
+  rules = zhRules.map((row, i) => {
+    const copy = [...row]
+    if (isEn) [copy[1], copy[5]] = enRules[i]
+    if (edition !== 'yy' && !isEn) {
+      copy[5] = copy[5]
+        .replace('表 1 在 YY PDF 第 11 页。', '')
+        .replace('课件第 38 页编号与 YY 正文不同，此处按正文。', '')
+    }
+    return copy
+  })
+  courses[6] = pressureCourse()
+  if (edition !== 'yy') {
+    for (const i of [0, 2]) {
+      courses[i].why = courses[i].why.map((s) => s.replace('YY 表', 'IEC 表'))
+    }
+  }
+  const spl = rules[8]
+  spl[5] += isH()
+    ? tr(
+        ' 使用 B.1 的 1–10 号点。记录实测半径和 LAFmax，背景按 ISO 3744:2010 §4.2 核查。',
+        ' Use B.1 positions 1–10. Record radius and LAFmax. Review ISO 3744:2010 §4.2 for background.'
+      )
+    : tr(
+        ' 台车类 1、3、5、7 号，离地 1.5 m。便携类 2、4、6、8、10、12 号，以设备几何中心为球心。',
+        ' Use P1, 3, 5 and 7 at 1.5 m for stationary or mobile equipment. Portable units use P2, 4, 6, 8, 10 and 12 centred on the equipment.'
+      ) +
+      (edition === 'yy'
+        ? tr(' 台车圆周从中心轴量 1 m。', ' The cart circle is 1 m from its axis.')
+        : tr(' 台车圆周距表面平均 1 m。', ' For the cart use a mean distance of 1 m from the surfaces.'))
+  if (!isH()) return
+  const extra = (id, zh, en, bodyZh, bodyEn) => [id, tr(zh, en), null, null, '', tr(bodyZh, bodyEn)]
+  rules[7] = extra(
+    '6.3.3.1',
+    '听觉报警信号',
+    'Auditory signals',
+    '检查优先级编码和紧迫性。区分附录 G、经验证的其他技术和表 3、4 信号。按所用路径检查时序、频谱及验证证据。',
+    'Verify priority coding and urgency. Distinguish Annex G, validated alternative technology and Tables 3/4. Check timing, spectrum and validation for the selected route.'
+  )
+  rules[11][5] += tr(
+    ' 分清 DIS 和 DAS，按预期最大负载核对节点传输、传达部件输出和技术报警延迟。',
+    ' Distinguish a DIS from a DAS and verify node delays, communicator output and technical alarms at expected maximum load.'
+  )
+  rules[18] = extra(
+    '6.11',
+    '分布式报警与信息系统',
+    'Distributed alarms and information',
+    '区分 DAS 和 DIS，核对源、集成器、传达部件的连接、传递确认和通信失效时的行为。',
+    'Classify the DAS or DIS and trace connections, delivery confirmation and failure behaviour across source, integrator and communicator.'
+  )
+  rules[19] = extra(
+    '6.12',
+    '报警系统日志',
+    'Alarm system logs',
+    '如配备日志，分别检查操作者日志和责任方日志。核对访问控制、事件和时间、容量、断电保留以及维护信息。',
+    'Distinguish any operator and responsible organization logs. Review access, timestamps, capacity, power loss and service information.'
+  )
+  rules.splice(
+    20,
+    0,
+    extra(
+      '6.13',
+      '报警系统功能',
+      'System functions',
+      '分别确定源、集成器和传达部件。同一设备可承担多个功能，声压测量前先界定传达部件。',
+      'Identify source, integrator and communicator functions. A single unit can perform more than one. Identify the communicator before sound measurement.'
+    )
+  )
+  rules.push(
+    extra(
+      'G',
+      '听觉报警信号',
+      'Auditory signals',
+      'G.1、G.2 对应听觉指针的脉冲群和单脉冲。另查 G.3 的预设指针、听觉图标及组合方式。',
+      'Tables G.1 and G.2 address pointer bursts and pulses. Check G.3 for supplied pointers, then the applicable icons and combinations.'
+    ),
+    extra(
+      'H',
+      '听觉图标验证',
+      'Auditory icon validation',
+      '资料性附录。了解听觉图标验证的受试者、情境和识别表现。',
+      'Informative guidance on participants, use scenarios and identification performance in icon validation.'
+    )
+  )
+  courses[0].setup = [...courses[0].setup]
+  courses[0].setup[1] += tr(
+    ' 结合条款核对操作者位置的替代条件。',
+    ' Verify any applicable operator-position alternative.'
+  )
+  courses[3].setup = [...courses[3].setup, rules[11][5]]
+}
+
+function pressureCourse() {
+  const h = isH(),
+    yy = edition === 'yy'
+  const meter = yy ? 'GB/T 3785.1—2010' : h ? 'IEC 61672-1:2013' : 'IEC 61672-1:2002'
+  const basis = yy ? 'GB/T 3767—2016' : 'ISO 3744:2010'
+  const bg = h
+    ? tr(
+        '按 ISO 3744:2010 §4.2 检查背景噪声，包含信息信号。相对法比较测面和时间平均后的未修正级与相应背景，确认适用的分频带或绝对准则。',
+        'Use ISO 3744:2010 §4.2 including information signals. For the relative criterion compare the uncorrected time and surface average with the corresponding background. Check any applicable band or absolute criteria.'
+      )
+    : tr(
+        '含信息信号的外部 A 计权背景噪声须比测试声级至少低 6 dB。',
+        'Check that A-weighted extraneous noise, including information signals, is at least 6 dB below the test level.'
+      )
+  const setup = [
+    tr(
+      '核实试验场地、反射面、背景和仪器校准。培训使用消声室或半消声室。',
+      'Verify the test environment, reflecting plane, background and calibration. The training examples use anechoic or hemi-anechoic rooms.'
+    ),
+    h
+      ? tr(
+          '确认传达部件，设备落地。两种设备均按 B.1 至少测 1–10 号点，确定 d₀、半径及最小净距。',
+          'Identify the communicator. Set the equipment on the floor. Both devices use at least B.1 positions 1–10. Check d₀, radius and clearance.'
+        )
+      : tr(
+          '按设备类别选 F.1。台车类取 1、3、5、7，便携类取 2、4、6、8、10、12。打开坐标表核对起算点与高度。',
+          'Select F.1 by equipment type. Use 1, 3, 5, 7 for stationary or mobile and 2, 4, 6, 8, 10, 12 for portable. Open the coordinates for origin and height.'
+        ),
+    tr(
+      '使用 ' + meter + ' 的 1 类声级计，最大档依次触发设备提供的高、中、低优先级，再在最小档重复。',
+      'Use a class 1 sound level meter per ' +
+        meter +
+        '. At maximum volume trigger each available high, medium and low condition. Repeat at minimum volume.'
+    ),
+    h
+      ? tr(
+          '逐点记录 A 计权、F 时间计权的最大声级 LAFmax。使用附录 G 听觉指针时，还要用示波器等确认驱动信号没有削顶。',
+          'Record LAFmax at each position using A frequency weighting and Fast time weighting. For Annex G pointers also check the drive signal for clipping with a scope or equivalent.'
+        )
+      : tr(
+          '核实脉冲群读数的 C.3 修正，或记录连续试验脉冲、无间隔连续脉冲群的使用情况。',
+          'Verify the C.3 correction for burst indications or document the use of a continuous pulse or continuous sequence with zero spacing.'
+        ),
+    bg,
+    tr(
+      '按 ' + basis + ' §8.2.2 处理测面平均，核对高、中优先级声明范围，记录信息信号区分方法。',
+      'Apply ' +
+        basis +
+        ' §8.2.2 to the surface average. Compare declared high and medium ranges. Check that information signals can be distinguished.'
+    )
+  ]
+  return {
+    ...zhCourses[6],
+    room: tr('声压级测量区', 'Sound level lab'),
+    parts: [
+      [
+        tr('被测设备', 'Equipment'),
+        tr(
+          '台车式超声仪、便携监护仪。核对几何基准。',
+          'Ultrasound cart and portable monitor. Identify the datum.'
+        )
+      ],
+      [
+        tr('1 类声级计', 'Class 1 meter'),
+        tr(
+          '话筒的参考点 P 对准测点。确认参考方向、量程和校准。图中以防风罩中心示意。',
+          'Align microphone reference P with the selected point. Check orientation, range and calibration. The centre of the windscreen represents P.'
+        ) + (h ? tr(' 使用 A、F，记录 LAFmax。', ' Use A and Fast and record LAFmax.') : '')
+      ],
+      [
+        tr('测量面', 'Surface'),
+        tr(
+          '点编号查看逐点高度。俯视核对方位，再回斜视核对地面基准。',
+          'Choose a number to read its height. Use Top for bearings and Home to check floor height.'
+        )
+      ]
+    ],
+    setup,
+    why: [
+      tr(
+        '外壳、开孔和安装方向改变声辐射。一个方向的声级不能代表整个测面。',
+        'Enclosure, openings and mounting affect radiation. A single direction cannot represent a surface.'
+      ),
+      tr(
+        '声级以分贝表示。等权练习先将各点声级转成能量比，再求平均并取对数。正式处理还需按适用条件评价背景和环境。',
+        'For equal weights convert dB to energy ratios, average, then return to dB. Apply required background and environment procedures separately.'
+      ),
+      bg
+    ],
+    fault: h
+      ? [
+          tr('把台车放在 1 m 半球内，外壳离测面很近。', 'A cart almost touches a 1 m hemisphere.'),
+          tr('先查哪一项？', 'What comes first?'),
+          tr(
+            ['界定传达部件，计算 d₀ 和净距', '保留 1 m 并少测几个点'],
+            ['Identify the communicator, d₀ and clearance', 'Keep 1 m and omit some points']
+          ),
+          0,
+          tr(
+            '大型传达部件要核对整个半球的净距。',
+            'A large communicator needs a clearance check over the whole hemisphere.'
+          ),
+          tr(
+            '按增大半径序列选合适档，重新定位全部十点，记录实际半径并复测。',
+            'Choose the suitable larger radius, reposition all ten microphones, record the radius and repeat.'
+          )
+        ]
+      : [
+          tr('最小档测得声级只高于背景 4 dB。', 'Minimum volume is only 4 dB above background.'),
+          tr('如何处理？', 'How do you proceed?'),
+          tr(
+            ['降低背景并复测', '沿用最大档的差值'],
+            ['Reduce background and repeat', 'Use the maximum-volume margin']
+          ),
+          0,
+          tr('信号越弱，背景影响越大。', 'Background contributes more as the signal falls.'),
+          tr(
+            '排查背景和信息信号，固定工况，记录背景并逐点重测。',
+            'Check noise and information signals. Hold conditions fixed, document background and retest each position.'
+          )
+        ],
+    fields: tr(
+      ['报警状态', '实设档位', '点号', '逐点声级', '测面平均', '备注'],
+      ['Alarm condition', 'Volume setting', 'Position', 'Point level', 'Surface average', 'Remarks']
+    )
+  }
+}
+
+const isPointer = () => isH() && lesson === 1 && state.program === 1
+function pulseSpec(level) {
+  if (isPointer())
+    return {
+      td: [
+        [25, 75],
+        [90, 200],
+        [400, 600]
+      ][level],
+      gap: level ? [50, 100] : [12, 50],
+      factor: 4,
+      middle: 400,
+      peaks: 5,
+      table: 'G.1 / G.2'
+    }
+  return {
+    td: level ? [125, 250] : [75, 200],
+    gap: level ? [125, 250] : [50, 125],
+    factor: 2,
+    middle: 600,
+    peaks: 4,
+    table: tr('表 3、4', 'Tables 3 & 4')
+  }
+}
+function resetPulse() {
+  const p = pulseSpec(state.level)
+  state.ms = isPointer() ? [50, 150, 500][state.level] : 150
+  state.gap = isPointer() ? (state.level ? 75 : 30) : state.level ? 175 : 100
+  state.rise = 20
+  state.fall = isPointer() ? 5 : 15
+}
+function burstCourse() {
+  const c = courses[1]
+  if (!isH()) return c
+  const ptr = isPointer()
+  const timing = ptr
+    ? tr(
+        'G.1 的高优先级 x 为 12–50 ms，3、8 后为 4x + td，5 后为 0.15–0.65 s 且须大于前述长间隔。中、低的 y 为 50–100 ms。核对群内变化、跨级 td 和群间期。',
+        'In G.1, high priority x is 12–50 ms. After pulses 3 and 8 allow 4x + td. After 5 allow 0.15–0.65 s, longer than those gaps. Medium and low y is 50–100 ms. Compare durations across priorities and check variation and interburst intervals.'
+      )
+    : tr(
+        '表 3 高优先级 10 个脉冲，x 为 50–125 ms，3、8 后为 2x + td，5 后为 0.35–1.30 s。中优先级 3 个，低优先级 1 或 2 个。y 为 125–250 ms，中 td+y ≥ 高 td+x。',
+        'Table 3 uses 10 high pulses, x of 50–125 ms, 2x + td after 3 and 8 and 0.35–1.30 s after 5. Medium has 3 pulses, low 1 or 2. y is 125–250 ms. Check medium td+y ≥ high td+x.'
+      )
+  const n = ptr ? 5 : 4
+  const freq = tr(
+    '在 150–4000 Hz 找至少 ' +
+      n +
+      ' 个峰，最强的 ' +
+      n +
+      ' 个频率分量中至少一个位于 150–1000 Hz。检查上升沿机械噪声和下降沿重叠。最强四分量相差宜在 15 dB 内。',
+    'Find at least ' +
+      n +
+      ' peaks in 150–4,000 Hz. At least one of the strongest ' +
+      n +
+      ' must lie in 150–1,000 Hz. Check mechanical noise and overlap. The four strongest should be within 15 dB of each other.'
+  )
+  return {
+    ...c,
+    table: ptr ? '6.3.3.1 · G.1 / G.2' : '6.3.3.1 · 3 / 4',
+    setup: [
+      tr(
+        '确认传达部件和信号集，区分附录 G、已验证的其他技术与表 3、4。选择实际适用的路径。',
+        'Identify the communicator and signal set. Distinguish Annex G, validated alternatives and Tables 3/4. Select the applicable route.'
+      ),
+      ...c.setup.slice(1, 3),
+      tr(
+        '在 1 m 或预期操作者位置核对声学频率分量，另记 tb。使用附录 G 原配声音文件时按条款核实时序测试范围，仍需检查适用的听觉指针声学要求。',
+        'Check frequency components at 1 m or the intended operator position. Log tb separately. For supplied Annex G sound files, check the reduced timing scope and applicable pointer acoustics.'
+      )
+    ],
+    why: [
+      c.why[0],
+      timing +
+        tr(
+          ' 核对 td、x、y 群内变化 ±20% 的限制。',
+          ' Check the ±20% within-burst variation limits on td, x and y.'
+        ),
+      freq
+    ]
+  }
+}
+function currentCourse() {
+  return lesson === 1 ? burstCourse() : courses[lesson]
+}
+function recordHint(i) {
+  if (i === 6)
+    return (
+      (isH()
+        ? tr(
+            'TRF 60601-1-8H 的 6.3.3.2 指向 ISO 3744 图及表 B.1。两种设备均使用 1–10 号。',
+            'TRF 60601-1-8H, 6.3.3.2 refers to ISO 3744 Figure and Table B.1. Both devices use positions 1–10.'
+          )
+        : tr(
+            '2012 版英文记录按设备分类引用 ISO 3744 表 F.1。YY 和 IEC 2.1 的圆周测距起算方式不同。',
+            'The 2012 worksheet selects F.1 positions by equipment type. YY and IEC 2.1 define the circular distance differently.'
+          )) +
+      tr(
+        ' 关联报警状态、实际音量档位、点号、逐点测量值、测面平均及备注。',
+        ' Link each condition to the actual setting, position, reading, surface average and remarks.'
+      )
+    )
+  if (i === 1)
+    return isH()
+      ? tr(
+          'TRF H 的表 3、4 路径与 G.1、G.2 听觉指针分别记录。采用 G.3 预设文件时另核适用测试范围。',
+          'Keep the Tables 3/4 and G.1/G.2 pointer records separate. Confirm applicable tests for G.3 supplied files.'
+        )
+      : tr(
+          '逐个记录 td 和相邻 ts，另列群间期与频谱证据。',
+          'Record each td and adjacent ts, plus interburst timing and spectral evidence.'
+        )
+  return ''
+}
 
 </script>
 <script>
@@ -2324,8 +4120,12 @@ function createInstruments(kit, live) {
       ctx.fillRect(0, 614, 960, 46)
       ctx.font = '24px "Microsoft YaHei UI",sans-serif'
       ctx.fillStyle = '#d8eff5'
-      ctx.fillText(remote ? '远端显示   /   示意' : '成人    /    模拟', 19, 646)
-      ctx.fillText(remote ? '网络节点 B' : status, 670, 646)
+      ctx.fillText(
+        remote ? tr('远端显示   /   示意', 'REMOTE  /  DEMO') : tr('成人    /    模拟', 'ADULT  /  DEMO'),
+        19,
+        646
+      )
+      ctx.fillText(remote ? tr('网络节点 B', 'NODE B') : status, 670, 646)
       map.needsUpdate = true
       return true
     }
@@ -2344,7 +4144,10 @@ function createInstruments(kit, live) {
       const legend = texture(320, 88)
       const panelText = panel(unit, [-0.011, -0.131, 0.093], [0.122, 0.032], legend, true)
       panelText.userData.part = 2
-      const words = lesson === 4 ? ['正常', '暂停', '关闭', '确认'] : ['菜单', '记录', '复位', '设置']
+      const words =
+        lesson === 4
+          ? tr(['正常', '暂停', '关闭', '确认'], ['ON', 'PAUSE', 'OFF', 'ACK'])
+          : tr(['菜单', '记录', '复位', '设置'], ['MENU', 'LOG', 'RESET', 'SET'])
       for (let i = 0; i < 4; i++) {
         const label = texture(96, 92, (ctx, p) => p.label(words[i], 6, 61, 41, 'white'))
         const face = panel(unit, [0.183, 0.094 - i * 0.033, 0.092], [0.019, 0.018], label)
@@ -2356,8 +4159,10 @@ function createInstruments(kit, live) {
         keys.forEach((mesh, i) => (mesh.material = paint(index === i ? (i ? 0xc66c13 : 0x00817e) : 0x49627c)))
         const text =
           lesson === 4
-            ? ['正常报警', '声音暂停', '声音关闭', '已确认 A'][state.mode]
-            : ['事件存在', '事件消失', '复位操作'][state.event]
+            ? tr(['正常报警', '声音暂停', '声音关闭', '已确认 A'], ['ACTIVE', 'PAUSE', 'OFF', 'ACK A'])[
+                state.mode
+              ]
+            : tr(['事件存在', '事件消失', '复位操作'], ['EVENT', 'CLEAR', 'RESET'])[state.event]
         const ctx = legend.image.getContext('2d')
         const p = EMCLab.panelTools(ctx)
         p.round(0, 0, 320, 88, 12, '#253c52')
@@ -3092,13 +4897,15 @@ function buildAlarmBench(kit, live, instruments, marks) {
 <script>
 /* Cutaway acoustic room. The course photo shows alternating pairs of
  * sound-absorbing wedges, not the pyramidal RF absorbers in the EMC room. */
-function acousticRoom(kit, live) {
+function acousticRoom(kit, live, wide = false) {
   const { T, group, block, bar, texture, panel, ink, alloy, steel, paint, assets } = kit
   const root = group(kit.root, 'room shell', [0, 0, 0])
   root.userData.environment = true
-  const size = 3.96
-  const height = 2.64
-  const cell = size / 9
+  const columns = wide ? 15 : 9
+  const rows = wide ? 9 : 6
+  const cell = 0.44
+  const size = columns * cell
+  const height = rows * cell
   const floor = assets.ground([size, 0.078, size], cell * 2)
   floor.position.y = -0.039
   floor.name = 'EMC Atlas · metal panels'
@@ -3185,15 +4992,15 @@ function acousticRoom(kit, live) {
     wall.rotation.y = (side * Math.PI) / 2
     walls.push(wall)
     block(wall, [0, height / 2, -size / 2], [size, 0.001 + height, 0.072], 0x3e536c)
-    const batch = new T.InstancedMesh(wedge, foam, 9 * 6 * 2)
+    const batch = new T.InstancedMesh(wedge, foam, columns * rows * 2)
     const dummy = new T.Object3D()
     let n = 0
-    for (let col = 0; col < 9; col++)
-      for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < columns; col++)
+      for (let row = 0; row < rows; row++) {
         if (!side && (col === 1 || col === 2) && row < 5) continue
         const horizontal = (col + row + side) % 2
         for (const sign of [-1, 1]) {
-          const x = cell * (col - 4 + (horizontal ? 0 : sign * 0.244))
+          const x = cell * (col - (columns - 1) / 2 + (horizontal ? 0 : sign * 0.244))
           const y = cell * (row + 0.5 + (horizontal ? sign * 0.244 : 0))
           dummy.position.set(x, y, -size / 2 + 0.036)
           dummy.rotation.z = horizontal ? Math.PI / 2 : 0
@@ -3227,7 +5034,7 @@ function acousticRoom(kit, live) {
     )
     strip.castShadow = false
     if (!side) {
-      const door = group(wall, 'acoustic door', [-2.5 * cell, 0, -size / 2 + 0.136])
+      const door = group(wall, 'acoustic door', [2 * cell - size / 2, 0, -size / 2 + 0.136])
       block(door, [0, 1.09, 0], [cell * 2, 2.18, 0.142], ink, 0.011)
       block(door, [0, 1.09, 0.073], [0.797, 2.08, 0.044], paint(0xa7b7c3, 0.27, 0.54), 0.008)
       block(door, [0, 1.1, 0.096], [0.714, 1.965, 0.025], 0xd1dce2, 0.01)
@@ -3717,7 +5524,7 @@ function ultrasoundDisplay(kit, colour) {
 
 </script>
 <script>
-/* Numbering follows the training diagram. PDF table coordinates prevail. */
+/* Scene and worksheet use the same selected edition and datum. */
 function buildAcousticLab(kit, live, instruments, marks) {
   const {
     T,
@@ -3746,11 +5553,12 @@ function buildAcousticLab(kit, live, instruments, marks) {
   const capture = lesson === 1
   const portable = !capture && state.kind === 1
   const array = !capture && state.array
-  const y = portable ? 0.82 : 1.5
-  acousticRoom(kit, live)
+  const layout = capture ? null : layoutNow()
+  const y = layout?.originHeight ?? 1.5
+  acousticRoom(kit, live, layout?.large)
   function mountedMonitor() {
     const pole = group(root, 'height-adjustable support', [0, 0, 0])
-    const top = y - 0.185
+    const top = y - (capture ? 0.185 : layout.box.h / 2)
     // The reference origin stays at the EUT centre as the mount height changes.
     block(pole, [0, top - 0.021, 0], [0.521, 0.042, 0.299], ink, 0.008)
     block(pole, [0, top - 0.006, 0], [0.531, 0.012, 0.308], alloy, 0.005)
@@ -3767,10 +5575,23 @@ function buildAcousticLab(kit, live, instruments, marks) {
         bar(pole, [x, 0.078, z], [x, 0.086, z], 0.018, alloy, 0.018, 6)
       }
     contact(pole, [0, 0.002, 0], 1.06, 0.83, 0.48)
-    return monitor(root, [0, y, 0])
+    return capture ? monitor(root, [0, y, 0]) : centredMonitor()
+  }
+  function centredMonitor() {
+    // The bare unit includes knobs and feet. Exclude its stand and shadows.
+    const centre = group(root, 'portable reference', [0, y, 0], 0)
+    const device = monitor(centre, [0, 0, 0])
+    const box = new T.Box3()
+    device.updateWorldMatrix(true, true)
+    device.traverse((item) => {
+      if (item.isMesh && !item.userData.overlay) box.expandByObject(item, true)
+    })
+    const shift = box.getCenter(new T.Vector3()).sub(vec(0, y, 0))
+    for (const child of device.children) child.position.sub(shift)
+    return device
   }
   const cart = !portable && !capture
-  const eut = cart ? buildUltrasoundCart(kit) : mountedMonitor()
+  const eut = cart ? buildUltrasoundCart(kit) : layout?.b ? centredMonitor() : mountedMonitor()
   if (cart) {
     tag(0, '台车式超声仪', [0, 1.7, -0.16], [-60, -43])
     marks.views.set(0, { target: [0, 0.88, 0], height: 2.14, width: 1.25, yaw: -0.55, pitch: 0.215 })
@@ -3804,11 +5625,28 @@ function buildAcousticLab(kit, live, instruments, marks) {
   windscreen.bumpMap = windscreen.map
   windscreen.bumpScale = 0.0008
 
-  function soundMeter(pos, parent = root) {
+  function soundMeter(pos, parent = root, reach = 0) {
     const meter = group(parent, 'class 1 sound level meter', pos, 1)
     const unit = group(meter, 'offset grip', [-0.015, 0, 0])
-    const height = pos[1] - 0.459
-    tripod(parent, [pos[0], 0, pos[2]], height, Math.min(0.269, height * 0.55), 1)
+    const low = pos[1] < 0.62
+    const height = pos[1] - (low ? 0.062 : 0.459)
+    const mountZ = pos[2] + (low ? 0.39 : reach)
+    tripod(parent, [pos[0], 0, mountZ], height, Math.min(0.269, height * 0.55), 1)
+    if (reach) {
+      // Position 10 is nearly overhead. Keep the stand and its feet outside
+      // the equipment footprint and reach inward with a counterweighted boom.
+      const boom = group(parent, 'overhead microphone boom', [0, height, 0], 1)
+      bar(boom, [0, 0, 0], [0, 0, reach + 0.21], 0.015, steel)
+      bar(boom, [0, 0, reach + 0.14], [0, 0, reach + 0.29], 0.041, rubber)
+      bar(boom, [-0.043, 0, reach], [0.043, 0, reach], 0.038, ink)
+      bar(boom, [0, 0, reach * 0.48], [0, 0, reach * 0.54], 0.02, teal)
+      bar(boom, [0, -0.23, reach], [0, 0, reach * 0.5], 0.009, alloy)
+    }
+    if (low) {
+      // A short horizontal cradle keeps the casing clear of the floor.
+      unit.rotation.x = -Math.PI / 2
+      block(meter, [0, -0.046, 0.39], [0.118, 0.032, 0.093], rubber, 0.008)
+    }
     bar(unit, [0, -0.46, 0], [0, -0.403, 0], 0.022, steel)
     block(unit, [0, -0.411, 0], [0.13, 0.034, 0.104], rubber, 0.009)
     const profile = new T.Shape()
@@ -3914,7 +5752,7 @@ function buildAcousticLab(kit, live, instruments, marks) {
     const pos = [source[0], source[1], source[2] + 1]
     const output = soundMeter(pos)
     captureCart(output)
-    measure(source, pos, '1 m 示意', [28, 7])
+    measure(source, pos, tr('1 m 示意', '1 m example'), [28, 7])
     tag(1, '测量话筒', pos, [-49, -29])
     aim(0, [source[0] - 0.07, source[1] + 0.042, source[2]], 0.449, 0.46, 0.14)
     aim(1, [pos[0], pos[1] - 0.183, pos[2]], 0.67, 0.15, 0.14)
@@ -3922,17 +5760,12 @@ function buildAcousticLab(kit, live, instruments, marks) {
     return
   }
 
+  const { radius: r, hemisphere, points: positions } = layout
   const bearing = (angle, elevation = 0) => [
-    Math.cos(angle) * Math.cos(elevation),
-    y + Math.sin(elevation),
-    -Math.sin(angle) * Math.cos(elevation)
+    r * Math.cos(angle) * Math.cos(elevation),
+    y + r * Math.sin(elevation),
+    -r * Math.sin(angle) * Math.cos(elevation)
   ]
-  const positions = pointIds().map((id) => {
-    const high = id > 8
-    const angle = high ? Math.PI / 8 + ((id - 9) * Math.PI) / 2 : ((id - 1) * Math.PI) / 4
-    const pos = bearing(angle, high ? Math.PI / 4 : 0)
-    return { id, angle, pos }
-  })
   const support = group(root, 'measurement structure', [0, 0, 0], 2)
   // Isolate the EUT only for the equipment close-up. Return the assembly
   // unchanged in the measurement view, including the selected microphone.
@@ -3944,19 +5777,41 @@ function buildAcousticLab(kit, live, instruments, marks) {
   const guides = new Map()
   const dots = new Map()
   arc((t) => bearing(2 * Math.PI * t))
-  if (portable) {
+  if (hemisphere) {
     for (let i = 0; i < 4; i++) arc((t) => bearing((Math.PI * i) / 4, t * Math.PI))
-  } else {
-    const vertical = measure([-1.238, 0, 0], [-1.238, y, 0], '1.5 m', [-28, 0])
-    const leader = marks.dashed([-1.238, y, 0], [-1, y, 0], 0x1a818e)
-    live.camera.push((camera) => {
-      vertical.visible = leader.visible = !camera.isOrthographicCamera
-    })
   }
+  if (layout.surfaceRule) {
+    const w = layout.box.w / 2,
+      d = layout.box.d / 2
+    const outline = [
+      [-w, y, -d],
+      [w, y, -d],
+      [w, y, d],
+      [-w, y, d],
+      [-w, y, -d]
+    ]
+    for (let j = 1; j < outline.length; j++) marks.dashed(outline[j - 1], outline[j], 0x996300)
+  }
+  marks.dashed([0, 0, 0], [0, y + 0.22, 0], 0x095f83)
+  const heights = new Map()
+  const stubs = new Map()
+  const ground = new Map()
+  live.camera.push((camera) => {
+    const p = positions.find((p) => p.id === state.point)
+    if (hemisphere && p) {
+      const caption = camera.isOrthographicCamera ? 'ρ ' + metres(p.horizontal) : 'O–P ' + metres(r)
+      guides.get(p.id)?.setCaption(caption)
+    }
+    for (const [id, guide] of heights) {
+      const visible = !camera.isOrthographicCamera && id === state.point
+      guide.visible = visible
+      ground.get(id).visible = visible
+    }
+  })
 
   // The optional frame is one possible fixture, not a mandated set of stands.
   function arrayFrame() {
-    const radius = 1.174
+    const radius = r + 0.174
     const rail = (angle, t) => [
       radius * Math.cos(angle) * Math.cos(t),
       y + radius * Math.sin(t),
@@ -3964,14 +5819,15 @@ function buildAcousticLab(kit, live, instruments, marks) {
     ]
     const hoop = Array.from({ length: 97 }, (_, i) => rail((i * Math.PI) / 48, 0))
     route(support, hoop, 0.01, steel, 'mounting hoop')
-    if (portable) {
-      // Eight half ribs terminate in sockets on a single crown.
+    if (hemisphere) {
+      // Each non-equatorial receiver has its own rib.
+      // The half ribs terminate in sockets on a single crown.
       const crown = y + radius
       bar(support, [0, crown - 0.023, 0], [0, crown + 0.015, 0], 0.074, ink, 0.074, 32)
       bar(support, [0, crown + 0.015, 0], [0, crown + 0.023, 0], 0.055, alloy, 0.055, 32)
       bar(support, [0, crown + 0.023, 0], [0, crown + 0.029, 0], 0.011, steel, 0.011, 6)
-      for (let i = 0; i < 8; i++) {
-        const angle = (i % 2 ? Math.PI / 4 : Math.PI / 8) + (Math.floor(i / 2) * Math.PI) / 2
+      const angles = new Set(positions.map((p) => p.angle))
+      for (const angle of angles) {
         const arcPts = Array.from({ length: 29 }, (_, j) => rail(angle, ((Math.PI / 2 - 0.052) * j) / 28))
         route(support, arcPts, 0.008, alloy, 'microphone arc')
         ball(support, arcPts[0], 0.021, ink)
@@ -3986,9 +5842,11 @@ function buildAcousticLab(kit, live, instruments, marks) {
       block(support, [x, 0.026, z], [0.166, 0.046, 0.126], ink, 0.009)
       contact(support, [x, 0.002, z], 0.31, 0.27)
     }
-    for (const { id, pos, angle } of positions) {
+    for (const { id, pos, angle, elevation } of positions) {
       const receiver = group(support, 'array microphone ' + id, [0, 0, 0], 1)
-      const offset = vec(...pos).sub(vec(0, y, 0))
+      const offset = vec(...pos)
+        .sub(vec(0, y, 0))
+        .normalize()
       const at = (r) =>
         offset
           .clone()
@@ -3997,13 +5855,13 @@ function buildAcousticLab(kit, live, instruments, marks) {
           .toArray()
       const joint = at(radius)
       bar(receiver, pos, joint, 0.012, steel)
-      collars.set(id, bar(receiver, at(1.06), at(1.114), 0.016, teal))
-      bar(receiver, at(1.135), at(1.2), 0.021, ink)
-      bar(receiver, at(1.2), at(1.221), 0.012, steel, 0.008)
+      collars.set(id, bar(receiver, at(r + 0.06), at(r + 0.114), 0.016, teal))
+      bar(receiver, at(r + 0.135), at(r + 0.2), 0.021, ink)
+      bar(receiver, at(r + 0.2), at(r + 0.221), 0.012, steel, 0.008)
       ball(receiver, pos, 0.049, windscreen).name = 'microphone centre'
       receiver.userData.point = id
       // Strain relief and a short service loop into the tubular support.
-      const along = (t) => (id > 8 ? rail(angle, Math.PI / 4 - t) : rail(angle + t, 0))
+      const along = (t) => (elevation > 0 ? rail(angle, elevation - t) : rail(angle + t, 0))
       const end = along(0.135)
       const normal = vec(...end)
         .sub(vec(0, y, 0))
@@ -4017,20 +5875,34 @@ function buildAcousticLab(kit, live, instruments, marks) {
       const mid = vec(...along(0.068))
         .addScaledVector(normal, 0.13)
         .toArray()
-      route(receiver, [at(1.218), at(1.265), mid, port(0.087), port(0.05), port(0.03)], 0.004, 'signal')
+      route(
+        receiver,
+        [at(r + 0.218), at(r + 0.265), mid, port(0.087), port(0.05), port(0.03)],
+        0.004,
+        'signal'
+      )
     }
   }
 
   if (array) arrayFrame()
-  for (const { id, pos } of positions) {
+  for (const { id, pos, from, distance, height, angle } of positions) {
     const dot = point(id, pos, !array)
-    guides.set(id, measure([0, y, 0], pos, id > 8 ? '球面半径 1 m' : 'r = 1 m', [0, 29]))
+    const ruler = layout.surfaceRule ? 'S–P ' + metres(distance, 4) : 'O–P ' + metres(r)
+    guides.set(id, measure(from, pos, ruler, [0, 28], 'radius'))
+    if (layout.surfaceRule) stubs.set(id, marks.dashed(layout.origin, from, 0x9a5700))
+    const runout = layout.b && id === 10 ? (layout.large ? 0.71 : 0.34) : 0.19
+    const a = pos[0] + runout * Math.cos(angle),
+      b = pos[2] - runout * Math.sin(angle)
+    const atHeight = [a, height, b]
+    ground.set(id, marks.dashed(atHeight, pos, 0x905300))
+    heights.set(id, measure([a, 0, b], atHeight, 'H ' + metres(height), [26, 0], 'height'))
     if (!array) {
       dots.set(id, dot)
       const h = pos[1]
       if (!rigs.has(h)) {
         const rig = group(support, 'mobile stand', [0, 0, 0], 1)
-        soundMeter([0, h, 0], rig)
+        const reach = layout.b && id === 10 ? (layout.large ? 1.13 : 0.68) : 0
+        soundMeter([0, h, 0], rig, reach)
         rigs.set(h, rig)
       }
     }
@@ -4048,23 +5920,26 @@ function buildAcousticLab(kit, live, instruments, marks) {
     }
     for (const [id, dot] of dots) dot.visible = id !== selected.id
     for (const [id, guide] of guides) guide.visible = id === selected.id
+    for (const [id, stub] of stubs) stub.visible = id === selected.id
     for (const [id, collar] of collars) collar.material = paint(id === selected.id ? 0xf8af26 : teal)
     // Read the sound meter from outside the circle, even at the far point.
     aim(
       1,
-      [sx, sy - (array ? 0 : 0.194), sz],
+      [sx, sy - (array ? 0 : sy < 0.62 ? 0.025 : 0.194), sz],
       array ? 0.472 : 0.659,
       array ? outside - 0.96 : outside + 0.168,
-      array ? 0.32 : 0.14
+      array ? 0.32 : sy < 0.62 ? 0.8 : 0.14
     )
   })
-  aim(2, [0, y + (portable ? 0.305 : 0), 0], portable ? 2.28 : 2.45, 0.55, 0.82)
+  const high = hemisphere ? y + r : 1.8
+  const mid = high / 2
+  aim(2, [0, hemisphere ? y + 0.3 * r : y, 0], 2.48 * r, 0.55, 0.82)
   frame({
-    target: [0, portable ? 0.904 : 1.036, 0],
+    target: [0, mid, 0],
     yaw: portable ? 0.56 : -0.46,
     pitch: portable ? 0.44 : 0.35,
-    height: portable ? 2.825 : 2.89,
-    width: 3.45
+    height: Math.max(2.8, high * 1.37, r * 2.4),
+    width: 3.4 * r
   })
 }
 
@@ -4113,7 +5988,11 @@ function createLabMarkers(kit, onPick) {
     leaders.append(connector, dot)
     if (type !== 'dimension') {
       element.type = 'button'
-      if (pointId) element.setAttribute('aria-label', '选择 ' + pointId + ' 号测点')
+      if (pointId)
+        element.setAttribute(
+          'aria-label',
+          tr('选择 ' + pointId + ' 号测点', 'Select microphone position ' + pointId)
+        )
       element.onclick = () => onPick(part, pointId)
     }
     host.append(element)
@@ -4121,18 +6000,53 @@ function createLabMarkers(kit, onPick) {
     entries.push(entry)
     return entry
   }
-  function measure(a, b, text, offset) {
+  function measure(a, b, text, offset, style) {
     const start = vec(...a),
       end = vec(...b),
       mid = start.clone().lerp(end, 0.5)
-    const up = Math.abs(start.y - end.y) > 0.7 ? [1, 0, 0] : [0, 1, 0]
+    const up = Math.abs(start.y - end.y) > 0.7 || style === 'height' ? [1, 0, 0] : [0, 1, 0]
     const guide = group(layer, 'dimension ' + text, [0, 0, 0])
     line([a, b], 0x08718d, 0, 0, guide)
     for (const p of [start, end]) {
       const d = vec(...up).multiplyScalar(0.039)
       line([p.clone().sub(d).toArray(), p.clone().add(d).toArray()], 0x08718d, 0, 0, guide)
     }
-    makeLabel(text, mid.toArray(), offset, null, 'dimension').guide = guide
+    const mark = makeLabel(text, mid.toArray(), offset, null, 'dimension')
+    mark.guide = guide
+    guide.setCaption = (caption) => {
+      if (mark.element.textContent !== caption) {
+        mark.element.textContent = caption
+        mark.width = mark.height = 0
+      }
+    }
+    if (style) {
+      // A projected centreline remains visible through the case. End caps
+      // coincide with the physical reference and the diaphragm, not the label.
+      const group = document.createElementNS(ns, 'g')
+      group.setAttribute('class', 'ruler ' + style)
+      group.innerHTML = '<path class="halo"/><path/><circle r="5"/><circle r="4"/>'
+      if (style === 'radius') {
+        const drawOrigin = (point, letter) => {
+          const badge = document.createElementNS(ns, 'g')
+          badge.setAttribute('class', 'datumBadge')
+          badge.innerHTML = '<circle r="9"/><text y="3.6">' + letter + '</text>'
+          group.append(badge)
+          return { point, badge }
+        }
+        const datum = text.startsWith('S') ? 'S' : 'O'
+        mark.origins = [drawOrigin(start, datum)]
+        if (datum === 'S') {
+          const axis = vec(0, start.y, 0)
+          mark.origins.push(drawOrigin(axis, 'O'))
+          mark.extension = document.createElementNS(ns, 'path')
+          mark.extension.setAttribute('class', 'extension')
+          group.insertBefore(mark.extension, group.querySelector('.datumBadge'))
+        }
+      }
+      leaders.prepend(group)
+      mark.ruler = { group, start, end }
+      mark.element.classList.add(style)
+    }
     return guide
   }
   function point(id, pos, showDot) {
@@ -4145,7 +6059,7 @@ function createLabMarkers(kit, onPick) {
     return dot
   }
   function tag(part, text, pos, offset) {
-    makeLabel(text, pos, offset, part, 'component')
+    makeLabel(modelTerm(text), pos, offset, part, 'component')
   }
   function aim(id, pos, height, yaw, pitch) {
     views.set(id, { target: pos, height, width: height * 1.24, yaw, pitch })
@@ -4163,8 +6077,8 @@ function createLabMarkers(kit, onPick) {
     if (!enabled) return
     const small = w < 460 || h < 300
     const pad = 7,
-      top = 41,
-      bottom = 32
+      top = Math.max(41, $('sceneTools').offsetHeight + 10, $('method').offsetHeight + 10),
+      bottom = Math.max(38, $('modelTools').offsetHeight + 9)
     const clamp = T.MathUtils.clamp
     const rects = []
     const projected = []
@@ -4184,8 +6098,38 @@ function createLabMarkers(kit, onPick) {
         y > h
       element.hidden = hidden
       connector.style.display = dot.style.display = hidden ? 'none' : ''
+      if (mark.ruler) {
+        const { group, start, end } = mark.ruler
+        group.style.display = hidden ? 'none' : ''
+        if (!hidden) {
+          const xy = (v) => {
+            const q = v.clone().project(camera)
+            return [((q.x + 1) * w) / 2, ((1 - q.y) * h) / 2]
+          }
+          const a = xy(start),
+            b = xy(end)
+          for (const part of group.querySelectorAll('path:not(.extension)'))
+            part.setAttribute('d', 'M' + a + 'L' + b)
+          for (const { point, badge } of mark.origins || []) {
+            const [x, y] = xy(point)
+            badge.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
+          }
+          if (mark.extension) {
+            const o = xy(mark.origins[1].point)
+            mark.extension.setAttribute('d', 'M' + o + 'L' + a)
+            const crowded = Math.hypot(o[0] - a[0], o[1] - a[1]) < 21
+            mark.origins[1].badge.style.display = crowded ? 'none' : ''
+          }
+          ;[a, b].forEach(([x, y], i) => {
+            const circle = group.children[i + 2]
+            circle.setAttribute('cx', x)
+            circle.setAttribute('cy', y)
+          })
+        }
+      }
       if (hidden) return
       if (type !== 'dimension') {
+        if (element.classList.contains('active') !== selected) mark.width = mark.height = 0
         element.classList.toggle('active', selected)
         element.setAttribute('aria-pressed', String(selected))
       }
@@ -4198,6 +6142,15 @@ function createLabMarkers(kit, onPick) {
     // Reserve exact screen positions of small physical pickups before laying out text.
     for (const e of projected)
       if (e.type !== 'dimension') rects.push({ left: e.x - 8, top: e.y - 8, right: e.x + 8, bottom: e.y + 8 })
+    for (const e of projected)
+      if (e.ruler) {
+        for (const { point } of e.origins || [{ point: e.ruler.start }]) {
+          const p = point.clone().project(camera)
+          const x = ((1 + p.x) * w) / 2,
+            y = ((1 - p.y) * h) / 2
+          rects.push({ left: x - 10, top: y - 10, right: x + 10, bottom: y + 10 })
+        }
+      }
     if (previousWidth !== w) {
       for (const mark of entries) {
         mark.width = mark.height = 0
@@ -4222,7 +6175,12 @@ function createLabMarkers(kit, onPick) {
       ]
       for (let r = 1; r <= 4; r++) {
         for (const side of [-1, 1])
-          shifts.push([dx, dy + side * r * (sh + 4)], [side * (r * 23 + sw / 2), dy])
+          shifts.push(
+            [dx, dy + side * r * (sh + 4)],
+            [side * (r * 23 + sw / 2), dy],
+            [side * (r * 20 + sw / 2), 0],
+            [side * r * 28, -dy]
+          )
       }
       for (const [sx, sy] of shifts) {
         const left = clamp(x + sx - sw / 2, pad, w - pad - sw)
@@ -4240,6 +6198,32 @@ function createLabMarkers(kit, onPick) {
           score = cost
         }
         if (score < 0.1) break
+      }
+      // Near the apex, projected B.1 points cluster on narrow portrait screens.
+      // If the short leader candidates collide, search the remaining openings.
+      if (score > 99) {
+        const options = [
+          ...new Set([pad, w - pad - sw, ...rects.flatMap((q) => [q.left - 5 - sw, q.right + 5])])
+        ]
+        const rows = [
+          ...new Set([top, h - bottom - sh, ...rects.flatMap((q) => [q.top - 5 - sh, q.bottom + 5])])
+        ]
+        for (const left of options) {
+          if (left < pad || left + sw > w - pad) continue
+          for (const t of rows) {
+            if (t < top || t + sh > h - bottom) continue
+            const cost = Math.hypot(left + sw / 2 - x - dx, t + sh / 2 - y - dy)
+            if (cost >= score) continue
+            if (
+              rects.some(
+                (q) => left < q.right + 3 && left + sw > q.left - 3 && t < q.bottom + 3 && t + sh > q.top - 3
+              )
+            )
+              continue
+            score = cost
+            best = { left, top: t, right: left + sw, bottom: t + sh }
+          }
+        }
       }
       rects.push(best)
       const tx = clamp(x, best.left + 6, best.right - 6)
@@ -4464,8 +6448,10 @@ function createLabScene() {
   }
   function sync() {
     const acoustic = lesson === 6 || (lesson === 1 && state.route === 1)
-    const key = [lesson, state.dist, state.route, lesson === 6 ? state.kind : 0, !!state.array].join('/')
-    const layoutChanged = rigKey.split('/').slice(0, 4).join('/') !== key.split('/').slice(0, 4).join('/')
+    const layout = [lesson, state.dist, state.route, isEn, edition]
+    if (lesson === 6) layout.push(state.kind, state.hc)
+    const key = [...layout, !!state.array].join('/')
+    const layoutChanged = rigKey.split('/').slice(0, -1).join('/') !== layout.join('/')
     if (key !== rigKey) {
       rebuild(acoustic)
       rigKey = key
@@ -4606,7 +6592,10 @@ function createLabScene() {
     top() {
       frame(marks.overview)
       camera = overhead
-      if (lesson === 6) view = { ...view, height: 3.45, width: 3.35 }
+      if (lesson === 6) {
+        const r = layoutNow().radius
+        view = { ...view, height: 3.45*r, width: 3.35*r }
+      }
       else if (lesson === 0 && state.dist) view = { ...view, height: 5.83, width: 2.3, target: [0, 1, 1.9] }
       else if (lesson === 0) view = { ...view, height: 2.38, width: 2.2, target: [0, 0.78, 0.43] }
       else if (lesson === 1 && state.route)
@@ -4626,317 +6615,711 @@ function createLabScene() {
 
 </script>
 <script>
-const $ = id => document.getElementById(id)
+const $ = (id) => document.getElementById(id)
 const tabs = [...document.querySelectorAll('nav button')]
 const docs = window.sources || []
-const lessons = [
- ['视觉报警',6,'M2 12Q12 -4 22 12Q12 28 2 12 M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12'],
- ['听觉脉冲群',7,'M2 10V14M7 5V19M12 2V22M17 6V18M22 10V14'],
- ['优先级分配',3,'M4 20V15H8V20ZM10 20V10H14V20ZM16 20V4H20V20Z'],
- ['报警延迟',11,'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L16 14'],
- ['信号非激活',15,'M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15'],
- ['栓锁与复位',17,'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
- ['声压级测点',8,'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12']
+const zhLessons = [
+  ['视觉报警', 6, 'M2 12Q12 -4 22 12Q12 28 2 12 M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12'],
+  ['听觉脉冲群', 7, 'M2 10V14M7 5V19M12 2V22M17 6V18M22 10V14'],
+  ['优先级分配', 3, 'M4 20V15H8V20ZM10 20V10H14V20ZM16 20V4H20V20Z'],
+  ['报警延迟', 11, 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L16 14'],
+  ['信号非激活', 15, 'M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15'],
+  ['栓锁与复位', 17, 'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
+  ['声压级测点', 8, 'M3 12H21M12 3V21M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12']
 ]
-const colors=['#ff5559','#ffd034','#46dccc','#b9cad9']
-const levels=['高','中','低']
-let lesson=0, state, running=false, clock=0, last=0, pulses=[], duration=3
-const svg=(content,w=600)=>'<svg viewBox="0 0 '+w+' 64" preserveAspectRatio="none">'+content+'</svg>'
-const path=(d,c)=>'<path fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" d="'+d+'"/>'
-function buildMonitor(){
- let html=''
- const traces=[
-  ['ECG   II','72','bpm','#53edab','l8 0 q5 -8 10 0 l5 0 3 5 4 -34 4 42 4 -13 7 0 q7 -16 15 0 l6 0'],
-  ['SpO₂','98','%','#48d1ff','q5 0 10 -18 q6 -21 16 -6 l8 9 5 -4 q12 15 27 19'],
-  ['RESP','16','rpm','#ffcd66','q10 0 16 -17 q13 -24 25 0 q10 17 25 17']
- ]
- traces.forEach(([label,value,unit,c,segment],i)=>{
-  const y=i*73
-  html+='<g transform="translate(2 '+y+')" fill="'+c+'" font-family="Segoe UI"><text y="14" font-size="13">'+label+'</text>'+
-   path('M0 52 '+segment.repeat(4),c)+
-   '<text x="405" y="59" text-anchor="end" font-size="59" font-weight="600">'+value+'</text><text x="410" y="19" font-size="11">'+unit+'</text></g>'
- })
- $('waves').innerHTML=html+'<path id="sweep" d="M0 17V70 M0 90V143 M0 163V219" stroke="#091927" stroke-width="9"/>'
+const colors = ['#ff5559', '#ffd034', '#46dccc', '#b9cad9']
+let lessons = zhLessons
+function refreshLabels() {
+  lessons = zhLessons.map(([zh, rule, icon], i) => [tr(zh, englishTitles[i]), rule, icon])
+  localizeFrame()
+  refreshEdition()
 }
-function sourceLink(i,p,label){
- if(!docs[i])return ''
- return '<a target="_blank" rel="noopener" href="资料/'+encodeURIComponent(docs[i].name)+(p&&i!==2?'#page='+p:'')+'">'+label+' ↗</a>'
+function menuContent() {
+  const title = tr('实验目录', 'EXPERIMENTS')
+  const note = tr(
+    '切换标准可比较测距和记录要求。模型与数据仅供教学，检验请核对适用标准和专用要求。',
+    'Switch editions to compare setups and records. These models and values are for training. Check the applicable standards for testing.'
+  )
+  $('heading').textContent = lessons[lesson][0]
+  $('menu').innerHTML =
+    '<div class="meta">' +
+    title +
+    '　/　07</div>' +
+    lessons
+      .map(
+        ([name, , icon], j) =>
+          '<button data-lesson="' +
+          j +
+          '" class="' +
+          (lesson === j ? 'on' : '') +
+          '"><svg viewBox="0 0 24 24">' +
+          path(icon, 'currentColor') +
+          '</svg>' +
+          name +
+          '</button>'
+      )
+      .join('') +
+    '<p class="note"><b>' +
+    editionName() +
+    '</b><br>' +
+    note +
+    '</p>'
 }
-function links(rule){
- const [,,yy,iec,ppt]=rule
- return '<div class="row">'+sourceLink(0,yy,'YY 第 '+yy+' 页')+sourceLink(1,iec,'IEC 2.1 第 '+iec+' 页')+
- (ppt?sourceLink(2,0,'课件 '+ppt+' 页'):'')+'</div>'
+let lesson = 0,
+  state,
+  running = false,
+  clock = 0,
+  last = 0,
+  pulses = [],
+  duration = 3
+const svg = (content, w = 600) =>
+  '<svg viewBox="0 0 ' + w + ' 64" preserveAspectRatio="none">' + content + '</svg>'
+const path = (d, c) =>
+  '<path fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" d="' + d + '"/>'
+function buildMonitor() {
+  let html = ''
+  const traces = [
+    ['ECG   II', '72', 'bpm', '#53edab', 'l8 0 q5 -8 10 0 l5 0 3 5 4 -34 4 42 4 -13 7 0 q7 -16 15 0 l6 0'],
+    ['SpO₂', '98', '%', '#48d1ff', 'q5 0 10 -18 q6 -21 16 -6 l8 9 5 -4 q12 15 27 19'],
+    ['RESP', '16', 'rpm', '#ffcd66', 'q10 0 16 -17 q13 -24 25 0 q10 17 25 17']
+  ]
+  traces.forEach(([label, value, unit, c, segment], i) => {
+    const y = i * 73
+    html +=
+      '<g transform="translate(2 ' +
+      y +
+      ')" fill="' +
+      c +
+      '" font-family="Segoe UI"><text y="14" font-size="13">' +
+      label +
+      '</text>' +
+      path('M0 52 ' + segment.repeat(4), c) +
+      '<text x="405" y="59" text-anchor="end" font-size="59" font-weight="600">' +
+      value +
+      '</text><text x="410" y="19" font-size="11">' +
+      unit +
+      '</text></g>'
+  })
+  $('waves').innerHTML =
+    html + '<path id="sweep" d="M0 17V70 M0 90V143 M0 163V219" stroke="#091927" stroke-width="9"/>'
 }
-function choice(key,title,values){
- return '<label>'+title+'</label><div class="choices">'+values.map((v,i)=>'<button data-key="'+key+'" data-value="'+i+'" class="'+(state[key]===i?'on':'')+'">'+v+'</button>').join('')+'</div>'
+function sourceLink(i, p, label) {
+  if (!docs[i]) return ''
+  return (
+    '<a target="_blank" rel="noopener" href="资料/' +
+    encodeURIComponent(docs[i].name) +
+    (p && i !== 2 ? '#page=' + p : '') +
+    '">' +
+    label +
+    ' ↗</a>'
+  )
 }
-function slider(key,title,min,max,step,unit){
- return '<label>'+title+'<output id="'+key+'Value">'+state[key]+unit+'</output><input aria-label="'+title+'" data-key="'+key+'" data-unit="'+unit+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+state[key]+'"></label>'
+function links(rule) {
+  const [, , yy, iec, ppt] = rule
+  if (!docs.length || isH()) return ''
+  return (
+    '<div class="row">' +
+    sourceLink(0, yy, 'YY · ' + yy) +
+    sourceLink(1, iec, 'IEC 2.1 · ' + iec) +
+    (ppt ? sourceLink(2, 0, tr('课件 ', 'Slides ') + ppt) : '') +
+    '</div>'
+  )
 }
-function select(key,title,values){
- return '<label>'+title+'</label><select aria-label="'+title+'" data-key="'+key+'">'+values.map((v,i)=>'<option '+(state[key]===i?'selected':'')+' value="'+i+'">'+v+'</option>').join('')+'</select>'
+function choice(key, title, values) {
+  return (
+    '<label>' +
+    title +
+    '</label><div class="choices">' +
+    values
+      .map(
+        (v, i) =>
+          '<button data-key="' +
+          key +
+          '" data-value="' +
+          i +
+          '" class="' +
+          (state[key] === i ? 'on' : '') +
+          '">' +
+          v +
+          '</button>'
+      )
+      .join('') +
+    '</div>'
+  )
 }
-function start(i,initialDevice='cart'){
- lesson=i
- activePart=0
- verdict=null
- $('notes').scrollTop=0
- state={level:0,hz:2,duty:40,dist:0,ms:150,gap:100,harm:0,time:1,kind:0,a:6,b:4,mode:0,latch:1,event:0}
- Object.assign(state,{route:0,point:1,harmonics:5,base:500,lowIndex:1,rise:20,fall:15})
- if(i===6){
-  const portable=initialDevice==='portable'
-  Object.assign(state,{a:65,b:59,array:false,kind:portable?1:0,point:portable?2:1})
- }
- clock=0
- running=false
- $('heading').textContent=lessons[i][0]
- $('menu').innerHTML='<div class="meta">实验目录　 /　07</div>'+lessons.map(([name,,icon],j)=>
- '<button data-lesson="'+j+'" class="'+(i===j?'on':'')+'"><svg viewBox="0 0 24 24">'+path(icon,'currentColor')+'</svg>'+name+'</button>').join('')+
- '<p class="note">以 YY 9706.108—2021 为主线。模拟参数仅供学习，实际检验还需核对原文和适用专用标准。</p>'
- controls()
+function slider(key, title, min, max, step, unit) {
+  return (
+    '<label>' +
+    title +
+    '<output id="' +
+    key +
+    'Value">' +
+    state[key] +
+    unit +
+    '</output><input aria-label="' +
+    title +
+    '" data-key="' +
+    key +
+    '" data-unit="' +
+    unit +
+    '" type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '" value="' +
+    state[key] +
+    '"></label>'
+  )
 }
-function controls(){
- const s=state,high=s.level===0
- let html='<h3>实验参数</h3>'
- if(lesson<2)html+=choice('level','报警优先级',levels)
- switch(lesson){
- case 0:
-  html+=choice('dist','观察位置',['1 m','4 m'])
-  if(s.level!==2)html+=slider('hz','闪烁频率',high?1.4:0.4,high?2.8:0.8,0.1,' Hz')+slider('duty','点亮占比',20,60,5,'%')
-  break
- case 1:
-  html+=choice('route','采集路径',['驱动信号','消声室声学'])
-  if(s.level===2)html+=choice('lowIndex','低优先级脉冲数',['1','2'])
-  html+=slider('ms','有效持续时间 td',high?75:125,high?200:250,5,' ms')
-  if(s.level!==2||s.lowIndex)html+=slider('gap',high?'间隔 x':'间隔 y',high?50:125,high?125:250,5,' ms')
-  break
- case 2:
-  html+=select('harm','未响应的潜在结果',['死亡或不可逆损伤','可逆转损伤','轻微损伤或不舒适'])+choice('time','潜在伤害出现时间',['立即','即时','延迟'])
-  break
- case 3:
-  html+=choice('kind','统计口径',['最大值','平均值'])+slider('a','报警状态延迟',0,12,0.5,' s')+slider('b','报警信号产生延迟',0,12,0.5,' s')
-  break
- case 4:
-  html+=select('mode','当前操作',['正常报警','声音暂停','声音关闭','已确认'])+choice('event','观察对象',['当前状态','随后新发状态'])
-  break
- case 5:
-  html+=choice('latch','信号类型',['非栓锁','栓锁'])+select('event','操作步骤',['① 触发事件发生','② 触发事件消失','③ 消失后执行复位'])
-  break
- case 6:
-  html+=choice('kind','设备类别',['非移动 / 移动','可携带'])+slider('a','测试声级示例',40,90,1,' dB(A)')+slider('b','背景声级示例',30,85,1,' dB(A)')
-  break
- }
- const r=rules[lessons[lesson][1]]
- $('settings').innerHTML=html+'<p id="explain"></p>'
- $('citations').innerHTML='<b>YY § '+r[0]+' · 培训 '+courses[lesson].pages+' 页</b>'+links(r)
- update()
+function select(key, title, values) {
+  return (
+    '<label>' +
+    title +
+    '</label><select aria-label="' +
+    title +
+    '" data-key="' +
+    key +
+    '">' +
+    values
+      .map(
+        (v, i) => '<option ' + (state[key] === i ? 'selected' : '') + ' value="' + i + '">' + v + '</option>'
+      )
+      .join('') +
+    '</select>'
+  )
 }
-function update(){
- const s=state
- let level=s.level,signal=true,visual=true,description,summary,title,detail,graphic='',name='模拟事件 A'
- duration=3
- if(lesson===2)level=[[0,0,1],[0,1,2],[1,2,3]][s.harm][s.time]
- const c=colors[level]
- const block=(x,w,color)=>'<rect x="'+x+'" y="12" width="'+w+'" height="40" rx="3" fill="'+color+'"/>'
- if(lesson===0){
-  const steady=level===2, period=600/s.hz/3
-  title='指示灯时序　·　3 s'
-  detail=steady?'持续点亮':Math.round(1000/s.hz)+' ms / 周期'
-  summary=['红色 · 1.4–2.8 Hz','黄色 · 0.4–0.8 Hz','蓝绿色或黄色 · 常亮'][level]+(steady?'':'　亮占比 20%–60%')
-  description=s.dist?'需要靠视觉定位设备时，4 m 处应辨认最高优先级。选择“观察视角”比较显示大小。此处简化事件文字，实际可察觉性需现场核查。':'在 1 m 处辨认具体报警状态及其优先级。切到 4 m 比较观察目标。表 2 适用于相应的指示灯或模拟图像。'
-  if(s.dist)name='设备 08'
-  for(let x=0;x<600;x+=period)graphic+=block(x,Math.min(600-x,period*s.duty/100),c)
-  if(steady)graphic=block(0,600,c)
- }else if(lesson===1){
-  const count=[10,3,s.lowIndex+1][level]
-  let t=0
-  pulses=[]
-  for(let i=1;i<=count;i++){
-   pulses.push([t,t+s.ms])
-   t+=s.ms
-   if(i<count)t+=level===0&&i===5?600:level===0&&[3,8].includes(i)?2*s.gap+s.ms:s.gap
+function start(i, initialDevice = 'cart', restore = null) {
+  lesson = i
+  activePart = 0
+  verdict = null
+  $('notes').scrollTop = 0
+  state = {
+    level: 0,
+    hz: 2,
+    duty: 40,
+    dist: 0,
+    ms: 150,
+    gap: 100,
+    harm: 0,
+    time: 1,
+    kind: 0,
+    a: 6,
+    b: 4,
+    mode: 0,
+    latch: 1,
+    event: 0
   }
-  duration=t/1000
-  title='单个脉冲群　·　'+count+' 个脉冲'
-  detail=t+' ms'
-  graphic=pulses.map(([a,b])=>block(600*a/t,600*(b-a)/t,'#0874d4')).join('')
-  description=['第 3、8 个脉冲后留出 2x + td，第 5 个后示例取 600 ms。','相邻脉冲间隔用 y 表示。跨优先级还需核对中优先级 td + y ≥ 高优先级 td + x。','低优先级听觉信号可选，表 3 可选 1 或 2 个脉冲。'][level]+' 下方时间轴仅显示单群。'
-  summary='表 3、4 路径　·　群间期 '+['2.5–15 s','2.5–30 s','大于 15 s 或不重复'][level]
- }else if(lesson===2){
-  title='表 1　·　同一后果下的时间对照'
-  detail=['立即','即时','延迟'][s.time]
-  graphic=[[0,0,1],[0,1,2],[1,2,3]][s.harm].map((v,i)=>block(i*200+2,196,colors[v])+'<text x="'+(100+i*200)+'" y="37" text-anchor="middle" font-weight="600">'+['立即','即时','延迟'][i]+' · '+(levels[v]||'多选')+'</text>').join('')
-  description='“立即”通常来不及手动纠正，“即时”通常仍有时间采取手动纠正措施。“延迟”的时间更长。需结合风险管理和适用专用标准。'
-  summary=level===3?'可考虑低优先级、无报警状态或信息信号':'表 1 对应'+levels[level]+'优先级'
-  if(level===3){signal=visual=false;name='需评估'}
- }else if(lesson===3){
-  const sum=s.a+s.b,limit=s.kind?5:10
-  title='事件发生 → 状态判定 → 发出信号'
-  detail=sum+' s'
-  const x=sum?600*s.a/sum:0
-  if(sum)graphic=block(0,x,'#1275cc')+block(x,600-x,'#0c908b')
-  description='蓝色为状态延迟，绿色为信号产生延迟。'+(s.kind?'平均值之和超过 5 s，说明书应说明各延迟或两者之和。':'最大值之和超过 10 s，说明书应给出各自或合计的分散状况统计。')+' 这是披露条件。'
-  summary=sum+' s '+(sum>limit?'超过':'未超过')+' '+limit+' s，'+(sum>limit?'触发':'未触发')+'本项说明要求'
-  duration=sum||1
- }else if(lesson===6){
-  const diff=s.a-s.b
-  const portable=s.kind===1
-  title='背景噪声核对'
-  detail='差值 '+diff+' dB'
-  graphic=block(0,s.a*6,'#0064cc').replace('height="40"','height="15"')+
-   block(0,s.b*6,'#0c908b').replace('y="12"','y="36"').replace('height="40"','height="15"')
-  description=(portable?'以设备几何中心为球心，在半径 1 m 的半球面上核对至少 2、4、6、8、10、12 号位置。':'距地面 1.5 m，以设备几何中心垂直轴为轴，在半径 1 m 的水平圆周上至少核对 1、3、5、7 号位置。')+' 点号取自 GB/T 3767—2016 表 F.1。图示仅表示测量面，精确坐标查原表。'
-  summary=(diff>=6?'达到':'未达到')+'背景噪声至少低 6 dB 的条件，仅核对此项'
-  $('measurement').innerHTML=surface(portable)
- }else{
-  if(lesson===4){
-   signal=!s.mode||s.mode===3&&s.event
-   name=s.event?'新发事件 B':'当前事件 A'
-   description='示例中声音暂停和声音关闭作用于整个系统，均保留 1 m 视觉报警。已确认只影响当前激活的状态，切换到随后新发状态观察差异。'
-   summary=['正常输出','定时暂停期间','无限期声音关闭期间','已确认当前状态后'][s.mode]
-  }else{
-   visual=signal=!s.event||s.latch&&s.event===1
-   name=s.event?'触发事件已消失':'事件存在'
-   description='依次选择三个步骤，对比触发事件消失后信号是否保留。本例在事件消失后执行复位。'
-   summary=signal?(s.event?'事件已消失，栓锁信号保留':'当前触发事件存在'):'信号已停止'
+  Object.assign(state, {
+    route: 0,
+    point: 1,
+    harmonics: 5,
+    base: 500,
+    lowIndex: 1,
+    rise: 20,
+    fall: 15,
+    program: 0,
+    hc: 1.5
+  })
+  if (i === 6) {
+    const portable = initialDevice === 'portable'
+    Object.assign(state, { a: 65, b: 59, array: false, kind: portable ? 1 : 0 })
+    state.point = pointIds()[0]
+    if (restore) {
+      if (pointIds().includes(+restore.get('point'))) state.point = +restore.get('point')
+      if ([0.82, 1, 1.5].includes(+restore.get('hc'))) state.hc = +restore.get('hc')
+    }
   }
-  title='输出状态'
-  detail='1 m 观察位置'
-  graphic=[visual,signal].map((v,i)=>block(i*302,296,v?'#cbe6ff':'#edf0f4')+'<text x="'+(148+i*302)+'" y="38" text-anchor="middle">'+['视觉','听觉'][i]+' · '+(v?'激活':'非激活')+'</text>').join('')
- }
- $('plot').innerHTML='<div class="row"><b>'+title+'</b><small>'+detail+'</small></div>'+svg(graphic+'<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>')+'<small id="timer"></small>'
- $('explain').textContent=description
- $('summary').textContent=summary
- $('banner').innerHTML=name+'<span>'+(visual?levels[level]+'优先级':level===3?'待评估':'无报警')+'</span>'
- $('output').textContent=level===3?'依据风险判定':signal?'听觉信号开启':'听觉信号停止'
- $('unit').style.setProperty('--alarm',visual?c:colors[3])
- $('lamp').hidden=!visual
- renderTime()
- refreshStudy()
-}
-function renderTime(){
- const ratio=Math.min(clock/duration,1)
- $('sweep').setAttribute('transform','translate('+ratio*268+' 0)')
- $('sweep').style.display=clock>0&&clock<duration?'':'none'
- if(lesson===3){
-  const waiting=clock<state.a+state.b
-  $('lamp').hidden=waiting
-  $('banner').style.background=waiting?colors[3]:''
-  $('banner').textContent=waiting?(clock<state.a?'事件发生 · 状态判定中':'已判定 · 等待报警信号'):'模拟事件 A　高优先级'
-  $('output').textContent=waiting?'等待输出':'信号产生'
- }else $('banner').style.background=''
- if(lesson===1){
-  $('output').textContent=pulses.some(([a,b])=>a<=clock*1000&&clock*1000<b)?'脉冲输出':'无脉冲'
- }
- $('cursor').setAttribute('x',ratio*598)
- $('cursor').style.display=lesson===2||lesson>3?'none':''
- $('lamp').style.opacity=lesson===0&&state.level!==2&&clock*state.hz%1>=state.duty/100?0.14:1
- labScene?.light()
- $('timer').textContent=[
- '',
- '蓝色为脉冲有效持续时间，空白为间隔',
- '从左至右，允许响应的时间逐渐增加',
- '状态延迟 '+state.a+' s　＋　信号产生延迟 '+state.b+' s',
- '听觉状态由文字模拟，不播放实际声音',
- '切换操作步骤，观察信号变化',
- '蓝色为测试声级，绿色为背景声级（含信息信号）'
- ][lesson]
- if(lesson===0||lesson===1||lesson===3)$('timer').textContent=clock.toFixed(2)+' / '+duration.toFixed(2)+' s　'+(lesson===3?(clock<state.a?'状态判定中':clock<state.a+state.b?'产生信号中':'信号产生'):lesson===1?'单群时序':'指示灯示意')
- $('play').textContent=lesson===6?'切换类别':lesson===2||lesson>3?'下一步 →':running?'Ⅱ　暂停':'▶　播放'
-}
-function tick(now){
- if(!running)return
- clock+=Math.min((now-last)/1000,0.1)*Number($('speed').value)
- last=now
- if(clock>=duration){running=false;clock=duration}
- renderTime()
- if(running)requestAnimationFrame(tick)
-}
-$('play').onclick=()=>{
- if(lesson===6)return change('kind',1-state.kind)
- if(lesson===2||lesson>3){
-  const k=lesson===2?'time':'event'
-  state[k]=(state[k]+1)%(lesson===4?2:3)
+  clock = 0
+  running = false
+  menuContent()
   controls()
-  return
- }
- if(clock>=duration)clock=0
- running=!running
- last=performance.now()
- if(running)requestAnimationFrame(tick)
- renderTime()
 }
-$('catalog').onclick=()=>{
- $('lab').classList.remove('expanded')
- $('workspace').classList.toggle('closed')
+function controls() {
+  const s = state,
+    high = s.level === 0
+  let html = '<h3>' + tr('实验参数', 'Lab settings') + '</h3>'
+  if (lesson < 2) html += choice('level', tr('报警优先级', 'Alarm priority'), levels)
+  switch (lesson) {
+    case 0:
+      html += choice('dist', tr('观察位置', 'Viewing distance'), ['1 m', '4 m'])
+      if (s.level !== 2)
+        html +=
+          slider('hz', tr('闪烁频率', 'Flash rate'), high ? 1.4 : 0.4, high ? 2.8 : 0.8, 0.1, ' Hz') +
+          slider('duty', tr('点亮占比', 'Duty cycle'), 20, 60, 5, '%')
+      break
+    case 1: {
+      if (isH())
+        html += choice(
+          'program',
+          tr('听觉信号路径', 'Signal set'),
+          tr(['表 3、4', 'G 听觉指针'], ['Tables 3/4', 'G · Pointer'])
+        )
+      html += choice(
+        'route',
+        tr('采集路径', 'Acquisition'),
+        tr(['驱动信号', '消声室声学'], ['Drive signal', 'Acoustic'])
+      )
+      if (s.level === 2) html += choice('lowIndex', tr('低优先级脉冲数', 'Low priority pulses'), ['1', '2'])
+      const spec = pulseSpec(s.level)
+      html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ...spec.td, 5, ' ms')
+      if (s.level !== 2 || s.lowIndex)
+        html += slider(
+          'gap',
+          tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'),
+          ...spec.gap,
+          isPointer() ? 1 : 5,
+          ' ms'
+        )
+      break
+    }
+    case 2:
+      html +=
+        select(
+          'harm',
+          tr('未响应的潜在结果', 'Potential harm without response'),
+          tr(
+            ['死亡或不可逆损伤', '可逆转损伤', '轻微损伤或不舒适'],
+            ['Death or irreversible injury', 'Reversible injury', 'Minor injury or discomfort']
+          )
+        ) + choice('time', tr('潜在伤害出现时间', 'Onset of potential harm'), timeWords())
+      break
+    case 3:
+      html +=
+        choice('kind', tr('统计口径', 'Statistic'), tr(['最大值', '平均值'], ['Maximum', 'Mean'])) +
+        slider('a', tr('报警状态延迟', 'Condition delay'), 0, 12, 0.5, ' s') +
+        slider('b', tr('报警信号产生延迟', 'Signal generation delay'), 0, 12, 0.5, ' s')
+      break
+    case 4:
+      html +=
+        select(
+          'mode',
+          tr('当前操作', 'Operation'),
+          tr(
+            ['正常报警', '声音暂停', '声音关闭', '已确认'],
+            ['Active', 'Audio paused', 'Audio off', 'Acknowledged']
+          )
+        ) +
+        choice('event', tr('观察对象', 'Observe'), tr(['当前状态', '随后新发状态'], ['Current A', 'New B']))
+      break
+    case 5:
+      html +=
+        choice('latch', tr('信号类型', 'Signal type'), tr(['非栓锁', '栓锁'], ['Non-latching', 'Latching'])) +
+        select(
+          'event',
+          tr('操作步骤', 'Sequence'),
+          tr(
+            ['① 触发事件发生', '② 触发事件消失', '③ 消失后执行复位'],
+            ['1 · Trigger event', '2 · Remove cause', '3 · Reset after clearance']
+          )
+        )
+      break
+    case 6:
+      html += choice(
+        'kind',
+        tr('设备类别', 'Equipment'),
+        tr(['非移动 / 移动', '可携带'], ['Stationary / mobile', 'Portable'])
+      )
+      if (!isH() && s.kind)
+        html +=
+          '<label for="hc">' +
+          tr('演示球心离地高度', 'Example centre height') +
+          '</label><select id="hc" data-key="hc">' +
+          [1.5, 1, 0.82]
+            .map(
+              (v) =>
+                '<option value="' +
+                v +
+                '" ' +
+                (v === s.hc ? 'selected' : '') +
+                '>' +
+                v.toFixed(2) +
+                ' m</option>'
+            )
+            .join('') +
+          '</select>'
+      html +=
+        slider('a', tr('测试声级示例', 'Test level example'), 40, 90, 1, ' dB(A)') +
+        slider('b', tr('背景声级示例', 'Background example'), 30, 85, 1, ' dB(A)') +
+        '<div id="bgPlot"></div>'
+      break
+  }
+  const r = rules[lessons[lesson][1]]
+  $('settings').innerHTML = html + '<p id="explain"></p>'
+  $('citations').innerHTML =
+    '<b>' +
+    editionName() +
+    ' · ' +
+    r[0] +
+    '</b><br>' +
+    (lesson === 6 ? editionRef() + '<br>' : '') +
+    (isH() ? 'IECEE TRF 60601-1-8H:2020' : tr('培训课件 ', 'Training slides ') + courses[lesson].pages) +
+    links(r)
+  update()
 }
-$('reset').onclick=()=>{start(lesson,lesson===6&&state.kind?'portable':'cart');labScene?.home()}
-$('menu').onclick=e=>{
- const btn=e.target.closest('[data-lesson]')
- if(btn){start(+btn.dataset.lesson);if(innerWidth<=850)$('workspace').classList.add('closed')}
+function update() {
+  const s = state
+  let level = s.level,
+    signal = true,
+    visual = true,
+    description,
+    summary,
+    title,
+    detail,
+    graphic = '',
+    name = tr('模拟事件 A', 'Simulated A')
+  duration = 3
+  if (lesson === 2)
+    level = [
+      [0, 0, 1],
+      [0, 1, 2],
+      [1, 2, 3]
+    ][s.harm][s.time]
+  const c = colors[level]
+  const block = (x, w, color) =>
+    '<rect x="' + x + '" y="12" width="' + w + '" height="40" rx="3" fill="' + color + '"/>'
+  if (lesson === 0) {
+    const steady = level === 2,
+      period = 600 / s.hz / 3
+    title = tr('指示灯时序', 'Light timing') + ' · 3 s'
+    detail = steady ? tr('持续点亮', 'Steady') : Math.round(1000 / s.hz) + tr(' ms / 周期', ' ms / cycle')
+    summary =
+      tr(
+        ['红色 · 1.4–2.8 Hz', '黄色 · 0.4–0.8 Hz', '蓝绿色或黄色 · 常亮'],
+        ['Red · 1.4–2.8 Hz', 'Yellow · 0.4–0.8 Hz', 'Cyan or yellow · steady']
+      )[level] + (steady ? '' : tr('　亮占比 20%–60%', ' · 20–60% duty'))
+    description = s.dist
+      ? tr(
+          '需要靠视觉定位设备时，4 m 处应辨认最高优先级。选择“观察视角”比较显示大小，实际可察觉性需现场核查。',
+          'If visual location is needed, identify the unit and highest priority at 4 m. Choose Observer to compare scale. Verify visibility in the actual environment.'
+        )
+      : tr(
+          '在 1 m 处辨认具体报警状态及其优先级。切到 4 m 比较观察目标。表 2 适用于相应指示灯或模拟图像。',
+          'At 1 m identify the specific condition and priority. Switch to 4 m to compare tasks. Table 2 applies to the relevant lights or simulations.'
+        )
+    if (s.dist) name = tr('设备 08', 'Unit 08')
+    for (let x = 0; x < 600; x += period) graphic += block(x, Math.min(600 - x, (period * s.duty) / 100), c)
+    if (steady) graphic = block(0, 600, c)
+  } else if (lesson === 1) {
+    const spec = pulseSpec(level)
+    const count = [10, 3, s.lowIndex + 1][level]
+    let t = 0
+    pulses = []
+    for (let i = 1; i <= count; i++) {
+      pulses.push([t, t + s.ms])
+      t += s.ms
+      if (i < count)
+        t +=
+          level === 0 && i === 5
+            ? spec.middle
+            : level === 0 && [3, 8].includes(i)
+              ? spec.factor * s.gap + s.ms
+              : s.gap
+    }
+    duration = t / 1000
+    title = tr(
+      '单个脉冲群 · ' + count + ' 个脉冲',
+      'One burst · ' + count + (count === 1 ? ' pulse' : ' pulses')
+    )
+    detail = t + ' ms'
+    graphic = pulses.map(([a, b]) => block((600 * a) / t, (600 * (b - a)) / t, '#0874d4')).join('')
+    const longGap = spec.factor + 'x + td'
+    description = tr(
+      [
+        '第 3、8 个脉冲后留出 ' + longGap + '，第 5 个后示例取 ' + spec.middle + ' ms。',
+        '相邻脉冲间隔用 y 表示。切换 L3 查看跨级比较。',
+        '低优先级听觉信号可选。示例取 1 或 2 个脉冲。'
+      ],
+      [
+        'Allow ' + longGap + ' after pulses 3 and 8. This example uses ' + spec.middle + ' ms after 5.',
+        'Adjacent pulses use spacing y. Open L3 for the cross-priority check.',
+        'Low priority sound is optional. This example uses one or two pulses.'
+      ]
+    )[level]
+    summary =
+      spec.table +
+      ' · ' +
+      tr('群间期 ', 'Interburst ') +
+      ['2.5–15 s', '2.5–30 s', tr('大于 15 s 或不重复', '>15 s or no repeat')][level]
+  } else if (lesson === 2) {
+    title = tr('表 1 · 同一后果下的时间对照', 'Table 1 · Onset and priority')
+    detail = timeWords()[s.time]
+    graphic = [
+      [0, 0, 1],
+      [0, 1, 2],
+      [1, 2, 3]
+    ][s.harm]
+      .map(
+        (v, i) =>
+          block(i * 200 + 2, 196, colors[v]) +
+          '<text x="' +
+          (100 + i * 200) +
+          '" y="37" text-anchor="middle" font-weight="600">' +
+          timeWords()[i] +
+          ' · ' +
+          (levels[v] || tr('多选', 'Review')) +
+          '</text>'
+      )
+      .join('')
+    description = courses[2].why[1]
+    summary =
+      level === 3
+        ? tr(
+            '可考虑低优先级、无报警状态或信息信号',
+            'Consider low priority, no condition or an information signal'
+          )
+        : tr('表 1 对应' + levels[level] + '优先级', 'Table 1 · ' + levels[level] + ' priority')
+    if (level === 3) {
+      signal = visual = false
+      name = tr('需评估', 'Review')
+    }
+  } else if (lesson === 3) {
+    const sum = s.a + s.b,
+      limit = s.kind ? 5 : 10
+    title = tr('事件发生 → 状态判定 → 发出信号', 'Event → detection → signal')
+    detail = sum + ' s'
+    const x = sum ? (600 * s.a) / sum : 0
+    if (sum) graphic = block(0, x, '#1275cc') + block(x, 600 - x, '#0c908b')
+    description =
+      tr(
+        '蓝色为状态延迟，绿色为信号产生延迟。',
+        'Blue shows detection delay. Green shows generation delay. '
+      ) + courses[3].why[2]
+    summary =
+      sum +
+      ' s ' +
+      tr(
+        (sum > limit ? '超过' : '未超过') +
+          ' ' +
+          limit +
+          ' s，' +
+          (sum > limit ? '触发' : '未触发') +
+          '本项说明要求',
+        (sum > limit ? '> ' : '≤ ') +
+          limit +
+          ' s · ' +
+          (sum > limit ? 'Disclosure required' : 'Threshold not exceeded')
+      )
+    duration = sum || 1
+  } else if (lesson === 6) {
+    const diff = s.a - s.b
+    const g = layoutNow()
+    title = tr('背景噪声核对', 'Background check')
+    detail = 'ΔL = ' + diff + ' dB'
+    graphic =
+      block(0, s.a * 6, '#0064cc').replace('height="40"', 'height="15"') +
+      block(0, s.b * 6, '#0c908b')
+        .replace('y="12"', 'y="36"')
+        .replace('height="40"', 'height="15"')
+    description = distanceRule(g) + ' ' + courses[6].why[2]
+    summary = isH()
+      ? tr(
+          '背景示例 ΔL = ' + diff + ' dB · 按 ISO 3744 §4.2 核查',
+          'ΔL = ' + diff + ' dB · Review ISO 3744 §4.2'
+        )
+      : tr(
+          (diff >= 6 ? '达到' : '未达到') + '背景噪声至少低 6 dB 的条件，仅核对此项',
+          'Background margin ' + diff + ' dB · ' + (diff >= 6 ? 'At least 6 dB' : 'Below 6 dB')
+        )
+  } else {
+    if (lesson === 4) {
+      signal = !s.mode || (s.mode === 3 && s.event)
+      name = s.event ? tr('新发事件 B', 'New event B') : tr('当前事件 A', 'Current A')
+      description = tr(
+        '示例中声音暂停和声音关闭作用于整个系统，均保留 1 m 视觉报警。已确认只影响当前激活的状态，切换到随后新发状态观察差异。',
+        'Pause and off apply system-wide in this example. Both retain close visual indications. Acknowledgement affects existing conditions. Switch to new B to compare.'
+      )
+      summary = alarmWords()[s.mode]
+    } else {
+      visual = signal = !s.event || (s.latch && s.event === 1)
+      name = s.event ? tr('触发事件已消失', 'Cause cleared') : tr('事件存在', 'Event active')
+      description = tr(
+        '依次选择三个步骤，对比触发事件消失后信号是否保留。本例在事件消失后执行复位。',
+        'Follow the three steps. Compare outputs after the trigger disappears and then operate reset.'
+      )
+      summary = signal
+        ? s.event
+          ? tr('事件已消失，栓锁信号保留', 'Cause gone · signal latched')
+          : tr('当前触发事件存在', 'Cause present')
+        : tr('信号已停止', 'Output stopped')
+    }
+    title = tr('输出状态', 'Outputs')
+    detail = tr('1 m 观察位置', '1 m view')
+    graphic = [visual, signal]
+      .map(
+        (v, i) =>
+          block(i * 302, 296, v ? '#cbe6ff' : '#edf0f4') +
+          '<text x="' +
+          (148 + i * 302) +
+          '" y="38" text-anchor="middle">' +
+          tr(['视觉', '听觉'], ['Visual', 'Audio'])[i] +
+          ' · ' +
+          (v ? tr('激活', 'active') : tr('非激活', 'inactive')) +
+          '</text>'
+      )
+      .join('')
+  }
+  $(lesson === 6 ? 'bgPlot' : 'plot').innerHTML =
+    '<div class="row"><b>' +
+    title +
+    '</b><small>' +
+    detail +
+    '</small></div>' +
+    svg(graphic + '<rect id="cursor" y="5" width="2" height="54" fill="#13263e"/>') +
+    '<small id="timer"></small>'
+  $('explain').textContent = description
+  $('summary').textContent = summary
+  $('banner').innerHTML =
+    name +
+    '<span>' +
+    (visual
+      ? levels[level] + tr('优先级', ' priority')
+      : level === 3
+        ? tr('待评估', 'Review')
+        : tr('无报警', 'No alarm')) +
+    '</span>'
+  $('output').textContent =
+    level === 3
+      ? tr('依据风险判定', 'Review risk')
+      : signal
+        ? tr('听觉信号开启', 'Audio on')
+        : tr('听觉信号停止', 'Audio off')
+  $('unit').style.setProperty('--alarm', visual ? c : colors[3])
+  $('lamp').hidden = !visual
+  renderTime()
+  refreshStudy()
 }
-function change(key,value){
- state[key]=value
- if(lesson===6&&key==='kind')state.point=value?2:1
- if(key==='route')activePart=1
- if(key==='level')Object.assign(state,{hz:value?0.6:2,ms:150,gap:value?175:100})
- clock=0
- running=false
- controls()
+function renderTime() {
+  const ratio = Math.min(clock / duration, 1)
+  $('sweep').setAttribute('transform', 'translate(' + ratio * 268 + ' 0)')
+  $('sweep').style.display = clock > 0 && clock < duration ? '' : 'none'
+  if (lesson === 3) {
+    const waiting = clock < state.a + state.b
+    $('lamp').hidden = waiting
+    $('banner').style.background = waiting ? colors[3] : ''
+    $('banner').textContent = waiting
+      ? clock < state.a
+        ? tr('事件发生 · 状态判定中', 'Detecting event')
+        : tr('已判定 · 等待报警信号', 'Detected · waiting')
+      : tr('模拟事件 A　高优先级', 'Event A · High priority')
+    $('output').textContent = waiting ? tr('等待输出', 'Waiting') : tr('信号产生', 'Signal on')
+  } else $('banner').style.background = ''
+  if (lesson === 1) {
+    $('output').textContent = pulses.some(([a, b]) => a <= clock * 1000 && clock * 1000 < b)
+      ? tr('脉冲输出', 'Pulse')
+      : tr('无脉冲', 'Gap')
+  }
+  $('cursor').setAttribute('x', ratio * 598)
+  $('cursor').style.display = lesson === 2 || lesson > 3 ? 'none' : ''
+  $('lamp').style.opacity =
+    lesson === 0 && state.level !== 2 && (clock * state.hz) % 1 >= state.duty / 100 ? 0.14 : 1
+  labScene?.light()
+  $('timer').textContent = tr(
+    [
+      '',
+      '',
+      '从左至右，允许响应的时间逐渐增加',
+      '',
+      '听觉状态由文字模拟，不播放实际声音',
+      '切换操作步骤，观察信号变化',
+      '蓝色为测试声级，绿色为背景（含信息信号）'
+    ],
+    [
+      '',
+      '',
+      'More response time from left to right',
+      '',
+      'Silent demonstration of audio status',
+      'Change steps to compare outputs',
+      'Blue · test level. Green · background including information signals.'
+    ]
+  )[lesson]
+  if (lesson === 0 || lesson === 1 || lesson === 3)
+    $('timer').textContent =
+      clock.toFixed(2) +
+      ' / ' +
+      duration.toFixed(2) +
+      ' s　' +
+      (lesson === 3
+        ? clock < state.a
+          ? tr('状态判定中', 'Detecting')
+          : clock < state.a + state.b
+            ? tr('产生信号中', 'Generating')
+            : tr('信号产生', 'Signal on')
+        : lesson === 1
+          ? tr('单群时序', 'Burst')
+          : tr('指示灯示意', 'Light'))
+  $('play').textContent =
+    lesson === 6
+      ? tr('切换类别', 'Switch unit')
+      : lesson === 2 || lesson > 3
+        ? tr('下一步 →', 'Next →')
+        : running
+          ? tr('Ⅱ　暂停', 'Ⅱ Pause')
+          : tr('▶　播放', '▶ Play')
 }
-function surface(portable){
- const title=portable?'半球测量面 · 便携监护仪':'水平圆周测量面 · 台车式超声仪'
- const y=portable?225:111
- const radius=portable?152:122
- const outline=portable?`
-   <path d="M78 225 A152 152 0 0 1 382 225" fill="#d4eaff88" stroke="#0064cc" stroke-width="2"/>
-   <path d="M230 73 Q90 225 230 267 Q370 225 230 73" stroke="#6ba8e5" fill="none" stroke-dasharray="5 4"/>`:`
-   <path d="M108 111H67V294 M59 111H75 M59 294H75 M45 294H415" fill="none" stroke="#537693" stroke-width="1.6"/>
-   <text x="78" y="207">1.5 m</text>
-   <text x="230" y="316" text-anchor="middle">地面</text>`
- const device=portable?`
-   <rect x="-39" y="-30" width="78" height="60" rx="7" fill="white" stroke="#8397af"/>
-   <rect x="-32" y="-23" width="64" height="43" rx="4" fill="#17354b"/>
-   <path d="M-28 0H-16L-10 -7L-5 10L1 -14L7 0H27" fill="none" stroke="#47e3c1" stroke-width="2"/>
-   <rect x="-20" y="-34" width="40" height="6" rx="3" fill="#f35b5e"/>`:`
-   <g stroke="#708aa4" stroke-width="2" fill="#f6f9fd">
-   <circle cx="-30" cy="176" r="7"/>
-   <circle cx="30" cy="176" r="7"/>
-   <rect x="-36" y="86" width="72" height="79" rx="6"/>
-   <rect x="-41" y="159" width="82" height="12" rx="5" fill="#677e99"/>
-   <rect x="-31" y="28" width="62" height="73" rx="8"/>
-   <path d="M-38 62H38L47 81H-47Z" fill="#aec6dc"/>
-   <rect x="-24" y="74" width="48" height="4" rx="2"/>
-   <rect x="-19" y="35" width="38" height="23" rx="2" fill="#243d53"/>
-   <path d="M0 16V30" stroke-width="10"/>
-   <rect x="-32" y="-26" width="64" height="45" rx="4" fill="#142b41"/>
-   <path d="M0 -20L-20 6Q0 18 20 6Z" fill="#e6a463" stroke="none"/>
-   <rect x="-25" y="112" width="14" height="39" rx="3" fill="#334c68"/>
-   <rect x="-4" y="112" width="28" height="39" rx="3" fill="#a5b4c6"/>
-   <path d="M9 127Q55 160 39 80" fill="none"/></g>`
- return `<svg viewBox="0 0 460 340" width="100%" role="img" aria-label="${title}" fill="#29425d" font-size="15">
-  <text x="230" y="32" text-anchor="middle" font-weight="bold">${title}</text>
-  ${outline}
-  <g transform="translate(230 ${y})">
-   <ellipse rx="${radius}" ry="42" fill="#0064cc12" stroke="#0064cc" stroke-width="2"/>
-   ${device}
-   <path d="M0 0H${radius}" stroke="#0064cc" stroke-width="2"/>
-   <circle r="4" fill="#0064cc"/>
-   <text x="68" y="-9">1 m</text>
-  </g>
- </svg>`
+function tick(now) {
+  if (!running) return
+  clock += Math.min((now - last) / 1000, 0.1) * Number($('speed').value)
+  last = now
+  if (clock >= duration) {
+    running = false
+    clock = duration
+  }
+  renderTime()
+  if (running) requestAnimationFrame(tick)
 }
-$('settings').onclick=e=>{
- if(e.target.matches('button'))change(e.target.dataset.key,+e.target.dataset.value)
+$('play').onclick = () => {
+  if (lesson === 6) return change('kind', 1 - state.kind)
+  if (lesson === 2 || lesson > 3) {
+    const k = lesson === 2 ? 'time' : 'event'
+    state[k] = (state[k] + 1) % (lesson === 4 ? 2 : 3)
+    controls()
+    return
+  }
+  if (clock >= duration) clock = 0
+  running = !running
+  last = performance.now()
+  if (running) requestAnimationFrame(tick)
+  renderTime()
 }
-$('settings').oninput=e=>{
- const el=e.target
- if(el.tagName==='SELECT')return change(el.dataset.key,+el.value)
- state[el.dataset.key]=+el.value
- $(el.dataset.key+'Value').textContent=el.value+el.dataset.unit
- clock=0
- running=false
- update()
+$('catalog').onclick = () => {
+  $('lab').classList.remove('expanded')
+  $('workspace').classList.toggle('closed')
+}
+$('reset').onclick = () => {
+  start(lesson, lesson === 6 && state.kind ? 'portable' : 'cart')
+  labScene?.home()
+}
+$('menu').onclick = (e) => {
+  const btn = e.target.closest('[data-lesson]')
+  if (btn) {
+    start(+btn.dataset.lesson)
+    if (innerWidth <= 850) $('workspace').classList.add('closed')
+  }
+}
+function change(key, value) {
+  state[key] = value
+  if (lesson === 6 && key === 'kind') state.point = pointIds()[0]
+  if (key === 'route') activePart = 1
+  if (key === 'level') state.hz = value ? 0.6 : 2
+  if (lesson === 1 && ['level', 'program'].includes(key)) resetPulse()
+  clock = 0
+  running = false
+  controls()
+}
+$('settings').onclick = (e) => {
+  if (e.target.matches('button')) change(e.target.dataset.key, +e.target.dataset.value)
+}
+$('settings').oninput = (e) => {
+  const el = e.target
+  if (el.tagName === 'SELECT') return change(el.dataset.key, +el.value)
+  state[el.dataset.key] = +el.value
+  $(el.dataset.key + 'Value').textContent = el.value + el.dataset.unit
+  clock = 0
+  running = false
+  update()
 }
 
 </script>
@@ -4952,7 +7335,6 @@ try {
 }
 let spatial = !!labScene
 const workspace = $('workspace')
-const pointIds = () => (state.kind ? [2, 4, 6, 8, 10, 12] : [1, 3, 5, 7])
 const step = (title, body) => '<div class="step"><b>' + title + '</b><p>' + body + '</p></div>'
 function choosePart(i) {
   activePart = i
@@ -4962,25 +7344,34 @@ function choosePart(i) {
 }
 function envelope() {
   const s = state
-  const tr = (s.ms * s.rise) / 100,
+  const riseMs = (s.ms * s.rise) / 100,
     tf = s.fall
   const hasGap = pulses.length > 1
-  const scale = 268 / (1.25 * (tr + tf) + s.ms)
-  const start = 24 + tr * 1.125 * scale,
+  const scale = 268 / (1.25 * (riseMs + tf) + s.ms)
+  const start = 24 + riseMs * 1.125 * scale,
     end = start + s.ms * scale
   const pts = [
     [24, 95],
-    [start + tr * 0.125 * scale, 25],
+    [start + riseMs * 0.125 * scale, 25],
     [end - tf * 0.125 * scale, 25],
     [end + tf * 1.125 * scale, 95]
   ]
-  const message = !hasGap
-    ? '单脉冲不展示群内间隔约束。'
-    : tr + tf > s.gap
-      ? 'tr + tf 超过首段 ts，试减小边沿时间。'
-      : '首段 ts 剩余 ' + (s.gap - tr - tf).toFixed(1) + ' ms。'
+  const message = isH()
+    ? tr(
+        '检查起始机械噪声及相邻脉冲重叠。此处边沿设置为示例。',
+        'Check start noise and overlap. Edge settings are illustrative.'
+      )
+    : !hasGap
+      ? tr('单脉冲不展示群内间隔约束。', 'There is no gap in a single pulse.')
+      : riseMs + tf > s.gap
+        ? tr('tr + tf 超过首段 ts，试减小边沿时间。', 'tr + tf exceeds the first gap. Shorten the edges.')
+        : tr('首段 ts 剩余 ', 'First gap remaining ') +
+          (riseMs + tf <= s.gap ? (s.gap - riseMs - tf).toFixed(1) : 0) +
+          ' ms.'
   return (
-    '<b>单脉冲包络 · 读图练习</b><svg viewBox="0 0 320 112" font-size="11">' +
+    '<b>' +
+    tr('单脉冲包络 · 读图练习', 'Reading a pulse envelope') +
+    '</b><svg viewBox="0 0 320 112" font-size="11">' +
     '<path d="M18 32H304 M18 88H304" stroke="#a0b6cb" stroke-dasharray="3 3"/><text y="35">90</text><text y="91">10</text>' +
     '<polyline points="' +
     pts.map((p) => p.join(',')).join(' ') +
@@ -4994,15 +7385,16 @@ function envelope() {
     '" y="12" text-anchor="middle">td ' +
     s.ms +
     ' ms</text></svg>' +
-    slider('rise', 'tr 占 td', 10, 40, 5, '%') +
+    slider('rise', tr('tr 占 td', 'Rise as % of td'), isH() ? 2 : 10, isH() ? 50 : 40, isH() ? 2 : 5, '%') +
     slider('fall', 'tf', 5, 100, 5, ' ms') +
-    '<p>上升 10%→90% 为 ' +
-    tr.toFixed(1) +
-    ' ms，下降 90%→10% 为 ' +
+    '<p>' +
+    tr('上升 10%→90% 为 ', 'Rise 10%→90% ') +
+    riseMs.toFixed(1) +
+    tr(' ms，下降 90%→10% 为 ', ' ms. Fall 90%→10% ') +
     tf +
-    ' ms。两个 90% 交点之间为 td。' +
+    tr(' ms。两个 90% 交点之间为 td。', ' ms. td spans the two 90% crossings. ') +
     message +
-    ' 另查脉冲不得重叠。</p>'
+    '</p>'
   )
 }
 function spectrum() {
@@ -5026,31 +7418,72 @@ function spectrum() {
             '</text>'
     })
     .join('')
+  const n = pulseSpec(state.level).peaks
+  const audible = peaks.filter((hz) => hz <= 4000)
+  const inBand = audible.filter((hz) => hz >= 300).length
+  const detail = isH()
+    ? tr(
+        '150–4000 Hz 内 ' +
+          audible.length +
+          ' 个峰，目标至少 ' +
+          n +
+          ' 个。检查最强 ' +
+          n +
+          ' 个中是否有 150–1000 Hz 的分量。',
+        audible.length +
+          ' peaks in 150–4,000 Hz. Look for at least ' +
+          n +
+          '. Check for a 150–1,000 Hz component among the strongest ' +
+          n +
+          '.'
+      )
+    : tr(
+        '300–4000 Hz 内 ' + inBand + ' 个分量。150–4000 Hz 内另有 ' + (audible.length - 1) + ' 个附加峰。',
+        inBand + ' components in 300–4,000 Hz. ' + (audible.length - 1) + ' additional peaks in 150–4,000 Hz.'
+      )
   return (
-    '<div class="formula"><b>模拟线谱 · Hz</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
+    '<div class="formula"><b>' +
+    tr('模拟线谱 · Hz', 'Example spectrum · Hz') +
+    '</b><svg viewBox="0 0 322 118" font-size="10"><path d="M14 8V96H307" fill="none" stroke="#879bb1"/>' +
     bars +
     '<text x="12" y="112">0</text><text x="282" y="112">4000</text></svg>' +
-    slider('base', '基频', 150, 1000, 50, ' Hz') +
-    slider('harmonics', '模拟分量数（含基频）', 1, 7, 1, '') +
-    '<p>300–4000 Hz 内 ' +
-    peaks.filter((x) => x >= 300 && x <= 4000).length +
-    ' 个分量。150–4000 Hz 内另有 ' +
-    peaks.slice(1).filter((x) => x <= 4000).length +
-    ' 个附加峰。示意峰高，无实测幅值。</p></div>'
+    slider('base', tr('模拟基频', 'Example fundamental'), 150, 1000, 50, ' Hz') +
+    slider('harmonics', tr('模拟分量数（含基频）', 'Components incl. fundamental'), 1, 7, 1, '') +
+    '<p>' +
+    detail +
+    tr('峰高为示意。', ' Illustrative amplitudes.') +
+    '</p></div>'
   )
 }
 function principle() {
   const s = state
   const examples = [
     s.level === 2
-      ? '常亮，亮占比 100%。'
-      : 'T = ' + (1000 / s.hz).toFixed(1) + ' ms　亮 ' + ((10 * s.duty) / s.hz).toFixed(1) + ' ms',
-    'td = ' + s.ms + ' ms　tr 范围 ' + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms。',
-    '当前选择：' + ['立即', '即时', '延迟'][s.time] + '。' + $('summary').textContent,
-    s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s。' + $('summary').textContent,
-    '当前观察' + (s.event ? '新发 B' : '已有 A') + '，' + $('output').textContent + '。',
+      ? tr('常亮，亮占比 100%。', 'Steady, 100% on.')
+      : 'T = ' +
+        (1000 / s.hz).toFixed(1) +
+        ' ms · ' +
+        tr('亮 ', 'On ') +
+        ((10 * s.duty) / s.hz).toFixed(1) +
+        ' ms',
+    'td = ' +
+      s.ms +
+      ' ms · ' +
+      (isH()
+        ? pulseSpec(s.level).table
+        : tr('tr 范围 ', 'tr range ') + (s.ms * 0.1).toFixed(1) + '–' + (s.ms * 0.4).toFixed(1) + ' ms'),
+    timeWords()[s.time] + ' · ' + $('summary').textContent,
+    s.a + ' + ' + s.b + ' = ' + (s.a + s.b) + ' s. ' + $('summary').textContent,
+    (s.event ? tr('新发 B', 'New B') : tr('已有 A', 'Existing A')) + ' · ' + $('output').textContent,
     $('summary').textContent,
-    'ΔL = ' + s.a + ' − ' + s.b + ' = ' + (s.a - s.b) + ' dB。等权平均示例见记录练习。'
+    'ΔL = ' +
+      s.a +
+      ' − ' +
+      s.b +
+      ' = ' +
+      (s.a - s.b) +
+      ' dB. ' +
+      tr('等权平均见记录练习。', 'See the worksheet for an energy mean.')
   ]
   return (
     '<div class="formula">' +
@@ -5061,8 +7494,11 @@ function principle() {
         envelope() +
         '</div>' +
         step(
-          '从时域到频域',
-          '取同一脉冲的稳定段做 FFT，频率分辨率约为采样率除以采样点数。截取太短会让相邻峰难以分辨。移动基频，观察整数倍频率如何进出两个统计区间。'
+          tr('从时域到频域', 'From time to frequency'),
+          tr(
+            '选取同一脉冲的稳定段做 FFT。频率分辨率约为采样率除以采样点数。截取太短会让相邻峰难以分辨。',
+            'Take an FFT of a stable segment. Bin spacing equals sample rate divided by sample count. Short samples can hide adjacent peaks.'
+          )
         ) +
         '<div id="spectrum">' +
         spectrum() +
@@ -5071,38 +7507,39 @@ function principle() {
   )
 }
 function scenePart(i) {
-  if (lesson === 1 && i === 1) {
+  if (lesson === 1 && i === 1)
     return state.route
       ? [
-          '测量话筒',
-          '将话筒对准出声口，利用仪表的波形输出送入示波器。图中 1 m 为本次布置示例，实际距离按试验方案确定。'
+          tr('测量话筒', 'Microphone'),
+          tr(
+            '话筒采集声压波形，示波器接仪表波形输出。图中从出声口量出的 1 m 为采集示例，声压级测面另看 6.3.3.2。',
+            'Feed the microphone waveform into the scope. The 1 m from the outlet illustrates capture. For the sound level surface see 6.3.3.2.'
+          )
         ]
       : [
-          '差分采集',
-          '红黑两线接到示意测试接口，差分采集端的输出进入示波器 CH1。实际连接前须核实设备电路和测量方案。'
+          tr('差分采集', 'Differential input'),
+          tr(
+            '差分输出进入示波器 CH1。实际连接前须核实设备电路和测量方案。',
+            'Feed the differential output to CH1. Verify the actual circuit and approved measurement method first.'
+          )
         ]
-  }
-  if (lesson === 6 && i === 0) {
-    return state.kind
-      ? [
-          '便携监护仪',
-          '可携带设备采用半球测量面。以设备几何中心为球心，在半径 1 m 的半球上选择测点，注意上方的 10、12 号点。'
-        ]
-      : [
-          '台车式超声仪',
-          '非移动和移动设备采用水平圆周测量面。这里以移动式超声台车为例，围绕整机几何中心的垂直轴布点，话筒中心距地 1.5 m。'
-        ]
-  }
-  if (lesson === 6 && state.array) {
-    if (i === 1)
+  if (lesson === 6) {
+    if (i === 0) return [modelWords()[state.kind], distanceRule(layoutNow())]
+    if (state.array && i === 1)
       return [
-        '阵列话筒',
-        '点选测点编号，黄色套环标出当前话筒。编号对应的位置在防风罩中心，支架圆环位于测量面外侧。'
+        tr('阵列话筒', 'Array microphone'),
+        tr(
+          '黄色套环标出所选话筒。测点在话筒参考点 P，支架位于测面之外。',
+          'A yellow collar marks the selected microphone. P is its reference point. The frame lies outside the measurement surface.'
+        )
       ]
-    if (i === 2)
+    if (state.array && i === 2)
       return [
-        '阵列支架',
-        '圆环、弧杆和夹具是一种示例工装。点“返回单点”可换成一台声级计逐点移动，比较两种布置。'
+        tr('阵列支架', 'Array frame'),
+        tr(
+          '圆环和弧杆是示例工装。切回单点可比较逐点移动的声级计。',
+          'The hoop and ribs illustrate a possible fixture. Return to single mode to move one meter from point to point.'
+        )
       ]
   }
   return courses[lesson].parts[i]
@@ -5114,57 +7551,84 @@ function updateFocusLabel() {
   $('plus').disabled = $('minus').disabled = !!observing
   $('world').classList.toggle('fixed-eye', !!observing)
   const name = scenePart(activePart)[0]
-  const action = focused ? '返回全景' : lesson === 0 && activePart === 3 ? '观察视角' : '聚焦'
+  const action = focused
+    ? tr('返回全景', 'Back')
+    : lesson === 0 && activePart === 3
+      ? tr('观察视角', 'Observer')
+      : tr('聚焦', 'Focus')
   $('focusAction').textContent = action
-  $('focusName').textContent = action === '聚焦' ? name : ''
+  $('focusName').textContent = action === tr('聚焦', 'Focus') ? name : ''
   const showCloseUp = spatial && focused && !(lesson === 6 && activePart === 2)
   $('room').textContent = observing
-    ? (state.dist ? '4 m' : '1 m') + ' 观察视角　/　固定镜头'
+    ? (state.dist ? '4 m' : '1 m') + tr(' 观察视角　/　固定镜头', ' · Fixed observer')
     : showCloseUp
-      ? name + (lesson === 6 && activePart === 1 ? ' · ' + state.point + ' 号点' : '') + '　/　局部特写'
+      ? name +
+        (lesson === 6 && activePart === 1 ? ' · ' + pointName(state.point) : '') +
+        tr('　/　局部特写', ' · Detail')
       : $('room').dataset.overview
   $('focusModel').setAttribute('aria-pressed', String(!!focused))
   $('focusModel').setAttribute('aria-label', focused ? action : action + name)
   if ($('focus')) $('focus').textContent = action
 }
 function renderReader() {
-  const c = courses[lesson],
-    part = scenePart(activePart),
-    s = state
+  const c = currentCourse(),
+    part = scenePart(activePart)
+  const g = lesson === 6 ? layoutNow() : null
+  const hint = recordHint(lesson)
   let html = ''
   if (depth === 0) {
     html =
       '<div class="row"><h3>' +
       part[0] +
       '</h3>' +
-      (spatial ? '<button id="focus">聚焦</button>' : '') +
+      (spatial ? '<button id="focus">' + tr('聚焦', 'Focus') + '</button>' : '') +
       '</div><p>' +
       part[1] +
       '</p>'
+    if (g)
+      html +=
+        pointReadout(g) + step(tr('测距起点', 'Datum'), activePart === 0 ? sizeNote(g) : distanceRule(g))
   } else if (depth === 1) {
     html = '<b>' + part[0] + '</b><p>' + part[1] + '</p>'
-    if (lesson === 6)
+    if (g)
       html +=
-        '<div class="points">' +
-        pointIds()
-          .map(
-            (i) =>
-              '<button data-point="' + i + '" class="' + (s.point === i ? 'on' : '') + '">' + i + '</button>'
-          )
-          .join('') +
-        '</div>'
-    html += c.setup.map((v, i) => step('0' + (i + 1), v)).join('') + step('记录字段', c.fields.join('、'))
+        pointReadout(g) +
+        step(tr('坐标约定', 'Axes'), angleNote(g)) +
+        step(tr('布置假设', 'Assumptions'), sizeNote(g))
+    html +=
+      c.setup.map((v, i) => step('0' + (i + 1), v)).join('') +
+      step(tr('记录字段', 'Record'), c.fields.join(tr('、', ', ')))
+    if (hint) html += step(tr('英文记录对照', 'TRF notes'), hint)
   } else if (depth === 2) {
     html =
       step(part[0], part[1]) +
-      step('通俗理解', c.why[0]) +
+      step(tr('通俗理解', 'Intuition'), c.why[0]) +
       principle() +
-      step('机制与推导', c.why[1]) +
-      step('标准依据', c.why[2])
+      step(tr('机制与推导', 'How it works'), c.why[1]) +
+      step(tr('标准依据', 'Test basis'), c.why[2])
+    if (g)
+      html +=
+        step(tr('测距与高度', 'Range and height'), sizeNote(g)) +
+        pointReadout(g) +
+        step(
+          tr('三种不同的处理', 'Three different operations'),
+          tr(
+            'A 计权调整频率响应，时间计权影响短脉冲读数。测面平均把不同空间位置的结果合成。',
+            'A weighting changes the frequency response. Time weighting affects short pulses. Surface averaging combines results across positions.'
+          )
+        )
+    if (lesson === 3)
+      html += step(
+        tr('远端是否收到？', 'Was it delivered?'),
+        tr(
+          '传达确认关注接收方是否收到消息。操作者确认当前报警是另一动作。查 6.11，按系统类型模拟链路中断，观察源端和远端。',
+          'Delivery confirmation concerns receipt by the recipient. Operator acknowledgement concerns an active alarm. Review 6.11 and simulate communication loss as applicable.'
+        )
+      )
   } else {
     const [caseName, q, answers, correct, reason, retest] = c.fault
     html =
-      step('故障现象', caseName) +
+      step(tr('故障现象', 'Observation'), caseName) +
       '<b>' +
       q +
       '</b>' +
@@ -5182,29 +7646,20 @@ function renderReader() {
         .join('')
     if (verdict !== null)
       html +=
-        step(verdict === correct ? '判断正确' : '再想一想', reason) +
-        (verdict === correct ? step('整改与复测', retest) : '')
+        step(verdict === correct ? tr('判断正确', 'Correct') : tr('再想一想', 'Try again'), reason) +
+        (verdict === correct ? step(tr('整改与复测', 'Action and retest'), retest) : '')
   }
   $('reader').innerHTML = html
-  if (depth === 1 && enHints[lesson]) $('reader').innerHTML += step('英文记录对照', enHints[lesson])
-  if (depth === 2 && lesson === 6)
-    $('reader').innerHTML += step(
-      '三种不同的处理',
-      'A 计权改变不同频率的权重。时间计权影响仪表对短脉冲的响应。测面平均再把空间上各点结果合成。课件第 33 页备注可辅助理解前两项，测面平均另依条款计算。'
-    )
-  if (depth === 2 && lesson === 3)
-    $('reader').innerHTML += step(
-      '远端是否收到？',
-      '传达确认关注另一端是否收到消息。操作者对当前报警执行“已确认”则是另一种动作。预期确认传达的系统还要断开链路，检查受影响源端和产生报警信号的受影响远端的技术报警。见 6.11.2.2。'
-    )
   ;[...$('depth').children].forEach((b, i) => b.classList.toggle('on', depth === i))
   updateFocusLabel()
 }
 function refreshStudy() {
-  const c = courses[lesson]
-  const quick = { 0: ['dist', '1 m', '4 m'], 1: ['route', '驱动法', '声学法'], 6: ['kind', '圆周', '半球'] }[
-    lesson
-  ]
+  const c = currentCourse()
+  const quick = {
+    0: ['dist', '1 m', '4 m'],
+    1: ['route', ...tr(['驱动法', '声学法'], ['Drive', 'Mic'])],
+    6: ['kind', ...tr(['台车', '便携'], ['Cart', 'Portable'])]
+  }[lesson]
   $('method').innerHTML = quick
     ? quick
         .slice(1)
@@ -5234,33 +7689,41 @@ function refreshStudy() {
         '</button>'
     )
     .join('')
+  const spl = lesson === 6
+  $('plot').classList.toggle('isMeasurement', spl)
+  if (spl) {
+    const g = layoutNow()
+    $('plot').innerHTML = datumPanel(g)
+    $('measurement').innerHTML = planDrawing(g)
+  }
+  syncAddress()
   $('room').dataset.overview =
-    (lesson === 1
+    lesson === 1
       ? state.route
-        ? '消声室 · 声学采集'
-        : '台架 · 驱动信号'
-      : lesson === 6
-        ? (state.kind ? '半球测量面' : '水平圆周') + ' · ' + state.point + ' 号点'
-        : c.room) + '　/　教学示意 · 无声'
+        ? tr('消声室 · 声学采集', 'Anechoic · acoustic')
+        : tr('台架 · 驱动信号', 'Bench · drive')
+      : spl
+        ? surfaceName(layoutNow()) + ' · ' + pointName(state.point)
+        : c.room + tr('　/　教学示意 · 无声', ' · Silent demo')
   $('view').textContent = !labScene
-    ? '二维示意'
+    ? tr('二维示意', '2D')
     : spatial
-      ? lesson === 6
-        ? '测面简图'
-        : '面板特写'
-      : '3D 布置'
+      ? spl
+        ? tr('测面简图', 'Plan')
+        : tr('面板特写', 'Panel')
+      : tr('3D 布置', '3D')
   $('view').disabled = !labScene
   $('world').hidden = !spatial
   $('pins').hidden = !spatial || $('labels').getAttribute('aria-pressed') === 'false'
-  $('array').hidden = lesson !== 6 || !spatial
+  $('array').hidden = !spl || !spatial
   $('array').setAttribute('aria-pressed', String(!!state.array))
-  $('array').textContent = state.array ? '返回单点' : '阵列示意'
-  $('unit').hidden = spatial || lesson === 6
-  $('measurement').hidden = spatial || lesson !== 6
+  $('array').textContent = state.array ? tr('返回单点', 'Single') : tr('阵列示意', 'Array')
+  $('unit').hidden = spatial || spl
+  $('measurement').hidden = spatial || !spl
   for (const id of ['home', 'top', 'minus', 'plus', 'labels', 'focusModel']) $(id).hidden = !spatial
   $('speed').hidden = lesson === 2 || lesson > 3
-  renderReader()
   if (spatial) labScene.sync()
+  renderReader()
 }
 $('method').onclick = (e) => {
   if (e.target.matches('button')) change(e.target.dataset.key, +e.target.dataset.value)
@@ -5303,10 +7766,9 @@ $('reader').onclick = (e) => {
     verdict = +el.dataset.answer
     renderReader()
   }
+  if (el.hasAttribute('data-coordinates')) return showCoordinates()
   if (el.dataset.point) {
-    state.point = +el.dataset.point
-    activePart = 1
-    refreshStudy()
+    choosePosition(+el.dataset.point)
     revealStage()
   }
 }
@@ -5340,243 +7802,612 @@ $('toggleNotes').onclick = () => {
 }
 $('expand').onclick = () => $('lab').classList.toggle('expanded')
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || $('sheet').open || $('lab').hidden) return
+  if (e.key !== 'Escape' || document.querySelector('dialog[open]') || $('lab').hidden) return
   if (!$('lab').classList.contains('expanded')) workspace.classList.add('closed', 'quiet')
   $('lab').classList.remove('expanded')
 })
 
 </script>
 <script>
-/* Only practice values entered in this tab. Never prefill real records. */
-const drafts=new Map()
-const commonFields=['样品代号及模式','检验日期','温度 / ℃','湿度 / %RH','仪器及编号','测量量程','上次校准日期','校准到期日','依据版本与适用性','结果、备注及证据编号']
-const enHints={
- 1:'IEC 60601-1-8H 英文 TRF（2020）将各个 td 和相邻 ts 分列，另有附录 G 的 auditory pointer 表。这里只借用逐项记录方式，未将 G.1、G.2 的参数用于 YY 表 3、4。',
- 6:'英文表要求关联报警状态、音量档位、测点、逐点读数、测面平均和备注。2012 表指向 ISO 3744 表 F.1；2020 H 版 TRF 指向图及表 B.1，脚注列 1–10。部分已填报告却使用 2、4、6、8、10、12。应回查适用版本、设备类别及原文，不能直接套用。2020 背景条件也要另核 ISO 3744:2010 §4.2。'
+/* Practice only. Keys distinguish methods and mounting, never display language. */
+const drafts = new Map()
+function commonFields() {
+  return tr(
+    [
+      '样品代号及模式',
+      '检验日期',
+      '温度 / ℃',
+      '湿度 / %RH',
+      '仪器及编号',
+      '测量量程',
+      '上次校准日期',
+      '校准到期日',
+      '依据版本与适用性',
+      '结果、备注及证据编号'
+    ],
+    [
+      'Sample code and mode',
+      'Test date',
+      'Temperature / °C',
+      'Humidity / %RH',
+      'Instrument and ID',
+      'Range',
+      'Last calibration',
+      'Calibration due',
+      'Edition and applicability',
+      'Results, remarks and evidence ID'
+    ]
+  )
 }
-function recordFields(){
- const fields=courses[lesson].fields
- if(lesson===1){
-  const durations=pulses.map((_,i)=>'脉冲 '+(i+1)+' · td / ms')
-  const gaps=pulses.slice(1).map((_,i)=>'间隔 '+(i+1)+'–'+(i+2)+' · ts / ms')
-  return ['报警事件、档位与优先级',...fields.slice(0,3),...durations,...gaps,...fields.slice(4,10),...fields.slice(11)]
- }
- if(lesson===6)return ['设备类别及几何基准','安装姿态、测距和高度','话筒与声级计类别','报警事件及档位','脉冲示值处理','随附文件声明范围及测量半径','背景与环境修正依据','不确定度（适用时）']
- return fields
+function recordFields() {
+  const fields = currentCourse().fields
+  if (lesson === 1) {
+    const durations = pulses.map((_, i) => tr('脉冲 ', 'Pulse ') + (i + 1) + ' · td / ms')
+    const gaps = pulses.slice(1).map((_, i) => tr('间隔 ', 'Gap ') + (i + 1) + '–' + (i + 2) + ' · ts / ms')
+    const spectral = isH()
+      ? tr(
+          [
+            '最强频率分量及声级',
+            '150–1000 Hz 内分量',
+            '150–4000 Hz 峰数',
+            '上升沿噪声与脉冲重叠',
+            '声学采集位置及证据编号'
+          ],
+          [
+            'Strongest components and levels',
+            'Component in 150–1,000 Hz',
+            'Peak count in 150–4,000 Hz',
+            'Rise noise and pulse overlap',
+            'Acoustic position and evidence ID'
+          ]
+        )
+      : fields.slice(7, 11)
+    return [
+      tr('报警事件、档位与优先级', 'Condition, setting and priority'),
+      ...fields.slice(0, 3),
+      ...durations,
+      ...gaps,
+      ...fields.slice(4, 7),
+      ...spectral,
+      ...fields.slice(12),
+      ...(isPointer()
+        ? tr(
+            ['听觉指针来源与适用表', '配套文件及 tb 核对', '驱动削顶核对 / 证据'],
+            ['Pointer source and table', 'Supplied file and tb check', 'Clipping check and evidence']
+          )
+        : [])
+    ]
+  }
+  if (lesson !== 6) return fields
+  const basics = tr(
+    [
+      '设备类别和测量基准',
+      '放置方式与安装高度 / m',
+      '实测半径 / m',
+      '话筒与 1 类声级计',
+      '频率及时间计权',
+      '随附文件声级范围及半径',
+      '背景、环境及修正依据',
+      '不确定度（适用时）'
+    ],
+    [
+      'Equipment type and datum',
+      'Mounting and height / m',
+      'Actual radius / m',
+      'Microphone and class 1 meter',
+      'Frequency and time weighting',
+      'Declared range and radius',
+      'Background, environment and corrections',
+      'Uncertainty if applicable'
+    ]
+  )
+  const extra = isH()
+    ? tr(
+        [
+          '传达部件及基准体尺寸 / m',
+          '特征尺寸 d₀ / m',
+          '最小净距 / m',
+          'LAFmax 和背景判据',
+          '使用 G 时的驱动削顶证据'
+        ],
+        [
+          'Communicator and box / m',
+          'Characteristic dimension d₀ / m',
+          'Minimum clearance / m',
+          'LAFmax and background criterion',
+          'Annex G drive clipping evidence'
+        ]
+      )
+    : tr(
+        ['脉冲示值处理方法', '中心轴或球心离地高度 / m', '表面净距或中心半径依据'],
+        ['Burst treatment', 'Axis datum or centre height / m', 'Gap or radius basis']
+      )
+  return [...basics, ...extra]
 }
-function draft(){
- const k=lesson===6?'spl'+state.kind:lesson===1?'pulse'+state.level+'-'+pulses.length+'-'+state.route:lesson
- if(!drafts.has(k))drafts.set(k,new Map())
- return drafts.get(k)
+function draft() {
+  const variant =
+    lesson === 6
+      ? [state.kind, state.kind && !isH() ? state.hc : 'floor']
+      : lesson === 1
+        ? [state.level, pulses.length, state.route, state.program]
+        : []
+  const k = [edition, lesson, ...variant].join('-')
+  if (!drafts.has(k)) drafts.set(k, new Map())
+  return drafts.get(k)
 }
-function levelTable(){
- return '<h3>逐点记录 · A 计权声压级 / dB</h3><p>各档按实际能力选用，空白代表未录。测面平均栏留给按适用方法处理后的结果。右侧演算仅供练习。</p><div class="scrollTable"><table><thead><tr><th>优先级 / 档位</th>'+
- pointIds().map(i=>'<th>'+i+' 号</th>').join('')+'<th>背景</th><th>测面平均</th><th>等权演算</th></tr></thead><tbody>'+
- levels.flatMap(l=>['最大','最小'].map(v=>{
-  const row=l+' · '+v
-  return '<tr><th>'+row+'</th>'+[...pointIds().map(i=>i+' 号'),'背景','测面平均'].map(k=>'<td><input type="number" step="any" aria-label="'+row+' '+k+'" data-field="'+row+' '+k+'"></td>').join('')+'<td class="mean">—</td></tr>'
- })).join('')+'</tbody></table></div><p>演算用 10 log₁₀(Σ10^(Lᵢ/10) / n)，假设等权、未作校正。最小差为各点与该行背景差的最小值，便于排查噪声。此处不生成合规结论。</p>'
+function recordRows() {
+  return levels.flatMap((l) => tr(['最大', '最小'], ['Max', 'Min']).map((v) => l + ' · ' + v))
 }
-function computeMeans(){
- for(const row of $('rows').querySelectorAll('tbody tr')){
-  const v=[...row.querySelectorAll('input')].map(x=>x.valueAsNumber)
-  v.pop()
-  const bg=v.pop()
-  const mean=10*Math.log10(v.reduce((sum,x)=>sum+10**(x/10),0)/v.length)
-  row.lastElementChild.textContent=Number.isFinite(mean)?mean.toFixed(1)+(Number.isFinite(bg)?' / 最小差 '+(Math.min(...v)-bg).toFixed(1):''):'—'
- }
+function levelTable() {
+  const ids = pointIds()
+  const rows = recordRows()
+  const headers = [
+    ...ids.map((id) => tr(id + ' 号', 'P' + id)),
+    tr('背景', 'Background'),
+    tr('测面平均', 'Surface mean')
+  ]
+  const columnTitle = tr('优先级 / 档位', 'Priority / volume')
+  const metric = isH() ? 'L<sub>AFmax</sub>' : tr('A 计权声压级', 'A-weighted SPL')
+  return `<h3>${tr('逐点记录', 'Point readings')} · ${metric} / dB</h3>
+    <p>${tr('仅填设备提供的优先级。空白表示未录入，测面平均栏填写按适用方法处理后的结果。', 'Use the available priorities. Blank fields have no readings. Enter the result calculated by the applicable method under Surface mean.')}</p>
+    <div class="scrollTable"><table class="reading"><thead><tr><th>${columnTitle}</th>
+      ${headers.map((v) => '<th>' + v + '</th>').join('')}<th>${tr('等权演算', 'Energy mean')}</th>
+    </tr></thead><tbody>${rows
+      .map(
+        (row, i) => `<tr><th>${row}</th>
+      ${headers.map((label, j) => `<td><input type="number" step="any" aria-label="${row} ${label}" data-key="read-${i}-${j}" data-field="${row} ${label}"></td>`).join('')}
+      <td class="mean">—</td></tr>`
+      )
+      .join('')}</tbody></table></div>
+    <p>${tr('等权演算采用 10 log₁₀(Σ10^(Lᵢ/10) / n)，未计入修正。', 'Equal weights use 10 log₁₀(Σ10^(Lᵢ/10) / n) without corrections. ')}
+    ${isH() ? tr('按 ISO 3744 §4.2 核对背景，本页不做逐点 6 dB 判定。', 'Review ISO 3744 §4.2 for background. No per-position 6 dB verdict is made.') : tr('最小差仅用于排查各点与该行背景的差异。', 'Minimum margin is a diagnostic against the row background.')}</p>
+    <h3>${tr('报警状态、实际档位与备注', 'Conditions, actual volume and remarks')}</h3>
+    <div class="fields supplement">${rows
+      .map((row, i) =>
+        tr(['报警状态', '音量档位', '备注'], ['Condition', 'Actual volume', 'Remarks'])
+          .map(
+            (label, j) =>
+              `<label>${row} · ${label}<input data-key="condition-${i}-${j}" data-field="${row} · ${label}"></label>`
+          )
+          .join('')
+      )
+      .join('')}</div>`
 }
-function showSheet(){
- running=false;renderTime()
- const c=courses[lesson]
- const variant=lesson===6?(state.kind?'可携带 · 半球':'非移动 / 移动 · 圆周'):lesson===1?levels[state.level]+'优先级 · '+pulses.length+' 脉冲 · '+(state.route?'声学':'驱动'):''
- $('rows').innerHTML='<h2>'+lessons[lesson][0]+' · 记录练习</h2><b>YY '+c.table+'　'+variant+'</b><p>仅供教学，刷新后清空。请勿输入客户信息。模拟参数不会自动填入记录。</p>'+
- (enHints[lesson]?'<details open><summary>英文记录对照</summary><p>'+enHints[lesson]+'</p></details>':'')+
- '<div class="fields">'+[...commonFields,...recordFields()].map(k=>'<label>'+k+'<input data-field="'+k+'"></label>').join('')+'</div>'+
- (lesson===6?levelTable():'')+'<button class="primary" id="exportPractice">导出本页练习 CSV</button>'
- for(const el of $('rows').querySelectorAll('input'))el.value=draft().get(el.dataset.field)||''
- computeMeans()
- $('exportPractice').onclick=()=>{
-  const rows=[['教学练习，非检验记录',lessons[lesson][0]+' '+variant],...Array.from($('rows').querySelectorAll('input'),el=>[el.dataset.field,el.value])]
-  const quote=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'
-  const csv=rows.map(r=>r.map(quote).join(',')).join('\r\n')
-  const a=document.createElement('a')
-  a.download='教学练习-'+lessons[lesson][0]+'.csv'
-  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}))
+function computeMeans() {
+  for (const row of $('rows').querySelectorAll('.reading tbody tr')) {
+    const values = [...row.querySelectorAll('input')].map((x) => x.valueAsNumber)
+    values.pop()
+    const bg = values.pop(),
+      peak = Math.max(...values)
+    const mean =
+      peak + 10 * Math.log10(values.reduce((sum, x) => sum + 10 ** ((x - peak) / 10), 0) / values.length)
+    const margin =
+      !isH() && Number.isFinite(bg)
+        ? tr(' / 最小差 ', ' / Min margin ') + (Math.min(...values) - bg).toFixed(1)
+        : ''
+    row.lastElementChild.textContent = Number.isFinite(mean) ? mean.toFixed(1) + margin : '—'
+  }
+}
+function practiceName() {
+  if (lesson === 6) {
+    const surface = layoutNow().hemisphere ? tr('半球', 'hemisphere') : tr('圆周', 'circle')
+    return tr(['非移动 / 移动', '可携带'], ['Stationary / mobile', 'Portable'])[state.kind] + ' · ' + surface
+  }
+  if (lesson === 1)
+    return (
+      levels[state.level] +
+      ' · ' +
+      pulses.length +
+      tr(' 脉冲 · ', ' pulses · ') +
+      (state.route ? tr('声学', 'acoustic') : tr('驱动', 'drive')) +
+      ' · ' +
+      pulseSpec(state.level).table
+    )
+  return ''
+}
+function exportPractice() {
+  const rows = [
+    [tr('教学练习，非检验记录', 'Training only. No test verdict.'), lessons[lesson][0], practiceName()],
+    [editionName(), currentCourse().table],
+    ...Array.from($('rows').querySelectorAll('input'), (el) => [el.dataset.field, el.value])
+  ]
+  if (lesson === 6) {
+    const g = layoutNow()
+    rows.push(
+      [],
+      [tr('演示坐标，非实测值', 'Illustrative coordinates only'), editionRef(), tr('单位 m', 'Metres')],
+      [datumName(g), metres(g.originHeight), 'R', g.radius],
+      ['P', 'X', 'Y', 'ρ', 'Δz', 'H', g.surfaceRule ? 'S–P' : 'O–P']
+    )
+    for (const p of g.points)
+      rows.push([p.id, ...[p.x, p.y, p.horizontal, p.dz, p.height, p.distance].map((x) => +x.toFixed(4))])
+  }
+  const quote = (v) =>
+    typeof v === 'number'
+      ? String(v)
+      : '"' + (/^[\s]*[=+@-]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"'
+  const csv = rows.map((row) => row.map(quote).join(',')).join('\r\n')
+  const a = document.createElement('a')
+  a.download =
+    tr('教学练习-', 'Practice-') +
+    edition +
+    '-' +
+    lessons[lesson][0] +
+    (lesson === 6 ? (state.kind ? '-portable' : '-cart') : '') +
+    '.csv'
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
   a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
- }
- $('sheet').showModal()
- $('sheet').scrollTop=0
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-$('rows').oninput=e=>{
- draft().set(e.target.dataset.field,e.target.value)
- computeMeans()
+function showSheet() {
+  running = false
+  renderTime()
+  const hint = recordHint(lesson)
+  const setup =
+    lesson === 6 ? '<p class="sheetHint">' + editionRef() + ' · ' + distanceRule(layoutNow()) + '</p>' : ''
+  $('rows').innerHTML = `<h2>${lessons[lesson][0]} · ${tr('记录练习', 'Worksheet')}</h2>
+    <b>${editionName()} · ${currentCourse().table}　${practiceName()}</b>
+    <p>${tr('仅供教学，刷新后清空。请勿输入客户信息。示例数据不会填入实测栏。', 'Training only. Reloading clears these entries. Keep client details out. Measurement fields start empty.')}</p>
+    ${hint ? '<details open><summary>' + tr('英文记录对照', 'TRF notes') + '</summary><p>' + hint + '</p></details>' : ''}
+    ${setup}
+    <div class="fields">${[...commonFields(), ...recordFields()].map((label, i) => `<label>${label}<input data-key="field-${i}" data-field="${label}"></label>`).join('')}</div>
+    ${lesson === 6 ? levelTable() : ''}
+    <button class="primary" id="exportPractice">${tr('导出本页练习 CSV', 'Export worksheet CSV')}</button>`
+  const entries = draft()
+  for (const el of $('rows').querySelectorAll('input')) el.value = entries.get(el.dataset.key) || ''
+  computeMeans()
+  $('exportPractice').onclick = exportPractice
+  $('sheet').showModal()
+  $('sheet').scrollTop = 0
 }
-$('record').onclick=showSheet
+$('rows').oninput = (e) => {
+  draft().set(e.target.dataset.key, e.target.value)
+  computeMeans()
+}
+$('record').onclick = showSheet
 
 </script>
 <script>
-const ref=$('reference')
-const norm=s=>s.toLowerCase().replace(/\s/g,'')
-const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function ruleCard(r){
- const idx=lessons.findIndex(l=>rules[l[1]]===r)
- return '<div class="hit"><div class="row"><h3>'+r[0]+'　'+r[1]+'</h3>'+
-  (idx>=0?'<button data-lab="'+idx+'">进入实验 →</button>':'')+'</div><p>'+r[5]+'</p>'+links(r)+'</div>'
+const ref = $('reference')
+const norm = (s) => s.toLowerCase().replace(/\s/g, '')
+const escapeText = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+function ruleCard(r) {
+  const idx = lessons.findIndex((l) => rules[l[1]] === r)
+  return (
+    '<div class="hit"><div class="row"><h3>' +
+    r[0] +
+    '　' +
+    r[1] +
+    '</h3>' +
+    (idx >= 0 ? '<button data-lab="' + idx + '">' + tr('进入实验', 'Open lab') + ' →</button>' : '') +
+    '</div><p>' +
+    r[5] +
+    '</p>' +
+    links(r) +
+    '</div>'
+  )
 }
-function matrix(q){
- ref.innerHTML='<h2>规则对照</h2><p>按 YY 条款整理的学习摘要。页码为 PDF 文件页，IEC 2.1 链接用于核对对应主题，具体差异以原文为准。课件链接打开整份 67 页版。</p><input id="query" placeholder="输入条款号、关键词，如 6.8、声音暂停、声压级"><div id="results"></div>'
- $('query').value=q
- $('query').oninput=()=>{
-  const key=norm($('query').value)
-  const matches=rules.filter(r=>/^6\.\d/.test(key)
-    ? r[0]===key||r[0].startsWith(key+'.')||key.startsWith(r[0]+'.')
-    : norm(r[0]+r[1]+r[5]).includes(key))
-  $('results').innerHTML=matches.map(ruleCard).join('')||'<p>摘要中未找到，请到资料检索中查全文。</p>'
- }
- $('query').oninput()
-}
-function network(){
- const node=(id,label)=>'<button data-rule="'+id+'">'+label+'</button>'
- ref.innerHTML='<h2>标准全景</h2><section class="card"><h3>版本关系</h3><div class="flow">'+sourceLink(3,1,'IEC 60601-1-8:2006')+' ＋ A1:2012 → '+sourceLink(1,1,'IEC 2.1')+' → 修改采用 → '+sourceLink(0,3,'YY 9706.108—2021')+'</div><p>YY 取代 YY 0709—2009。前言列出规范性引用文件的替换、附录 A.3 的增加和索引的删除。IEC 2020 修订未纳入本次对照。</p></section>'+
- '<section class="card"><h3>从触发事件到响应</h3><div class="flow">'+[node('6.1','确定优先级'),node('6.2','智能处理'),node('6.3','声光信号'),node('6.4','延迟说明')].join(' → ')+'</div><div class="flow">'+[node('6.5','预置'),node('6.6','限值'),node('6.7','权限'),node('6.8','非激活'),node('6.9','复位'),node('6.10','栓锁')].join(' · ')+'</div><div class="flow">'+node('6.11','分布式传输')+' → '+node('6.12','报警日志')+'</div></section>'+
- '<section class="card"><h3>附录导航</h3><div class="flow">'+rules.slice(-6).map(r=>node(r[0],r[0]+'　'+r[1])).join('')+'</div></section>'
-}
-function library(){
- ref.innerHTML='<h2>资料检索</h2><p>本机检索三份标准、67 页课件的文字及讲者备注。图片和嵌入媒体不参与搜索。PDF 可定位到文件页，课件请按幻灯片编号查看。备注为培训解读，需与正文核对。</p>'
- if(!docs.length){
-  ref.innerHTML='<h2>培训内容检索</h2><p>未加载资料原件。可查找七项实验中的仪器、方法、原理和记录字段。</p><input id="query" placeholder="搜索示波器、消声室、声压级等"><div id="results"></div>'
-  $('query').oninput=()=>{
-   const key=norm($('query').value)
-   $('results').innerHTML=courses.map((c,i)=>{
-    const paragraphs=[...c.parts.flat(),...c.setup,...c.why,...c.fields,...c.fault.flat(),enHints[i]||'']
-    const hit=paragraphs.find(v=>typeof v==='string'&&norm(v).includes(key))
-    return hit?'<div class="hit"><button data-lab="'+i+'">'+lessons[i][0]+' →</button><p>'+escapeText(key?hit:c.setup[0])+'</p></div>':''
-   }).join('')||'<p>没有匹配的实验</p>'
+function matrix(q) {
+  ref.innerHTML = `<h2>${tr('规则对照', 'Clause guide')}</h2>
+  <p>${editionName()} · ${tr('本页为教学摘要。切换版本查看对应的声级布置、听觉信号路径与条款索引。', 'These learning notes cover selected clauses. Change edition to compare measurement methods, signal sets and clause references.')}</p>
+  <input id="query" placeholder="${tr('输入条款号或关键词，如 6.3.3.2、报警复位', 'Clause or keyword, e.g. 6.3.3.2, reset')}"><div id="results"></div>`
+  $('query').value = q
+  $('query').oninput = () => {
+    const key = norm($('query').value)
+    const matches = rules.filter((r) =>
+      /^6\.\d/.test(key)
+        ? r[0] === key || r[0].startsWith(key + '.') || key.startsWith(r[0] + '.')
+        : norm(r[0] + r[1] + r[5]).includes(key)
+    )
+    $('results').innerHTML =
+      matches.map(ruleCard).join('') ||
+      '<p>' + tr('试试其他关键词或条款号。', 'Try another keyword or clause number.') + '</p>'
   }
   $('query').oninput()
-  return
- }
- ref.innerHTML+='<input id="query" placeholder="搜索中文或英文原文，如 已确认、ALARM RESET"><p><select id="scope" aria-label="检索范围"><option value="-1">全部索引</option>'+docs.slice(0,4).map((d,i)=>'<option value="'+i+'">'+d.name+'</option>').join('')+'</select></p><div id="results"></div>'
- function search(){
-  const key=norm($('query').value)
-  if(!key){
-   $('results').innerHTML=docs.map((d,i)=>'<div class="hit row">'+sourceLink(i,0,d.name)+'<small>'+(d.pages.length||d.count)+' 页　'+(d.count?'存档':'已索引')+'</small></div>').join('')
-   return
+}
+function network() {
+  const node = (id, label) => '<button data-rule="' + id + '">' + label + '</button>'
+  const chain = (ids) =>
+    ids
+      .map((id) => node(id, rules.find((r) => r[0] === id)?.[1] || tr('声光信号', 'Signal generation')))
+      .join(' → ')
+  const map = [
+    [
+      'yy',
+      'YY 9706.108—2021',
+      tr(
+        '台车从几何中心轴量 1 m，话筒离地 1.5 m。便携设备以整机几何中心为球心，半径 1 m。',
+        'On the cart, measure 1 m from the centreline at a height of 1.5 m. For portable equipment use a 1 m hemisphere about the geometric centre.'
+      )
+    ],
+    [
+      'iec21',
+      'IEC 60601-1-8 · Ed. 2.1',
+      tr(
+        '2012 修订。台车圆周距设备表面平均 1 m，离地 1.5 m。便携设备仍以整机几何中心为球心。',
+        '2012 amendment. Adjust the cart circle for a mean distance of 1 m from the surfaces at a height of 1.5 m. The portable hemisphere uses the equipment centre.'
+      )
+    ],
+    [
+      'iec22',
+      'IEC 60601-1-8 · Ed. 2.2',
+      tr(
+        '2020 修订。TRF H 对两类设备均引用 B.1 的 1–10 号点。设备落地，从传达部件几何中心量半径，核对大型部件净距、LAFmax 及附录 G。',
+        '2020 amendment. TRF H uses B.1 positions 1–10 for both units. Place the equipment on the floor and measure from the communicator centre. Check large-unit clearance, LAFmax and Annex G.'
+      )
+    ]
+  ]
+  ref.innerHTML = `<h2>${tr('标准全景', 'Standards map')}</h2>
+ <section class="card"><h3>${tr('6.3.3.2 · 比较三种布置依据', '6.3.3.2 · Compare methods')}</h3>
+ <p>${tr('YY 修改采用 IEC 2.1。界面语言与测量依据可以分别切换。点击下方设备打开对应布置。', 'YY is a modified adoption of IEC 2.1. Language and test edition are independent. Choose a device to open its setup.')}</p>
+ <div class="editionGrid">${map
+   .map(
+     ([code, title, summary]) =>
+       `<section class="${code === edition ? 'current' : ''}"><b>${title}</b><p>${summary}</p>${modelWords()
+         .map((name, k) => `<button data-edition="${code}" data-device="${k}">${name} →</button>`)
+         .join('')}</section>`
+   )
+   .join('')}</div></section>
+ <section class="card"><h3>${editionName()}</h3>
+ <div class="flow">${chain(['6.1', '6.2', '6.3.1', '6.4'])}</div>
+ <div class="flow">${chain(['6.5', '6.6', '6.7', '6.8', '6.9', '6.10'])}</div>
+ <div class="flow">${chain(isH() ? ['6.11', '6.12', '6.13'] : ['6.11', '6.12'])}</div>
+ <h3>${tr('附录导航', 'Annexes')}</h3>
+ <div class="flow">${rules
+   .filter((r) => /^[A-H]$/.test(r[0]))
+   .map((r) => node(r[0], r[0] + ' · ' + r[1]))
+   .join('')}</div></section>
+ <section class="card"><h3>${tr('版本与依据', 'Edition references')}</h3>
+ <p>${tr('教学模型采用相应条款所引用的版次。F.1 与 B.1 是不同阵列，实际检验还需核对专用标准和已批准方案。以下链接指向发布机构的目录。', 'The models use the editions cited by the selected clause. F.1 and B.1 use different arrays. Verify the particular standard and approved procedure for real testing. The links below open publisher catalogue entries.')}</p>
+ <div class="flow">${sourceCatalogue()}</div></section>`
+}
+function sourceCatalogue() {
+  const items = [
+    [
+      'YY 9706.108—2021',
+      'https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=BFEAFC933D045285E05397BE0A0A7BFB'
+    ],
+    [
+      'GB/T 3767—2016',
+      'https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=222720EC99E89B1D613B25594D6AB0E5'
+    ],
+    ['ISO 3744:2010', 'https://www.iso.org/standard/52055.html'],
+    ['IEC AMD1:2012', 'https://webstore.iec.ch/en/publication/2597'],
+    ['IEC Ed. 2.2', 'https://webstore.iec.ch/en/publication/67388'],
+    ['TRF 60601-1-8H:2020', 'https://webstore.iec.ch/en/publication/68242']
+  ]
+  return items
+    .map(([label, url]) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${label} ↗</a>`)
+    .join('')
+}
+function library() {
+  if (!docs.length || isEn) {
+    ref.innerHTML =
+      '<h2>' +
+      tr('培训内容检索', 'Search lessons') +
+      '</h2><p>' +
+      tr(
+        '未加载资料原件。可查找实验、条款、仪器和记录字段。',
+        'Search labs, clauses, instruments and recording fields. No source documents are included.'
+      ) +
+      '</p><input id="query" placeholder="' +
+      tr('搜索示波器、消声室、声压级等', 'Try oscilloscope, LAFmax, communicator or alarm reset') +
+      '"><div id="results"></div>'
+    $('query').oninput = () => {
+      const key = norm($('query').value)
+      const hits = courses
+        .map((c, i) => {
+          const other = (isEn ? zhCourses : enCourses)[i]
+          const lines = [
+            lessons[i][0],
+            c.table,
+            ...c.parts.flat(),
+            ...c.setup,
+            ...c.why,
+            ...c.fields,
+            ...c.fault.flat(),
+            recordHint(i)
+          ]
+          if (i === 6)
+            lines.push(editionRef(), ...[0, 1].map((k) => distanceRule(SplGeometry.layout(edition, k))))
+          if (i === 1 && isH()) lines.push(rules[7][5], rules.find((r) => r[0] === 'G')[5])
+          const hit = lines.find((v) => typeof v === 'string' && norm(v).includes(key))
+          const alias = [
+            zhLessons[i][0],
+            englishTitles[i],
+            ...(other?.parts || []).flat(),
+            i === 5 ? 'Alarm reset' : ''
+          ].some((v) => norm(v).includes(key))
+          if (!hit && !alias) return ''
+          return (
+            '<div class="hit"><button data-lab="' +
+            i +
+            '">' +
+            lessons[i][0] +
+            ' →</button><p>' +
+            escapeText(key && hit ? hit : c.setup[0]) +
+            '</p></div>'
+          )
+        })
+        .join('')
+      const clauseHits = key
+        ? rules
+            .filter((r) => norm(r[0] + r[1] + r[5]).includes(key))
+            .map(
+              (r) =>
+                '<div class="hit"><button data-rule="' +
+                r[0] +
+                '">' +
+                r[0] +
+                ' · ' +
+                r[1] +
+                ' →</button><p>' +
+                r[5] +
+                '</p></div>'
+            )
+            .join('')
+        : ''
+      $('results').innerHTML = hits + clauseHits || '<p>' + tr('没有匹配的内容', 'No matches') + '</p>'
+    }
+    $('query').oninput()
+    return
   }
-  const hits=[]
-  docs.forEach((d,i)=>{
-   if(+$('scope').value!==-1&&+$('scope').value!==i)return
-   d.pages.forEach((page,j)=>{
-    const compact=page.replace(/\s/g,'')
-    const k=norm(page).indexOf(key)
-    if(k<0)return
-    const end=k+key.length
-    const snippet=escapeText(compact.slice(Math.max(0,k-38),k))+'<mark>'+escapeText(compact.slice(k,end))+'</mark>'+escapeText(compact.slice(end,end+65))
-    const note=compact.indexOf('【讲者备注】')
-    hits.push('<div class="hit">'+sourceLink(i,j+1,d.name+' · 第 '+(j+1)+' 页')+(note>=0&&k>=note?'　讲者备注':'')+'<p>'+snippet+'</p></div>')
-   })
-  })
-  $('results').innerHTML='<b>找到 '+hits.length+' 页</b>'+hits.join('')
- }
- $('scope').onchange=$('query').oninput=search
- search()
+  ref.innerHTML = '<h2>资料检索</h2><p>本机资料检索包含标准、培训课件和讲者备注。只在本机资料版中可用。</p>'
+  ref.innerHTML +=
+    '<input id="query" placeholder="搜索中文或英文原文，如 已确认、ALARM RESET"><p><select id="scope" aria-label="检索范围"><option value="-1">全部索引</option>' +
+    docs
+      .slice(0, 4)
+      .map((d, i) => '<option value="' + i + '">' + d.name + '</option>')
+      .join('') +
+    '</select></p><div id="results"></div>'
+  function search() {
+    const key = norm($('query').value)
+    if (!key) {
+      $('results').innerHTML = docs
+        .map(
+          (d, i) =>
+            '<div class="hit row">' +
+            sourceLink(i, 0, d.name) +
+            '<small>' +
+            (d.pages.length || d.count) +
+            ' 页　' +
+            (d.count ? '存档' : '已索引') +
+            '</small></div>'
+        )
+        .join('')
+      return
+    }
+    const hits = []
+    docs.forEach((d, i) => {
+      if (+$('scope').value !== -1 && +$('scope').value !== i) return
+      d.pages.forEach((page, j) => {
+        const compact = page.replace(/\s/g, '')
+        const k = norm(page).indexOf(key)
+        if (k < 0) return
+        const end = k + key.length
+        const snippet =
+          escapeText(compact.slice(Math.max(0, k - 38), k)) +
+          '<mark>' +
+          escapeText(compact.slice(k, end)) +
+          '</mark>' +
+          escapeText(compact.slice(end, end + 65))
+        const note = compact.indexOf('【讲者备注】')
+        hits.push(
+          '<div class="hit">' +
+            sourceLink(i, j + 1, d.name + ' · 第 ' + (j + 1) + ' 页') +
+            (note >= 0 && k >= note ? '　讲者备注' : '') +
+            '<p>' +
+            snippet +
+            '</p></div>'
+        )
+      })
+    })
+    $('results').innerHTML = '<b>找到 ' + hits.length + ' 页</b>' + hits.join('')
+  }
+  $('scope').onchange = $('query').oninput = search
+  search()
 }
-function show(tab,q=''){
- running=false
- tabs.forEach((b,i)=>b.classList.toggle('on',i===tab))
- $('lab').hidden=tab!==0
- ref.hidden=tab===0
- if(!tab)renderTime()
- if(tab===1)matrix(q)
- if(tab===2)network()
- if(tab===3)library()
- scrollTo(0,0)
+function show(tab, q = '') {
+  running = false
+  tabs.forEach((b, i) => b.classList.toggle('on', i === tab))
+  $('lab').hidden = tab !== 0
+  ref.hidden = tab === 0
+  if (!tab) renderTime()
+  if (tab === 1) matrix(q)
+  if (tab === 2) network()
+  if (tab === 3) library()
+  scrollTo(0, 0)
 }
-tabs.forEach((btn,i)=>btn.onclick=()=>show(i))
-ref.onclick=e=>{
- const data=e.target.dataset
- if(data.lab!==undefined){show(0);start(+data.lab)}
- if(data.rule)show(1,data.rule)
+tabs.forEach((btn, i) => (btn.onclick = () => show(i)))
+function applyOptions(nextEdition, nextEnglish) {
+  const tab = tabs.findIndex((btn) => btn.classList.contains('on'))
+  const text = $('query')?.value || ''
+  const changed = edition !== nextEdition
+  edition = nextEdition
+  isEn = nextEnglish
+  refreshLabels()
+  if (changed) {
+    verdict = null
+    if (lesson === 6 && !pointIds().includes(state.point)) state.point = pointIds()[0]
+    if (lesson === 1) {
+      state.program = 0
+      resetPulse()
+    }
+  }
+  running = false
+  menuContent()
+  controls()
+  if (tab > 0) {
+    show(tab, tab === 1 ? text : '')
+    if (tab === 3 && $('query')) {
+      $('query').value = text
+      $('query').oninput()
+    }
+  }
 }
-$('jump').onclick=()=>show(1,rules[lessons[lesson][1]][0])
+ref.onclick = (e) => {
+  const data = e.target.dataset
+  if (data.edition) {
+    applyOptions(data.edition, isEn)
+    show(0)
+    start(6, data.device === '1' ? 'portable' : 'cart')
+  } else if (data.lab !== undefined) {
+    show(0)
+    start(+data.lab)
+  } else if (data.rule) show(1, data.rule)
+}
+$('std').onchange = (e) => applyOptions(e.target.value, isEn)
+$('lang').onclick = () => applyOptions(edition, !isEn)
+$('jump').onclick = () => show(1, rules[lessons[lesson][1]][0])
+installPositionControls()
+refreshLabels()
 buildMonitor()
-const initialDevice=new URLSearchParams(location.search).get('spl')
-if(initialDevice==='cart'||initialDevice==='portable')start(6,initialDevice)
-else start(0)
-if(innerWidth<=850)$('workspace').classList.add('closed')
+const initialDevice = query.get('spl')
+if (initialDevice === 'cart' || initialDevice === 'portable') start(6, initialDevice, query)
+else start(/^[0-6]$/.test(query.get('lab')) ? +query.get('lab') : 0)
+if (innerWidth <= 850) $('workspace').classList.add('closed')
 show(0)
 
 </script>
 <!--
-免费使用与禁止收费分发许可协议 1.0
-Free Use and No Paid Distribution License 1.0
+MIT License with Commons Clause License Condition v1.0
+
+The MIT License below is subject to the Commons Clause condition that follows.
+Third-party materials remain subject to their respective licenses.
+
+MIT License
 
 Copyright (c) 2026 Medical Alarm Atlas contributors
-https://github.com/ElioLai/medical-alarm-atlas
 
-1. 适用范围与授权
-本许可适用于本版本中权利人有权按本条款授权的原创代码、程序、文档、图示和其他配套材料（合称“本作品”）。在遵守以下条件的前提下，任何个人、企业或其他组织均可在全球范围内免费使用、复制、修改和免费分发本作品。允许企业在内部业务中使用和部署，包括在内部网络向员工提供使用。
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-2. 禁止对本作品收费
-未经相应权利人事先书面许可，不得直接或间接向他人收取金钱或其他对价以提供本作品、其修改版或其实质性部分，或提供对其功能的访问。禁止的方式包括出售、转售、收费下载、付费解锁、会员或订阅访问、收费托管，以及将上述内容或功能作为付费产品或服务的一部分提供。更名、换标、重新打包、捆绑销售或不单独标价均不免除此限制。
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-3. 允许正常业务收费
-可以使用本作品完成有偿工作，并就自己的专业服务或工作成果（例如检测、分析或报告）收费，前提是未向客户有偿提供本作品、其实质性部分或其功能的使用权。仅因使用本作品生成成果，该成果不会自动受本许可约束。
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-4. 免费分发
-分发本作品、修改版或其实质性部分时，须保留版权声明、原项目链接、本许可全文及适用的第三方声明。修改版须清楚标明已修改。不得就本许可涵盖的部分另行授予收费权利。
+“Commons Clause” License Condition v1.0
 
-5. 其他权利
-第三方材料及另有许可的内容仍受各自条款约束。本许可不撤销或限制任何人已依据旧版许可（包括 MIT）取得的权利。法律另行允许的使用不受影响。
+The Software is provided to you by the Licensor under the License, as defined below, subject to the following condition.
 
-6. 免责声明
-在适用法律允许的最大范围内，本作品按现状提供，不作任何明示或默示担保，包括适销性、特定用途适用性及不侵权担保。作者及权利人不承担因使用或无法使用本作品而产生的索赔、损失或责任。
+Without limiting other conditions in the License, the grant of rights under the License will not include, and the License does not grant to you, the right to Sell the Software.
 
-以下为英文译文。如有歧义，以中文为准。
-English translation. The Chinese text prevails in case of conflict.
+For purposes of the foregoing, “Sell” means practicing any or all of the rights granted to you under the License to provide to third parties, for a fee or other consideration (including without limitation fees for hosting or consulting/ support services related to the Software), a product or service whose value derives, entirely or substantially, from the functionality of the Software. Any license notice or attribution required by the License must also include this Commons Clause License Condition notice.
 
-1. Scope and permission
-This license covers the original code, programs, documentation, illustrations
-and related materials in this version that the rights holders may license on
-these terms (the Work). Subject to these terms, individuals, companies and
-other organizations worldwide may use, copy, modify and redistribute the Work
-free of charge. Internal business use and deployment, including access by
-employees over an internal network, are allowed.
-
-2. No charging for the Work
-Without prior written permission from the relevant rights holders, you may
-not directly or indirectly require payment or other consideration for the
-Work, modified versions, substantial portions, or access to their features.
-This includes sales, resale, paid downloads, paid unlocks, memberships,
-subscriptions, paid hosting and inclusion in paid products or services.
-Renaming, rebranding, repackaging, bundling or omitting a separate price
-does not remove this restriction.
-
-3. Paid professional work
-You may use the Work to perform paid work and charge for your own services or
-deliverables, such as testing, analysis or reports, provided you do not supply
-the Work, substantial portions of it or access to its features to customers
-for payment. Outputs are not covered solely because you used the Work.
-
-4. Free redistribution
-When distributing the Work, modified versions or substantial portions, retain
-copyright notices, the original project URL, this entire license and all
-applicable third-party notices. Clearly identify modified versions. You may
-not grant others the right to charge for the covered material.
-
-5. Other rights
-Third-party and separately licensed materials retain their own terms. This
-license does not revoke or restrict rights already granted under earlier
-licenses, including MIT. Rights provided by law remain unaffected.
-
-6. Disclaimer
-To the fullest extent permitted by law, the Work is provided as is, without
-express or implied warranties, including merchantability, fitness for a
-particular purpose and non-infringement. The authors and rights holders are
-not liable for claims, damages or other liability arising from use of or
-inability to use the Work.
+Software: Medical Alarm Atlas (https://github.com/ElioLai/medical-alarm-atlas)
+License: MIT License
+Licensor: Medical Alarm Atlas contributors
 
 The MIT License
 
