@@ -1308,6 +1308,25 @@ td input {
   font-size: 14px;
   white-space: nowrap;
 }
+#listenBurst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #f2f8ff;
+  color: #075cb6;
+  border: 1px solid #d2e3f6;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 6px 0 12px;
+  padding: 9px 12px;
+  width: 100%;
+}
+#listenBurst span {
+  font-size: 12px;
+  font-weight: 400;
+}
+#listenBurst:hover,
 #listen:hover {
   background: #e5f1ff;
   border-color: #85b6ee;
@@ -1341,6 +1360,35 @@ td input {
   font-weight: 600;
   line-height: 1.35;
   padding: 9px 12px;
+}
+#soundTitle:focus {
+  outline: none;
+}
+#soundModes {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin: 4px 0 10px;
+  gap: 20px;
+}
+#soundLab #soundModes button {
+  color: #506781;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 3px 9px;
+  border-bottom: 3px solid transparent;
+}
+#soundLab #soundModes button[aria-pressed='true'] {
+  color: #005fbf;
+  border-color: #0874d4;
+}
+#soundLab #soundModes button:hover {
+  color: #005fbf;
+}
+#soundLab #soundIntro {
+  margin: 9px 0 14px;
+  color: #445e78;
+  font-size: 13px;
 }
 #soundLab button:disabled {
   opacity: 0.45;
@@ -1379,8 +1427,8 @@ td input {
 #soundSource {
   border-left: 3px solid #4386d1;
   background: #f3f8ff;
-  padding: 10px 14px;
-  margin-top: 14px;
+  padding: 7px 12px;
+  margin-top: 9px;
   border-radius: 0 10px 10px 0;
 }
 #soundSource > div:first-child {
@@ -1396,10 +1444,9 @@ td input {
   text-decoration: underline;
 }
 #soundSource .sourceName {
-  color: #173b64;
-  margin: 3px 0;
-  font-size: 14px;
-  font-weight: 600;
+  color: #385776;
+  margin: 2px 0;
+  font-size: 12.5px;
 }
 #soundLab small,
 .soundFooter {
@@ -1638,6 +1685,17 @@ td input {
     border-radius: 16px;
     max-height: 94dvh;
   }
+  #soundModes {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #soundLab #soundModes button {
+    font-size: 13px;
+    padding: 9px 1px 7px;
+  }
+  #soundLab #soundIntro {
+    margin: 7px 0 10px;
+  }
   .soundHeader h2 {
     font-size: 21px;
   }
@@ -1739,6 +1797,9 @@ td input {
   #soundVolume {
     margin-left: auto;
   }
+  #soundLab #soundModes button {
+    font-size: 12px;
+  }
   #soundLab .soundTransport button {
     padding: 9px 8px;
   }
@@ -1761,7 +1822,7 @@ td input {
 }
 
 </style>
-<meta name="alarm-release" content="30c7215f181ae084244a">
+<meta name="alarm-release" content="d06995ef85a48789c726">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4627,8 +4688,8 @@ function pressureCourse() {
 }
 
 const isPointer = () => isH() && lesson === 1 && state.program === 1
-function pulseSpec(level) {
-  if (isPointer())
+function pulseSpec(level, pointer = isPointer()) {
+  if (pointer)
     return {
       td: [
         [25, 75],
@@ -4650,12 +4711,30 @@ function pulseSpec(level) {
     table: tr('表 3、4', 'Tables 3 & 4')
   }
 }
+// One time base for the lab diagram, the Annex G examples and the listening panel.
+function pulseDefaults(level, pointer) {
+  return {
+    ms: pointer ? [50, 150, 500][level] : 150,
+    gap: pointer ? (level ? 75 : 30) : level ? 175 : 100,
+    rise: 20,
+    fall: pointer ? 5 : 15
+  }
+}
 function resetPulse() {
-  const p = pulseSpec(state.level)
-  state.ms = isPointer() ? [50, 150, 500][state.level] : 150
-  state.gap = isPointer() ? (state.level ? 75 : 30) : state.level ? 175 : 100
-  state.rise = 20
-  state.fall = isPointer() ? 5 : 15
+  Object.assign(state, pulseDefaults(state.level, isPointer()))
+}
+function burstWindows({ level, ms, gap, lowIndex }, spec) {
+  const count = [10, 3, lowIndex + 1][level]
+  const windows = []
+  let start = 0
+  for (let i = 1; i <= count; i++) {
+    const end = start + ms
+    windows.push([start, end])
+    if (level === 0 && i === 5) start = end + spec.middle
+    else if (level === 0 && (i === 3 || i === 8)) start = end + spec.factor * gap + ms
+    else start = end + gap
+  }
+  return windows
 }
 function burstCourse() {
   const c = courses[1]
@@ -7828,6 +7907,10 @@ function controls() {
       if (s.level === 2) html += choice('lowIndex', tr('低优先级脉冲数', 'Low priority pulses'), ['1', '2'])
       html += slider('ms', tr('有效持续时间 td', 'Pulse duration td'), ' ms')
       if (s.level !== 2 || s.lowIndex) html += slider('gap', tr('间隔 ', 'Gap ') + (high ? 'x' : 'y'), ' ms')
+      html +=
+        '<button id="listenBurst" aria-haspopup="dialog" aria-controls="soundLab">▶ ' +
+        tr('试听本组', 'Play this burst') +
+        '<span>' + tr('音量 15%', '15% volume') + '</span></button>'
       break
     }
     case 2:
@@ -7959,20 +8042,9 @@ function update() {
     if (steady) graphic = block(0, 600, c)
   } else if (lesson === 1) {
     const spec = pulseSpec(level)
-    const count = [10, 3, s.lowIndex + 1][level]
-    let t = 0
-    pulses = []
-    for (let i = 1; i <= count; i++) {
-      pulses.push([t, t + s.ms])
-      t += s.ms
-      if (i < count)
-        t +=
-          level === 0 && i === 5
-            ? spec.middle
-            : level === 0 && [3, 8].includes(i)
-              ? spec.factor * s.gap + s.ms
-              : s.gap
-    }
+    pulses = burstWindows(s, spec)
+    const count = pulses.length
+    const t = pulses[count - 1][1]
     duration = t / 1000
     title = tr(
       '单个脉冲群 · ' + count + ' 个脉冲',
@@ -8266,7 +8338,8 @@ function change(key, value) {
   controls()
 }
 $('settings').onclick = (e) => {
-  if (e.target.matches('button')) change(e.target.dataset.key, +e.target.dataset.value)
+  if (e.target.closest('#listenBurst')) return alarmSounds.playBurst()
+  if (e.target.matches('button[data-key]')) change(e.target.dataset.key, +e.target.dataset.value)
 }
 $('settings').oninput = (e) => {
   const el = e.target
@@ -9196,17 +9269,14 @@ const signalFiles = (() => {
     )
     requireValid(frames <= rate * 30, 'limits')
     const audio = new AudioBuffer({ length: frames, numberOfChannels: channels, sampleRate: rate })
-    const peaks = new Float32Array(320)
     for (let ch = 0; ch < channels; ch++) {
       const samples = audio.getChannelData(ch)
       for (let i = 0; i < frames; i++) {
         const value = data.getInt16(sound + 2 * (i * channels + ch), true) / 32768
         samples[i] = value
-        const bin = Math.floor((i * peaks.length) / frames)
-        peaks[bin] = Math.max(peaks[bin], Math.abs(value))
       }
     }
-    return { name, ...describe(name), audio, peaks }
+    return { name, ...describe(name), audio }
   }
 
   async function load(selection) {
@@ -9235,6 +9305,238 @@ const signalFiles = (() => {
     return signals
   }
   return { load, categories }
+})()
+
+</script>
+<script>
+// Original teaching signals. All times in the pulse model are milliseconds.
+// Render one selection at a time. No prerecorded samples, downloads or live AudioContext.
+const signalSynth = (() => {
+  const rate = 48000
+  const tau = 2 * Math.PI
+  const frame = (seconds) => Math.round(seconds * rate)
+  const sine = (cycles) => Math.sin(tau * cycles)
+  const library = [0, 1, 2].map((level) => ({ group: 'pointer', level }))
+  for (const category of Object.keys(signalFiles.categories)) {
+    library.push({ group: 'icon', category })
+    for (const level of [0, 1]) library.push({ group: 'combined', level, category })
+  }
+
+  // Rescale by the loudest 40 ms window, with extra peak headroom for transients.
+  // This is relative digital gain only. It cannot set an acoustic sound pressure level.
+  function balance(data) {
+    const block = frame(0.04)
+    let peak = 0,
+      energy = 0
+    for (let i = 0; i < data.length; i += block) {
+      let sum = 0
+      for (let j = i; j < Math.min(i + block, data.length); j++) {
+        peak = Math.max(peak, Math.abs(data[j]))
+        sum += data[j] * data[j]
+      }
+      energy = Math.max(energy, sum / block)
+    }
+    if (!peak) throw new Error('Empty teaching signal')
+    const gain = Math.min(0.76 / peak, 0.16 / Math.sqrt(energy))
+    for (let i = 0; i < data.length; i++) data[i] *= gain
+    return data
+  }
+
+  function burst(settings, windows) {
+    const { ms, rise, fall, base, harmonics } = settings
+    const tr = (ms * rise) / 100
+    // As in the L3 drawing, td is measured between 90% crossings. The
+    // additional 1/8 of each 10–90% transition at both ends completes a ramp.
+    const lead = 1.125 * tr
+    const tail = 1.125 * fall
+    const end = windows[windows.length - 1][1]
+    const data = new Float32Array(frame((lead + end + tail) / 1000) + 1)
+    const pulse = new Float32Array(frame((lead + ms + tail) / 1000) + 1)
+    for (let k = 1; k <= harmonics; k++) {
+      const phase = (k * (k - 1)) / (2 * harmonics)
+      const amplitude = 0.82 ** (k - 1)
+      for (let i = 0; i < pulse.length; i++) pulse[i] += amplitude * sine((i * base * k) / rate + phase)
+    }
+    for (let i = 0; i < pulse.length; i++) {
+      const t = (i * 1000) / rate - lead
+      const envelope = Math.min(1, 0.9 + (0.8 * t) / tr, 0.9 + (0.8 * (ms - t)) / fall)
+      pulse[i] *= Math.max(0, envelope)
+    }
+    pulse[pulse.length - 1] = 0
+    for (const [start] of windows) {
+      const at = frame(start / 1000)
+      for (let i = 0; i < pulse.length; i++) data[at + i] += pulse[i]
+    }
+    return balance(data)
+  }
+
+  // Repeatable physical cues for teaching the seven categories in Annex G.
+  function icon(category) {
+    let seed = 2137
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+    // Difference of two low-pass filters gives a soft band of turbulent noise.
+    function noise(low, high) {
+      let slow = 0,
+        fast = 0
+      const a = 1 - Math.exp((-tau * low) / rate),
+        b = 1 - Math.exp((-tau * high) / rate)
+      return () => {
+        const x = 2 * random() - 1
+        slow += a * (x - slow)
+        fast += b * (x - fast)
+        return fast - slow
+      }
+    }
+    const lengths = {
+      cardiovascular: 1.92,
+      ventilation: 2.94,
+      oxygenation: 2.12,
+      temperature: 2.02,
+      drug_delivery: 1.74,
+      perfusion: 2.32,
+      failure: 1.7
+    }
+    const data = new Float32Array(frame(lengths[category]))
+    function add(start, duration, sample) {
+      const offset = frame(start),
+        n = Math.min(frame(duration), data.length - offset)
+      for (let i = 0; i < n; i++) {
+        const fade = Math.min(1, i / 72, (n - 1 - i) / 168)
+        data[offset + i] += fade * sample(i / rate, i / n)
+      }
+    }
+    function bubble(start, frequency, weight, duration) {
+      const air = noise(300, 3600)
+      add(start, duration, (t, u) => {
+        const p = frequency * t * (1 + 0.44 * u)
+        return (
+          weight *
+          (1 - Math.exp(-1100 * t)) *
+          Math.exp(-6 * u) *
+          (sine(p) + 0.21 * sine(2.13 * p) + 0.5 * air() * Math.exp(-50 * u))
+        )
+      })
+    }
+    switch (category) {
+      case 'cardiovascular':
+        for (let beat = 0; beat < 3; beat++) {
+          for (const second of [false, true]) {
+            const thud = noise(70, 560)
+            add(0.02 + beat * 0.64 + (second ? 0.224 : 0), second ? 0.194 : 0.238, (t, u) => {
+              const p = (second ? 114 : 86) * t + 0.82 * (1 - Math.exp(-65 * t))
+              const body = sine(p) + 0.48 * sine(2.25 * p) + 0.29 * sine(3.6 * p)
+              return (second ? 0.76 : 1) * Math.min(1, t / 0.012) * Math.exp(-5 * u) * (body + 2.1 * thud())
+            })
+          }
+        }
+        break
+      case 'perfusion':
+        for (const start of [0, 1.3]) {
+          const flow = noise(100, 1100)
+          add(start, 1, (t, u) => 0.55 * flow() * sine(0.5 * u))
+          for (let i = 0; i < 40; i++)
+            bubble(
+              start + random() * 0.87,
+              230 + 680 * random(),
+              0.25 + 0.72 * random(),
+              0.085 + random() * 0.045
+            )
+        }
+        break
+      case 'ventilation': {
+        const inhale = noise(580, 5350),
+          exhale = noise(160, 2050)
+        add(0, 1, (t, u) => inhale() * Math.sin(Math.PI * u) ** 0.8 * (0.44 + u))
+        add(1.5, 1.44, (t, u) => exhale() * (1 - Math.exp(-25 * t)) * Math.exp(-2.7 * u) * 1.9 * (1 - u ** 3))
+        break
+      }
+      case 'oxygenation':
+        // Uneven drops with occasional lighter splashes, distinct from continuous bubbling.
+        for (const t of [0.02, 0.29, 0.68, 0.87, 1.21, 1.73]) {
+          const f = 240 + 85 * random()
+          const splash = noise(800, 6300)
+          add(t, 0.32, (x, u) => {
+            const phase = f * x - 0.85 * (1 - Math.exp(-105 * x))
+            const ring = sine(phase) + 0.36 * sine(2.05 * phase) + 0.25 * sine(3.22 * phase)
+            return Math.exp(-5 * u) * ring + 1.2 * Math.exp(-140 * x) * splash()
+          })
+        }
+        for (const t of [0.36, 1.31]) bubble(t, 492 + 110 * random(), 0.7, 0.115)
+        break
+      case 'temperature': {
+        const steam = noise(1200, 5400)
+        add(0, 2, (t, u) => {
+          const p = 638 * t + 80 * t * t + 0.21 * sine(5 * t) + 0.063 * sine(37 * t)
+          const whistle = sine(p) + 0.42 * sine(2 * p) + 0.38 * sine(3 * p) + 0.26 * sine(4 * p)
+          return (
+            Math.min(1, 20 * (1 - u)) * (0.22 + 0.78 * u) * (1.2 * steam() + Math.min(1, 3 * u) * whistle)
+          )
+        })
+        break
+      }
+      case 'drug_delivery':
+        for (const start of [0.01, 0.91]) {
+          for (let shake = 0; shake < 4; shake++) {
+            const at = start + shake * 0.19 + 0.018 * random()
+            for (let hit = 0; hit < 10; hit++) {
+              const clack = noise(1100, 7200),
+                f = 1500 + random() * 880
+              const impact = (0.52 + 0.48 * random()) * (shake % 2 ? 0.77 : 1)
+              add(
+                at + 0.128 * random(),
+                0.066,
+                (t, u) =>
+                  impact *
+                  Math.exp(-6 * u) *
+                  (1.32 * clack() + 0.29 * sine(f * t) + 0.24 * sine(1.92 * f * t) + 0.21 * sine(680 * t))
+              )
+            }
+          }
+        }
+        break
+      case 'failure': {
+        const motor = noise(125, 3000)
+        add(0, 1.7, (t, u) => {
+          const coast = Math.max(0, t - 1.2)
+          const p = 72 * t + 98 * t * t - 335 * coast * coast
+          const rev = sine(p) + 0.7 * sine(3 * p) + 0.44 * sine(4 * p) + 0.24 * sine(7 * p) + 0.65 * motor()
+          return Math.min(1, 12 * t) * (0.36 + u) * Math.exp(-11 * coast) * rev
+        })
+        break
+      }
+    }
+    return balance(data)
+  }
+
+  function render(item) {
+    const experiment = item.group === 'experiment'
+    let data, settings, windows
+    if (item.group !== 'icon') {
+      const level = item.level
+      // These are training timbres, not mandated pitches. The lab uses its own spectrum.
+      settings = experiment
+        ? state
+        : { level, lowIndex: 0, base: level === 0 ? 500 : 250, harmonics: 5, ...pulseDefaults(level, true) }
+      windows = experiment ? pulses : burstWindows(settings, pulseSpec(level, true))
+      data = burst(settings, windows)
+    }
+    if (item.category) {
+      const cue = icon(item.category)
+      if (!data) data = cue
+      else {
+        const mix = new Float32Array(Math.max(data.length, cue.length))
+        for (let i = 0; i < mix.length; i++) mix[i] = 0.6 * (data[i] || 0) + 0.64 * (cue[i] || 0)
+        data = mix
+      }
+    }
+    const audio = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: rate })
+    audio.copyToChannel(data, 0)
+    return { audio, settings, windows }
+  }
+  return { library, render }
 })()
 
 </script>
@@ -9326,9 +9628,18 @@ function createSoundTransport(report) {
         $(id).textContent = ''
       return
     }
-    // Draw the peak envelope of the chosen WAV. The horizontal scale is its own duration.
-    const bars = Array.from(signal.peaks, (amplitude, i) => {
-      const h = Math.max(0.6, 42 * amplitude)
+    // The waveform is measured from the very same samples sent to the output.
+    const peaks = new Float32Array(320)
+    for (let ch = 0; ch < track.numberOfChannels; ch++) {
+      const samples = track.getChannelData(ch)
+      for (let i = 0; i < samples.length; i++) {
+        const bin = Math.floor((i * peaks.length) / samples.length)
+        peaks[bin] = Math.max(peaks[bin], Math.abs(samples[i]))
+      }
+    }
+    const scale = 40 / (Math.max(...peaks) || 1)
+    const bars = Array.from(peaks, (amplitude, i) => {
+      const h = Math.max(0.6, scale * amplitude)
       return 'M' + (2 * i + 1) + ' ' + (44 - h).toFixed(1) + 'v' + (2 * h).toFixed(1)
     })
     $('soundBars').setAttribute('d', bars.join(''))
@@ -9375,7 +9686,11 @@ const alarmSounds = (() => {
     local: ['其他 WAV', 'Other WAV']
   }
   const priorities = () => tr(['高优先级', '中优先级', '低优先级'], ['High', 'Medium', 'Low'])
-  let sounds = []
+  const archive = location.protocol === 'file:' ? $('localAlarmArchive') : null
+  let mode = 'synth'
+  let files = []
+  let sounds = signalSynth.library
+  let preferredGroup = 'pointer'
   let current
   let level = 0
   let category = 'cardiovascular'
@@ -9385,19 +9700,16 @@ const alarmSounds = (() => {
   function contents() {
     const close = tr('关闭', 'Close')
     return `<div class="soundHeader">
-      <div><small>IEC 60601-1-8 Ed. 2.2  ·  ${tr('附录 G', 'Annex G')}</small>
+      <div><small id="soundReference"></small>
         <h2 id="soundTitle" tabindex="-1" autofocus>${tr('报警声试听', 'Alarm sounds')}</h2></div>
       <button id="soundClose" aria-label="${close}" title="${close}">×</button>
     </div>
-    <p class="soundIntro">${tr(
-      '听觉指针提示紧迫程度，听觉图标提示报警类别。请在非临床环境低音量试听。',
-      'Pointers convey urgency. Icons identify the category. Listen at low volume outside clinical areas.'
-    )}</p>
-    <div id="soundSource">
-      <div><b>${tr('资料出处', 'Source')}</b> <a href="${catalogue}" rel="noreferrer noopener" target="_blank">ISO/TC 121/SC 3 · ${tr('公开资料', 'Public material')} ↗</a></div>
-      <div class="sourceName">${title}</div>
-      <small>${tr('在 ISO 目录中选择同名条目，遵循页面使用条件。', 'Find this title in the ISO catalogue and follow the terms on that page.')}</small>
+    <div id="soundModes" role="group" aria-label="${tr('声音来源', 'Sound source')}">
+      <button data-mode="synth">${tr('教学合成', 'Synthesized')}</button>
+      ${lesson === 1 ? '<button data-mode="experiment">' + tr('实验参数', 'Lab settings') + '</button>' : ''}
+      <button data-mode="files">${archive ? tr('本机原音', 'Local library') : tr('文件对照', 'Your files')}</button>
     </div>
+    <p id="soundIntro"></p>
     <div id="soundImport">
       <input hidden id="soundFiles" type="file" multiple accept="application/zip,application/x-zip-compressed,audio/wav,audio/x-wav,.wav">
       <div id="soundEmpty">
@@ -9440,9 +9752,14 @@ const alarmSounds = (() => {
     <div class="soundFooter">
       <span id="soundPrivacy"></span>
       <span>${tr(
-        '试听不改变当前实验的测试依据，播放音量不能用于声压级判定。',
-        'Your test edition stays unchanged. Playback cannot establish sound pressure level.'
+        '请在非临床环境低音量试听。播放音量不能用于声压级或合规判定。',
+        'Listen at low volume outside clinical areas. Playback cannot establish SPL or compliance.'
       )}</span>
+    </div>
+    <div id="soundSource">
+      <div><b>${tr('原声出处', 'Reference recordings')}</b> <a href="${catalogue}" rel="noreferrer noopener" target="_blank">ISO/TC 121/SC 3 · ${tr('公开资料', 'Public material')} ↗</a></div>
+      <div class="sourceName">${title}</div>
+      <small id="soundTerms">${tr('在 ISO 目录中选择同名条目，遵循页面使用条件。', 'Find this title in the ISO catalogue and follow the terms on that page.')}</small>
     </div>`
   }
 
@@ -9477,7 +9794,8 @@ const alarmSounds = (() => {
 
   function select(item) {
     current = item
-    const { group, audio } = item
+    const { group } = item
+    if (group !== 'local') preferredGroup = group
     if (item.level != null) level = item.level
     if (item.category) category = item.category
     report('')
@@ -9526,21 +9844,46 @@ const alarmSounds = (() => {
       }
     }
 
+    present(item)
+  }
+
+  function present(item) {
+    player.stop()
+    const { group } = item
+    const lab = group === 'experiment'
+    const generated = mode !== 'files'
+    if (generated && (typeof AudioBuffer !== 'function' || typeof AudioContext !== 'function')) {
+      player.select(null)
+      $('soundControls').hidden = true
+      report(tr('请在支持 Web Audio 的浏览器中试听。', 'Use a browser with Web Audio to listen.'))
+      return
+    }
+    const signal = generated ? signalSynth.render(item) : item
+    const { audio } = signal
     const label =
       group === 'local'
         ? tr('本机录音', 'Local recording')
         : [
             priorities()[item.level],
-            item.category ? tr(...signalFiles.categories[category]) : tr('听觉指针', 'pointer')
+            item.category
+              ? tr(...signalFiles.categories[item.category])
+              : lab && !isPointer()
+                ? tr('脉冲群', 'burst')
+                : tr('听觉指针', 'pointer')
           ]
             .filter(Boolean)
             .join(' · ')
     $('soundName').textContent = label
-    $('soundFilename').textContent = item.name
+    $('soundFilename').textContent = generated ? signalLabel(item, signal) : item.name
     $('soundFormat').textContent =
       audio.sampleRate / 1000 +
-      ' kHz · 16 bit · ' +
+      (generated ? ' kHz · ' : ' kHz · 16 bit · ') +
       (audio.numberOfChannels === 1 ? tr('单声道', 'Mono') : tr('立体声', 'Stereo'))
+    if (mode === 'synth' && signal.settings) {
+      const { base, harmonics } = signal.settings
+      $('soundFormat').textContent =
+        tr('基频 ', 'Base ') + base + ' Hz · ' + harmonics + tr(' 个分量', ' components')
+    }
     const tips = {
       pointer: tr(
         '比较高、中、低优先级的节奏。这里显示的是所选文件的波形，时长包含文件内的静音。',
@@ -9559,11 +9902,134 @@ const alarmSounds = (() => {
         'This filename has no recognized category in the referenced set. It is played as a local recording.'
       )
     }
-    $('soundTip').textContent = tips[group]
-    player.select(item)
+    $('soundTip').textContent = generated ? signalTip(item, signal) : tips[group]
+    player.select(signal)
+  }
+
+  function signalLabel(item, { settings, windows }) {
+    if (!settings) return tr('类别音 · 独立合成', 'Category cue · synthesized')
+    const n = windows.length
+    const values = [n + tr(' 个脉冲', n === 1 ? ' pulse' : ' pulses'), 'td ' + settings.ms + ' ms']
+    if (n > 1) values.push((item.level === 0 ? 'x ' : 'y ') + settings.gap + ' ms')
+    return values.join(' · ')
+  }
+
+  function signalTip(item, { settings, windows }) {
+    if (item.group === 'experiment') {
+      const rise = (settings.rise * settings.ms) / 100
+      const detail =
+        settings.base +
+        ' Hz · ' +
+        settings.harmonics +
+        tr(' 个分量', ' components') +
+        ' · tr ' +
+        rise.toFixed(1) +
+        ' ms · tf ' +
+        settings.fall +
+        ' ms'
+      const overlap = windows.length > 1 && (rise + settings.fall) * 1.125 > settings.gap
+      return (
+        detail +
+        (overlap
+          ? tr('。相邻包络有重叠，试着调短边沿。', '. Adjacent ramps overlap. Try shorter edges.')
+          : tr(
+              '。波形含起落沿，时长略长于时序图。',
+              '. The waveform includes the outer ramps, extending beyond the diagram.'
+            ))
+      )
+    }
+    if (item.group === 'pointer') {
+      if (item.level === 0) {
+        const gapAfter = (i) => windows[i][0] - windows[i - 1][1] + ' ms'
+        return tr(
+          '听两轮「三短、两短」。第 3、8 个脉冲后间隔 ' +
+            gapAfter(3) +
+            '，两轮之间间隔 ' +
+            gapAfter(5) +
+            '。',
+          'Listen for two sets of three plus two pulses. After pulses 3 and 8 the gap is ' +
+            gapAfter(3) +
+            '. Between sets it is ' +
+            gapAfter(5) +
+            '.'
+        )
+      }
+      return item.level === 1
+        ? tr(
+            '三个等长脉冲，间隔相同。切到高优先级，比较节奏和脉宽。',
+            'Three equal pulses with even spacing. Switch to High to compare pace and pulse width.'
+          )
+        : tr(
+            '这里用一个较长的脉冲。可在听觉实验中切换到两个脉冲，比较差别。',
+            'This example uses one long pulse. Try two in the pulse lab to hear the difference.'
+          )
+    }
+    const cue = {
+      cardiovascular: ['三组双声，模拟心跳。', 'Three pairs of thumps suggest a heartbeat.'],
+      oxygenation: ['疏密不一的滴落声，夹着两处轻响。', 'Uneven droplets with two lighter splashes.'],
+      ventilation: [
+        '先吸气，停顿半秒，再慢慢呼气。',
+        'An intake of air, a half-second pause, then a long exhalation.'
+      ],
+      temperature: ['哨音逐渐升高，模拟水壶沸腾。', 'A rising whistle suggests a boiling kettle.'],
+      drug_delivery: ['听两轮药瓶摇动，每轮四次。', 'Listen for two sets of four pill-bottle shakes.'],
+      perfusion: [
+        '两段连续翻涌的气泡声，中间有短暂停顿。',
+        'Two bubbling surges with a short pause between them.'
+      ],
+      failure: [
+        '电机加速后突然断电，转动声迅速衰减。',
+        'A motor accelerates, cuts out and quickly spins down.'
+      ]
+    }
+    return (
+      tr(...cue[item.category]) +
+      (item.group === 'icon'
+        ? tr('切到组合音，听同一类别加上优先级指针。', ' Select Combined to add an urgency cue.')
+        : tr(
+            '切换高、中优先级，听叠加的脉冲节奏。',
+            ' Compare High and Medium to hear the change in rhythm.'
+          ))
+    )
   }
 
   function render() {
+    const lab = mode === 'experiment'
+    const local = mode === 'files'
+    sounds = local ? files : signalSynth.library
+    for (const btn of $('soundModes').children)
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
+    $('soundReference').textContent = lab
+      ? editionName() + ' · ' + pulseSpec(state.level).table
+      : 'IEC 60601-1-8 Ed. 2.2  ·  ' + tr('附录 G', 'Annex G')
+    $('soundIntro').textContent = lab
+      ? tr(
+          '按听觉实验当前设置合成一组脉冲。关闭试听后可调整参数。',
+          'Hear one burst using your current lab settings. Close this panel to adjust them.'
+        )
+      : local
+        ? tr(
+            '可选对照。选择与教学合成相同的类别和优先级，比较听感。',
+            'Compare your recording with the same category and priority in Synthesized.'
+          )
+        : tr(
+            '听指针辨紧迫程度，听图标辨报警类别。',
+            'Pointers convey urgency. Icons identify the alarm category.'
+          )
+    $('soundImport').hidden = !local
+    $('soundTerms').hidden = !local
+    $('soundGroups').hidden = lab
+    $('soundOptions').hidden = lab
+    $('soundControls').hidden = false
+    if (!local) {
+      $('soundPrivacy').textContent = tr(
+        '音色和参数为教学示例，由浏览器实时合成。',
+        'The browser synthesizes these examples for training. Tones and settings are illustrative.'
+      )
+      if (lab) present({ group: 'experiment', level: state.level })
+      else choose(preferredGroup)
+      return
+    }
     const ready = !!sounds.length
     $('soundImport').classList.toggle('loaded', ready)
     $('soundEmpty').hidden = ready
@@ -9588,8 +10054,9 @@ const alarmSounds = (() => {
           'Files stay in this tab. No uploads or saved copies. Choose them again after reloading.'
         )
     if (ready) {
-      if (current) select(current)
-      else choose(Object.keys(groups).find((key) => sounds.some((s) => s.group === key)))
+      if (current && sounds.includes(current)) select(current)
+      else if (sounds.some((s) => s.group === preferredGroup)) choose(preferredGroup)
+      else choose(sounds[0].group)
     } else {
       // Release per-track button closures, filenames and derived waveform data on Clear.
       for (const id of ['soundGroups', 'soundLevels', 'soundCategory']) $(id).replaceChildren()
@@ -9605,20 +10072,18 @@ const alarmSounds = (() => {
     if (loading) $('chooseSounds').textContent = tr('正在读取…', 'Reading…')
   }
 
-  async function loadFiles(files, privateCopy = false) {
-    if (!files.length) return
+  async function loadFiles(selected, privateCopy = false) {
+    if (!selected.length) return
     const ticket = ++revision
     player.stop()
     report('')
     busy(true)
     try {
-      const next = await signalFiles.load(files)
+      const next = await signalFiles.load(selected)
       if (ticket !== revision) return
-      sounds = next
+      files = next
       current = null
       fromLibrary = privateCopy
-      category = 'cardiovascular'
-      level = lesson < 2 ? state.level : 0
       render()
     } catch (error) {
       if (ticket !== revision) return
@@ -9653,13 +10118,36 @@ const alarmSounds = (() => {
     }
   }
 
-  let privateOpened = false
+  let lastPriority
+  function switchMode(next, autoRead = true) {
+    revision++
+    player.stop()
+    report('')
+    busy(false)
+    mode = next
+    render()
+    if (mode === 'files' && archive && !files.length && autoRead) {
+      try {
+        const bytes = Uint8Array.from(atob(archive.textContent.trim()), (c) => c.charCodeAt(0))
+        void loadFiles([new File([bytes], title, { type: 'application/zip' })], true)
+      } catch {
+        report(
+          tr('本机资料库读取失败，请手动选择文件。', 'Local library unavailable. Choose a file instead.')
+        )
+      }
+    }
+  }
+
   function open() {
     if (dialog.open) return
     running = false
     renderTime()
     dialog.innerHTML = contents()
     player.bind()
+    const priority = lesson < 2 ? state.level : 0
+    if (priority !== lastPriority) level = priority
+    lastPriority = priority
+    for (const btn of $('soundModes').children) btn.onclick = () => switchMode(btn.dataset.mode)
     const input = $('soundFiles')
     $('chooseSounds').onclick = () => {
       player.stop()
@@ -9673,7 +10161,7 @@ const alarmSounds = (() => {
     $('clearSounds').onclick = () => {
       revision++
       player.close()
-      sounds = []
+      files = []
       current = null
       fromLibrary = false
       report('')
@@ -9681,22 +10169,10 @@ const alarmSounds = (() => {
       $('chooseSounds').focus()
     }
     $('soundClose').onclick = () => dialog.close()
-    render()
+    if ((mode === 'experiment' && lesson !== 1) || (mode === 'files' && !files.length)) mode = 'synth'
+    switchMode(mode)
     dialog.showModal()
     dialog.scrollTop = 0
-    // Only the private viewer, built outside the repository, can supply this optional payload.
-    const archive = $('localAlarmArchive')
-    if (archive && location.protocol === 'file:' && !privateOpened) {
-      privateOpened = true
-      try {
-        const bytes = Uint8Array.from(atob(archive.textContent.trim()), (c) => c.charCodeAt(0))
-        void loadFiles([new File([bytes], title, { type: 'application/zip' })], true)
-      } catch {
-        report(
-          tr('本机资料库读取失败，请手动选择文件。', 'Local library unavailable. Choose a file instead.')
-        )
-      }
-    }
   }
 
   function init() {
@@ -9705,7 +10181,6 @@ const alarmSounds = (() => {
       if (dialog.open) return
       revision++
       player.close()
-      if (!sounds.length) privateOpened = false
     }
     dialog.addEventListener('click', (event) => {
       if (event.target !== dialog) return
@@ -9726,6 +10201,7 @@ const alarmSounds = (() => {
     })
     dialog.addEventListener('drop', (event) => {
       event.preventDefault()
+      if (mode !== 'files') switchMode('files', false)
       void loadFiles(event.dataTransfer.files)
     })
     document.addEventListener('visibilitychange', () => {
@@ -9745,7 +10221,13 @@ const alarmSounds = (() => {
       open()
     }
   }
-  return { init, catalogue }
+  function playBurst() {
+    if (lesson !== 1 || dialog.open) return
+    mode = 'experiment'
+    open()
+    if (!$('soundControls').hidden) $('soundPlay').click()
+  }
+  return { init, catalogue, playBurst }
 })()
 
 </script>
