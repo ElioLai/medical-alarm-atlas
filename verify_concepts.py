@@ -1,7 +1,7 @@
 """Exercise the bilingual concept cases and stateful lab controls on the actual viewer."""
 from contextlib import nullcontext
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -35,7 +35,8 @@ def close(p):
     p.click('#caseLab [data-close]')
     assert not p.is_visible('#caseLab')
     if p.url.startswith('http'):
-        p.wait_for_function("!new URL(location.href).searchParams.has('case')")
+        p.wait_for_url(lambda url: 'case' not in parse_qs(urlsplit(url).query, keep_blank_values=True),
+                       wait_until='commit')
 
 
 def outputs(p):
@@ -94,7 +95,7 @@ def visual(p):
     print('PASS eight concurrent masks, 4 m/1 m, visual exception and signal types', flush=True)
 
 
-def preset(p, base):
+def preset(p, base, *, desktop=False):
     select_lab(p, 7)
     p.click('#reset')
     def values(stored, live, status):
@@ -146,7 +147,10 @@ def preset(p, base):
     p.click('[data-case-lang]')
     assert p.is_checked('[data-check=visible]') and p.input_value('#casePicker') == 'preset'
     no_language_leaks(p)
-    if base.startswith('http'):
+    if desktop:
+        assert p.inner_text('#portableButton') == 'Offline'
+        assert not p.locator('#installApp').count()
+    elif base.startswith('http'):
         assert p.get_attribute('#installApp', 'aria-label') == 'Install app'
     p.click('[data-restart]')
     assert not p.is_checked('[data-check=visible]')

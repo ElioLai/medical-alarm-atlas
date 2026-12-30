@@ -7,6 +7,7 @@ search.js
 Alarm-Atlas-local.html
 Alarm-Atlas.html
 /dist/
+/离线分发/
 __pycache__/
 .env
 .env.*

@@ -17,7 +17,8 @@ PUBLIC = CORE | PREVIEWS | {'sw.js', '.nojekyll'}
 SOURCE_IMAGES = ICONS | {'pwa/' + name for name in PREVIEWS}
 SOURCE_TEXT = {'.js', '.css', '.py', '.mjs', '.ps1'}
 METADATA = {'.gitignore', 'README.md', 'LICENSE', 'index.html', 'manifest.webmanifest',
-            'vendor/emc-atlas.LICENSE.txt', 'vendor/three.LICENSE.txt'}
+            'vendor/emc-atlas.LICENSE.txt', 'vendor/three.LICENSE.txt',
+            'tools/desktop/AlarmAtlas.cs', 'tools/desktop/app.manifest', 'tools/desktop/readme.txt'}
 
 # Look for actual document headers and encoded payloads, even under a different extension.
 DOCUMENT = re.compile(

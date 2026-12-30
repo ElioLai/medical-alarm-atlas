@@ -9,6 +9,8 @@
 
 中英双语医用报警系统实验室。页头可独立选择语言和试验依据。初次打开使用 YY 9706.108—2021，切换 English 保留当前设备、方法、点号和本页练习。
 
+**离线下载 · Offline downloads**　[网页分享包 ZIP · 推荐转发](https://github.com/ElioLai/medical-alarm-atlas/releases/latest/download/Alarm-Atlas-HTML.zip) · [Windows EXE](https://github.com/ElioLai/medical-alarm-atlas/releases/latest/download/Alarm-Atlas.exe) · [单文件 HTML](https://github.com/ElioLai/medical-alarm-atlas/releases/latest/download/Alarm-Atlas.html) · [版本说明 · Release notes](https://github.com/ElioLai/medical-alarm-atlas/releases/latest)
+
 [安装应用](https://eliolai.github.io/medical-alarm-atlas/?install=1) · [Install the app](https://eliolai.github.io/medical-alarm-atlas/?lang=en&install=1) · [中文首页](https://eliolai.github.io/medical-alarm-atlas/) · [English · IEC 2.2](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22) · [声压级测点](https://eliolai.github.io/medical-alarm-atlas/?spl=cart) · [使用方法](#从现场布置开始)
 
 Open [the ten-position cart setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=cart) or [the portable setup](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&spl=portable). Choose a numbered microphone to see its distance and floor height. Select **All points & method** for a plan, a radial section and the assumptions. The language switch preserves the test edition. Examples are for training.
@@ -61,6 +63,16 @@ The control labs display output **states**. Use Visual alarms for light timing a
 「文件对照」可选择或拖入有权使用的 ZIP 声音包或 16 位 PCM WAV。切换音源时尽量保持同一类别和优先级。文件按名称分组，需自行核对来源。只在当前页面读取，不上传、不缓存。若使用项目外的资料库，可将同名 ZIP 放在「本机资料」下的「报警音」文件夹并运行 `python -B index_sources.py --reuse`。本机资料版的「本机原音」会直接读取该副本，仅供本机使用。
 
 **Listening guide**　Open **Sounds → Synthesized** to hear three priority pointers, seven category cues and fourteen combinations, including offline. The examples are generated in the browser for teaching. [Count the ten high-priority pulses](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec22&lab=1&listen=1&count=1) with longer gaps at the original pitch. Switch to **Original** for the example timing. **Headphones and sync** lets you delay the cursor if the sound is late. [Table 3](https://eliolai.github.io/medical-alarm-atlas/?lang=en&std=iec21&lab=1&listen=1&burst=2) plays two high or medium bursts with a selectable interburst interval. Low plays once. See Tables 3 and 4 and Figure 1 in the selected edition. The Annex G examples play a single excerpt. In the pulse lab, **Play this burst** uses the current diagram and spectrum settings. The original recordings are listed in the [ISO catalogue](https://www.iso.org/committee/52012.html?view=documents). To compare, open **Your files** and choose an authorized ZIP or 16-bit PCM WAV. Files stay in memory in the tab. Listen at low volume outside clinical areas. Playback cannot establish sound pressure level or compliance.
+
+## 离线使用与转发 · Offline copies
+
+从上方任选一个文件下载即可。同事无法访问 GitHub 时，可把下载好的网页分享包直接发给对方。首次使用即可断网，外部标准网站需要联网。
+
+- **转发给同事**　解压 `Alarm-Atlas-HTML.zip`，双击 `Alarm-Atlas.html` 或拖到 Edge、Chrome 中。压缩包只有网页和双语说明。也可以直接分享这个 HTML。
+- **Windows 独立窗口**　将 `Alarm-Atlas.exe` 保存在本机，双击运行。它使用 .NET Framework 4.6.2 或更高版本和 [Microsoft Edge WebView2](https://learn.microsoft.com/zh-cn/microsoft-edge/webview2/concepts/distribution)。WebView2 无法启动时可选择在浏览器中打开。默认构建没有代码签名，单位限制运行时请用网页包。
+- **分享与更新**　桌面版右上角「离线版」→「另存单文件网页」可生成干净的课程副本。更新前导出练习 CSV，关闭后替换文件。学习进度按 Windows 用户或浏览器本地保存，不与在线应用同步。网页换路径后可能需要重新选择。
+
+For offline training, extract `Alarm-Atlas-HTML.zip` and open `Alarm-Atlas.html` in a desktop browser. Windows users with .NET Framework 4.6.2+ and WebView2 can also open the unsigned `Alarm-Atlas.exe`. Select **Offline → Save HTML copy** to share the course without personal data. Export worksheets before closing. Replace the file to update it. Progress stays local to each app or browser.
 
 ## 安装与离线使用
 
@@ -133,6 +145,14 @@ GitHub Pages 使用 `gh-pages` 分支根目录。运行 `python -B build_offline
 报警实验专用模型位于 `models/`。光电探测器、示波器、声级计、话筒阵列、支架、交错吸声尖劈和格栅地板根据培训示例重新建模。台车式超声仪参照课件第 35 页的外形独立建模，双屏扇形图由程序模拟。场景用米作内部单位。外壳尺寸、接线位置和仪器显示均为教学示意，不能据图复刻真实设备或出具检验结果。
 
 日常运行和打包使用仓库内的 `vendor/emc-atlas.js`。仅在维护上游适配代码时，需要 Node.js 22.13 或更高版本和含固定提交的本地 EMC Atlas 仓库。执行 `node tools/import-emc.mjs "本地 medical-emc-atlas 仓库路径"` 重新提取资产。脚本读取固定提交，转换 TypeScript 并替换两个 Three.js 着色器标识符。
+
+### 生成离线分发文件 · Packaging
+
+在安装了 .NET Framework 的 Windows 开发机上运行 `python -X utf8 -B tools/build_portable.py`。首次打包从 NuGet 获取指定版本的 Microsoft WebView2 SDK 并核对摘要。保留 SDK 缓存后，追加 `--offline` 即可离线重建。无需在接收者电脑上安装 Python 或 SDK。
+
+`离线分发/` 仅生成 EXE、单文件网页和网页压缩包，不入库。打包使用公开课件，不读取本机资料目录。请勿分发开发目录、资料库或全文索引。
+
+运行 `python -X utf8 -B tools/verify_portable.py` 可在临时配置中验证网页包与实机程序，需 Edge、WebView2、Playwright 和 pywin32。加 `--chrome` 可在 Chrome 中复查网页包。仅检查打包内容时加 `--files-only`。
 
 ## 验证
 
